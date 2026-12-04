@@ -1,104 +1,108 @@
-# ARCHITECTURE — Ktile
+# Architettura Ktile
 
-> Fonte di verità architetturale del progetto. **Regola operativa permanente:** ogni decisione architetturale, nuova funzione, cambio di stato di un modulo o riorganizzazione dei file aggiorna **contestualmente** questo file e/o `ROADMAP.md`. Ogni proposta di codice include l'aggiornamento corrispondente.
-> Stato redazione: 2026-10-17 — progetto in fase **M0** (baseline da raccogliere sulla macchina target; nessun codice ancora creato).
+**Stato:** baseline approvata; non ancora implementata integralmente.  
+**Ultimo aggiornamento:** 2026-12-04.
 
-## 1. Mappa concettuale e stack tecnologico
+Questo documento è la sintesi normativa dell'architettura. I dettagli e le motivazioni sono nei documenti sotto `docs/architecture/` e `docs/adr/`.
 
-Ktile è un **tiler X11 esterno, cooperante con Muffin** (Linux Mint Cinnamon, sessione X11). Non è un compositor e non sostituisce il window manager: Muffin resta autorevole su focus, stacking, decorazioni e workspace. Il riferimento UX è Hyprland (dwindle a suddivisioni binarie, master-stack, gaps), replicato in forma deterministica e senza effetti grafici.
+## 1. Obiettivo architetturale
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│  Sessione X11 / Muffin (autorevole: focus, stacking, decor.) │
-└──────────────▲──────────────────────────────────────────────┘
-               │ EWMH/ICCCM (lettura + sole richieste geometriche)
-┌──────────────┴──────────────────────────────────────────────┐
-│  ktile (client X11, Rust)                                   │
-│                                                             │
-│  CLI/config ──► daemon (event loop, shutdown)               │
-│                     │ DomainEvent                            │
-│              ┌──────┴─────────┐                             │
-│              │ state/         │  registry, eligibility,      │
-│              │ workspaces     │  reconciliation              │
-│              └──────▲─────────┘                             │
-│                     │ snapshot di dominio                    │
-│  x11/ ──────────────┤ connection, ewmh, icccm (read),       │
-│  (adapter)          │ monitor (RandR/strut), events         │
-│              ┌──────┴─────────┐                             │
-│              │ layout/        │  MOTORE PURO — nessuna      │
-│              │ geometry/tree/ │  connessione X11            │
-│              │ dwindle/master │                             │
-│              └──────▲─────────┘                             │
-│                     │ Plan { moves }                         │
-│              x11/applier.rs (gate + anti-feedback + BadWindow)│
-└─────────────────────────────────────────────────────────────┘
-```
+Ktile è un tiler desktop Linux ispirato funzionalmente a Cortile, con parità funzionale come obiettivo della prima versione e miglioramenti moderni. Cinnamon è il desktop primario iniziale; X11/EWMH è il primo backend operativo. Il sistema deve poter evolvere verso altri desktop e Wayland senza accoppiare il dominio a un window manager specifico.
 
-**Stack:** Rust (stable recente) · backend X11 **`x11rb`** (unico, decisione presa in analisi) · config TOML (`serde`+`toml`) · CLI (`clap`) · errori (`thiserror`) · test nativi `cargo test` (integrazione X11 dietro feature `x11-tests`, marcata `#[ignore]`).
+Ktile è un'applicazione utente che coopera con il window manager presente. Non lo sostituisce e non implementa un compositor.
 
-## 2. Albero delle directory
+## 2. Stack e decisioni principali
 
-Stato attuale (2026-10-17) — progetto documentale, codice non ancora inizializzato:
+| Area | Baseline |
+|---|---|
+| Linguaggio | Rust stable corrente, fissata tramite `rust-toolchain.toml` |
+| Workspace | Cargo workspace modulare |
+| GUI | GTK4 + Libadwaita |
+| Runtime servizio | Tokio |
+| Runtime GUI | GLib Main Context |
+| IPC | Contratto indipendente dal trasporto; D-Bus iniziale tramite `zbus` |
+| Configurazione | TOML versionato, migrazioni esplicite |
+| Backend iniziale | X11/EWMH tramite `x11rb`, con XRandR |
+| Desktop primario | Cinnamon/Muffin; EWMH come interfaccia primaria |
+| Tray | Provider indipendente: XAppStatusIcon su Cinnamon, StatusNotifierItem come alternativa |
+| Plugin | API e infrastruttura predisposte; disabilitati nella v1 |
+| Distribuzione | GitHub Releases; DEB e AppImage stabili; Flatpak sperimentale |
 
-```text
-<repo>/
-├── ARCHITECTURE.md            ← questo file
-├── ROADMAP.md                 ← milestone M0–M8, checklist, ADR
-├── README.md                  ← documentazione progettuale (indice)
-├── docs/
-│   ├── 01-project-overview.md
-│   ├── 02-architecture-rust-x11rb.md
-│   ├── 03-ewmh-muffin-compatibility.md
-│   ├── 04-functional-specs-dwindle-master.md
-│   ├── 05-roadmap-m0-m8.md
-│   ├── environment-baseline.md    (M0 — da creare)
-│   └── M1-findings.md             (M1 — da creare)
-└── src/  tests/  Cargo.toml  ...  (M1 in poi — non ancora presenti)
-```
+Le librerie e le versioni effettive devono essere rivalutate durante l'implementazione rispetto alla toolchain e alle piattaforme supportate. Le scelte di stack non autorizzano a introdurre dipendenze in anticipo rispetto alla milestone.
 
-Struttura prevista del codice (dal doc 02, da realizzare milestone per milestone):
+## 3. Componenti logici
 
-```text
-src/
-  main.rs  cli.rs  config.rs  errors.rs  daemon.rs
-  x11/{mod.rs,connection.rs,events.rs,ewmh.rs,icccm.rs,monitor.rs,applier.rs}
-  state/{mod.rs,registry.rs,eligibility.rs,workspace.rs,reconciliation.rs}
-  layout/{mod.rs,geometry.rs,plan.rs,tree.rs,dwindle.rs,master_stack.rs}
-tests/
-  layout_tree.rs  layout_master.rs  geometry_edge.rs  eligibility.rs  fixtures/
-```
+- **ktile-model** — tipi del dominio, identificatori, geometrie, stati, regole e valori validati. Nessuna dipendenza da GTK, X11, D-Bus o Tokio.
+- **ktile-layouts** — contratti e modelli dei layout. In M1 non contiene un motore operativo.
+- **ktile-core** — politiche e transizioni del dominio, indipendenti dall'I/O. In M1 si definiscono confini e contratti minimi, senza orchestrazione runtime o calcolo operativo dei layout.
+- **Backend API** — contratti per capacità e operazioni desktop.
+- **Backend X11** — adapter X11/EWMH con `x11rb` e XRandR.
+- **Adapter Cinnamon** — integrazioni specifiche, ad esempio XApp, soltanto dove EWMH non è sufficiente e con test mirati.
+- **IPC API** — interfaccia indipendente dal trasporto; D-Bus è la prima implementazione.
+- **Configuration** — parsing, validazione, versionamento e migrazioni TOML.
+- **Diagnostics** — logging, stato diagnostico e report degli errori.
+- **System integration** — avvio utente, unità systemd user opzionale e integrazione desktop.
+- **Daemon** — servizio centrale, coordinatore del ciclo di vita e delle richieste.
+- **GUI** — dashboard e interfacce per workspace, monitor, regole, layout, profili e impostazioni.
+- **CLI** — client indipendente per comandi, automazione e diagnostica.
+- **TrayProvider** — astrazione indipendente dalla GUI per le implementazioni di tray supportate.
 
-## 3. Tabella dei moduli
+## 4. Dipendenze e confini
 
-| Path/File | Responsabilità | Funzioni principali | Stato |
-|---|---|---|---|
-| `src/main.rs` | Entry point, wiring, codici d'uscita | `main`, mappatura errori→exit | Pianificato |
-| `src/cli.rs` | Argomenti CLI | parsing, `--check-config/--list-windows/--dry-run/--layout/--daemon` | Pianificato |
-| `src/config.rs` | Config TOML validata | default, validazione, limiti (gap, enum, regex) | Pianificato |
-| `src/errors.rs` | Errori tipizzati | `KtileError`, conversione exit code | Pianificato |
-| `src/daemon.rs` | Event loop e shutdown | polling eventi, coalescing, stop su segnali ≤1 s | Pianificato |
-| `src/x11/connection.rs` | Connessione X11 | connect, intern atomi, retry, check estensioni | Pianificato |
-| `src/x11/events.rs` | Selezione e traduzione eventi | maschere root/client, `DomainEvent` | Pianificato |
-| `src/x11/ewmh.rs` | Lettura proprietà EWMH | `_NET_*` (tabella doc 03), fallback | Pianificato |
-| `src/x11/icccm.rs` | Lettura metadati ICCCM | `WM_CLASS`, `WM_TRANSIENT_FOR`, normal hint (read-only) | Pianificato |
-| `src/x11/monitor.rs` | Monitor e aree | RandR heads, strut → `WorkspaceArea` | Pianificato |
-| `src/x11/applier.rs` | Applicazione geometrie | gate richieste, geometry-in-flight, BadWindow | Pianificato |
-| `src/state/registry.rs` | Stato finestre | `Active/Suspended/Excluded/Gone`, posizioni | Pianificato |
-| `src/state/eligibility.rs` | Policy di esclusione | tipi/stati/transient, regex config | Pianificato |
-| `src/state/workspace.rs` | Stato per workspace | `WorkspaceId=(desktop,monitor)`, alberi layout | Pianificato |
-| `src/state/reconciliation.rs` | Diff stato↔X11 | ricalcolo selettivo, idempotenza | Pianificato |
-| `src/layout/geometry.rs` | Rettangoli e gap | `Rect`, split, clamp, invarianti | Pianificato |
-| `src/layout/tree.rs` | Albero binario | insert/remove/promote (dwindle) | Pianificato |
-| `src/layout/dwindle.rs` | Policy dwindle | split_mode/target/ratio, fallback minimi | Pianificato |
-| `src/layout/master_stack.rs` | Policy master-stack | `new_status`, promozione, `mfact` | Pianificato |
-| `src/layout/plan.rs` | Piano geometrico | `Plan{moves}`, diff, idempotenza | Pianificato |
-| `docs/` | Documentazione | fonte di verità progettuale | In sviluppo |
+1. Il dominio non dipende da toolkit grafici, server display, trasporti IPC o runtime asincroni.
+2. I backend implementano contratti definiti a livello superiore; non dettano il modello del dominio.
+3. Il daemon orchestra i componenti e possiede il ciclo di vita del servizio.
+4. GUI e CLI sono client; non duplicano la logica di dominio.
+5. Il trasporto D-Bus non è il contratto IPC: è un adapter.
+6. Il provider tray non è incorporato nella GUI.
+7. Le dipendenze tra crate sono direzionali e controllate; le API pubbliche sono minime.
+8. Le capacità non disponibili sono rilevate e le funzioni dipendenti sono disabilitate in modo selettivo e dichiarato.
 
-## 4. Flusso dei dati e architettura logica
+## 5. Modello di dominio
 
-1. **Bootstrap:** `cli` → `config` → connessione X11 (`x11/connection`) → sanity check EWMH (`_NET_SUPPORTING_WM_CHECK`, exit 6 se essenziale assente — D6) → snapshot client/workspace/monitor (`x11/ewmh`, `x11/monitor`) → stato iniziale (`state/`).
-2. **Ciclo di vita:** eventi X11 (`x11/events`) → `DomainEvent` → aggiornamento stato (`state/`) → **solo se lo stato cambia in modo rilevante** → piano (`layout/`, motore puro) → diff con stato atteso → richieste controllate (`x11/applier`).
-3. **Sicurezza del flusso:** i ConfigureNotify propri vengono consumati dal filtro anti-feedback; `BadWindow` diventa `WindowGone`; piano identico allo stato atteso → zero richieste (idempotenza); max 3 ricalcoli per burst (anti-livelock).
-4. **Confini invarianti:** `layout/` non conosce X11; `state/` non parla col server; `applier` è l'unico scrittore di geometrie; hint ICCCM mai riscritti (su Muffin/Mutter mai `WM_NORMAL_HINTS`, vincolo da analisi Cortile).
+Il primo modello comprende almeno:
 
-Stati e decisioni architetturali: registro ADR in `ROADMAP.md`, sezione "Registro decisioni (ADR)".
+- identità stabili per finestre, workspace, monitor, profili e regole;
+- geometria e dimensioni, con tipi che rendono espliciti i vincoli;
+- stato della finestra e stato di tiling;
+- finestre flottanti e motivi di esclusione;
+- regole e ambito di applicazione;
+- associazione tra finestre, workspace e monitor;
+- configurazione e preferenze di layout;
+- capacità desktop necessarie per descrivere le funzionalità disponibili.
+
+Le invarianti devono essere esplicite, documentate e testate. Le transizioni devono rifiutare o rappresentare gli stati non validi senza dipendere da I/O. La specifica dettagliata del modello è un deliverable M1 e precede la sua implementazione.
+
+## 6. Sequenza di realizzazione
+
+1. Fondazioni documentali, requisiti e ADR.
+2. Workspace Rust e toolchain.
+3. Modello dominio completo.
+4. Contratti iniziali per layouts e core.
+5. Test, controlli architetturali e CI essenziale.
+6. Backend X11 e integrazione desktop.
+7. Daemon e IPC.
+8. Configurazione e diagnostica.
+9. GUI e tray.
+10. CLI e integrazione di sistema.
+11. Packaging, audit e release.
+
+La roadmap definisce i gate e impedisce di anticipare componenti appartenenti a milestone successive.
+
+## 7. Piattaforme e compatibilità
+
+La prima compatibilità operativa riguarda distribuzioni Debian/Ubuntu con desktop e window manager X11/EWMH. La CI aggiunge Fedora. La matrice di test considera Muffin, Mutter, KWin e altri window manager selezionati. Cinnamon è il target desktop primario per i test manuali reali.
+
+Wayland è un obiettivo architetturale successivo: non è un requisito operativo della v1. Le sessioni e le capacità non supportate devono essere rilevate, non simulate.
+
+## 8. Sicurezza e plugin
+
+I plugin sono disabilitati nella v1. L'architettura futura prevede processi separati, API versionata, autorizzazioni esplicite per capacità, revoca, limiti e gestione dei crash. Un plugin non riceve accesso diretto al display o privilegi generici: richiede operazioni autorizzate al daemon. La sandbox completa non rientra in M1.
+
+## 9. Verifica e qualità
+
+La qualità è dimostrata da test unitari e di transizione, test d'integrazione appropriati, fault injection, controlli dei confini tra crate, audit dipendenze/licenze/supply chain e verifiche manuali su desktop reali. Xvfb o altri ambienti virtuali non dimostrano la compatibilità reale con Cinnamon/Muffin.
+
+## 10. Stato
+
+Questa architettura è una baseline approvata, non una dichiarazione di implementazione. Ogni componente deve essere marcato come pianificato, in sviluppo, implementato o verificato sulla base di evidenze aggiornate.

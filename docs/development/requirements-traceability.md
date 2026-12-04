@@ -1,0 +1,82 @@
+# Registro requisiti e tracciabilità
+
+**Stato:** baseline approvata il 2026-12-04.  
+**Uso:** fonte di tracciabilità tra decisioni, requisiti, milestone ed evidenze.
+
+## Requisiti di prodotto
+
+| ID | Requisito | Origine / decisione | Verifica prevista |
+|---|---|---|---|
+| KTL-PROD-001 | Parità funzionale con Cortile come obiettivo della v1, con miglioramenti approvati | Discovery prodotto | Matrice funzionale comparativa e test di accettazione |
+| KTL-PROD-002 | Cinnamon è il desktop primario iniziale | Discovery prodotto | Test manuali su Cinnamon/Muffin reale |
+| KTL-PROD-003 | GUI completa per dashboard, workspace, monitor, regole, layout, profili e impostazioni | Discovery prodotto | Test funzionali GUI |
+| KTL-PROD-004 | Configurazione TOML, GUI, profili e import/export | Discovery prodotto | Test parsing, validazione, migrazioni e GUI |
+| KTL-PROD-005 | Modalità automatica e manuale selezionabili | Discovery prodotto | Test funzionali end-to-end |
+| KTL-PROD-006 | Scorciatoie, tray, drag & drop e hot corners fanno parte della direzione funzionale approvata | Discovery prodotto | Verifica per capacità e desktop |
+| KTL-PROD-007 | Supporto finestre flottanti, esclusioni e gestione completa delle finestre speciali | Discovery prodotto | Matrice regole e test backend |
+| KTL-PROD-008 | Workspace e monitor hanno configurazioni indipendenti e sincronizzabili | Discovery prodotto | Test multi-workspace/multi-monitor |
+| KTL-PROD-009 | Accessibilità da tastiera e screen reader; temi chiaro/scuro | Discovery prodotto | Audit accessibilità e test GUI |
+| KTL-PROD-010 | Interfaccia e documentazione in inglese e italiano | Discovery prodotto | Verifica cataloghi e documentazione |
+| KTL-PROD-011 | GPL-3.0-or-later; stable e prerelease | Decisioni 37B, 42B | Audit licenza e release |
+| KTL-PROD-012 | GitHub Releases è il canale di distribuzione iniziale | Decisione 73A | Verifica processo release |
+
+## Requisiti architetturali
+
+| ID | Requisito | Origine / decisione | Verifica prevista |
+|---|---|---|---|
+| KTL-ARCH-001 | Core indipendente da GTK, X11, D-Bus e Tokio | Decisioni 50–55; ADR-0001 | Analisi dipendenze e controlli CI |
+| KTL-ARCH-002 | Workspace Cargo modulare; crate creati solo con confini giustificati | Decisioni 51, 74, 77; ADR-0001 | Grafo dipendenze |
+| KTL-ARCH-003 | Architettura ibrida: daemon, libreria condivisa e client indipendenti | Decisione 50; ADR-0003 | Test contratti e processi |
+| KTL-ARCH-004 | Tokio nel servizio e GLib Main Context nella GUI, con confini espliciti | Decisione 52; ADR-0003 | Revisione architetturale e test |
+| KTL-ARCH-005 | API backend multi-desktop; X11/EWMH iniziale e adapter Cinnamon dove necessario | Decisioni 53, 82; ADR-0002 | Test backend e matrice compatibilità |
+| KTL-ARCH-006 | D-Bus iniziale dietro un contratto IPC indipendente dal trasporto | Decisione 54; ADR-0003 | Test contratto e adapter |
+| KTL-ARCH-007 | Plugin esterni predisposti ma disabilitati nella v1 | Decisioni 55, 83; ADR-0003 | Audit configurazione e superficie esposta |
+| KTL-ARCH-008 | Rilevare capacità e disabilitare selettivamente funzioni non supportate | Decisione 47 | Test capability matrix |
+| KTL-ARCH-009 | Wayland predisposto ma non operativo nella v1 | Decisione 48B | Verifica scope release |
+
+## Requisiti piattaforma e distribuzione
+
+| ID | Requisito | Origine / decisione | Verifica prevista |
+|---|---|---|---|
+| KTL-PLAT-001 | Debian/Ubuntu con DE EWMH/X11 come base di compatibilità iniziale | Decisione 24C | CI e test reali selezionati |
+| KTL-PLAT-002 | CI su Ubuntu LTS, Debian Stable e Fedora | Decisione 63C | Matrice GitHub Actions |
+| KTL-PLAT-003 | Matrice EWMH con Muffin, Mutter, KWin e altri WM selezionati | Decisione 45C | Report compatibilità |
+| KTL-PLAT-004 | DEB e AppImage stabili; Flatpak sperimentale | Decisioni 67, 81C | Installazione, aggiornamento e rimozione |
+| KTL-PLAT-005 | Flatpak non è stabile finché la compatibilità non è dimostrata | Decisione 81C | Evidenze sandbox e test funzionali |
+| KTL-PLAT-006 | Rust stable corrente dichiarata in `rust-toolchain.toml` | Decisione 88B | Toolchain installata da CI |
+
+## Requisiti di qualità e processo
+
+| ID | Requisito | Origine / decisione | Verifica prevista |
+|---|---|---|---|
+| KTL-QUAL-001 | Test unitari e di transizione del Core | Decisione 56B | Suite automatica |
+| KTL-QUAL-002 | Test X11 mock/integrati in ambiente virtuale | Decisione 57B | Suite d'integrazione |
+| KTL-QUAL-003 | Fault injection e stress su errori, crash, disconnessioni e hotplug | Decisione 59D | Test dedicati per milestone |
+| KTL-QUAL-004 | Soglie di qualità differenziate per componente | Decisione 60D | Policy test documentata |
+| KTL-QUAL-005 | Audit sicurezza, dipendenze, licenze, SBOM e segreti in CI | Decisione 65D | Report CI |
+| KTL-QUAL-006 | Build Debug e Release | Decisione 64B | CI |
+| KTL-QUAL-007 | Test Cinnamon/Muffin reali non sostituibili da test virtuali | Decisione 57B e baseline desktop | Evidenze manuali registrate |
+| KTL-QUAL-008 | Migrazioni versionate, backup e rollback; non eliminare dati utente senza consenso | Decisione 78C e 72D | Test migrazione e rollback |
+| KTL-PROC-001 | Branch dedicati e flusso feature → development → testing → main | Decisioni 87C, 92A | Audit PR e confronti commit |
+| KTL-PROC-002 | Audit prima di ogni PR e verifica dopo il merge | Decisione 90B | Report audit e post-merge |
+| KTL-PROC-003 | Processo compatibile con maintainer singolo | Vincolo operativo approvato | Nessun gate che richiede secondo reviewer |
+
+## Requisiti M1
+
+| ID | Requisito | Verifica | Stato |
+|---|---|---|---|
+| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Pianificato |
+| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Pianificato |
+| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Pianificato |
+| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Pianificato |
+| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Pianificato |
+| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions | Pianificato |
+| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Pianificato |
+
+## Regole di manutenzione
+
+- Ogni nuovo requisito riceve un ID stabile.
+- Ogni requisito modificato deve aggiornare origine, verifica e milestone.
+- Una decisione non è considerata implementata perché compare in questo registro.
+- Lo stato passa a verificato solo quando esiste un'evidenza riproducibile associata al commit.
+- Le decisioni storiche non presenti nel riepilogo completo non devono essere ricostruite per supposizione; si aggiungono solo dopo recupero della fonte primaria.
