@@ -48,7 +48,13 @@ pub struct WindowRule {
     pub actions: Vec<RuleAction>,
 }
 impl WindowRule {
-    pub fn validate(&self) -> DomainResult<()> { self.matcher.validate() }
+    pub fn validate(&self) -> DomainResult<()> {
+        self.matcher.validate()?;
+        if self.actions.is_empty() {
+            return Err(DomainError::InvalidTransition("a window rule must define at least one action"));
+        }
+        Ok(())
+    }
 }
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RuleSet { pub rules: Vec<WindowRule> }

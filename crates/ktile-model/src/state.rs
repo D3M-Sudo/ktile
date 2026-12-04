@@ -35,6 +35,49 @@ impl DesktopState {
         *self = candidate;
         Ok(result)
     }
+    pub fn set_window_mode(
+        &mut self,
+        id: WindowId,
+        mode: crate::WindowMode,
+        floating_geometry: Option<crate::Rect>,
+        session_identifier: impl Into<String>,
+    ) -> DomainResult<()> {
+        let session_identifier = session_identifier.into();
+        self.transact(|state| {
+            let window = state.windows.get_mut(&id).ok_or(DomainError::MissingWindow)?;
+            match (&window.management, mode) {
+                (crate::WindowManagement::Excluded(_), _) | (crate::WindowManagement::Unmanaged(_), _) => {
+                    return Err(DomainError::InvalidTransition("excluded or unmanaged windows cannot be manually tiled"));
+                }
+                (crate::WindowManagement::Tiled, crate::WindowMode::Floating) => {
+                    let geometry = floating_geometry.ok_or(DomainError::InvalidTransition(
+                        "floating transition requires a geometry",
+                    ))?;
+                    window.management = crate::WindowManagement::Floating(crate::FloatingState {
+                        geometry,
+                        reason: crate::FloatingReason::UserChoice,
+                        origin: crate::FloatingOrigin::Manual,
+                    });
+                    window.geometry = geometry;
+                }
+                (crate::WindowManagement::Floating(_), crate::WindowMode::Tiled) => {
+                    window.management = crate::WindowManagement::Tiled;
+                }
+                _ => {}
+            }
+            window.set_manual_override(mode, session_identifier);
+            if let Some(desired) = window.desired.as_mut() {
+                desired.mode = mode;
+                if mode == crate::WindowMode::Floating {
+                    if let Some(geometry) = floating_geometry {
+                        desired.geometry = geometry;
+                    }
+                }
+            }
+            Ok(())
+        })
+    }
+
     pub fn insert_window(&mut self, window: Window) -> DomainResult<()> {
         self.transact(|s| {
             if s.windows.contains_key(&window.id) { return Err(DomainError::DuplicateEntity); }
@@ -128,7 +171,9 @@ impl DesktopState {
                 return Err(DomainError::InvalidRelation);
             }
             if matches!(relation.kind, RelationKind::OwnedBy | RelationKind::TransientFor) {
-                parents.insert(relation.from, relation.to);
+                if parents.insert(relation.from, relation.to).is_some() {
+                    return Err(DomainError::InvalidRelation);
+                }
             }
         }
         for start in parents.keys() {

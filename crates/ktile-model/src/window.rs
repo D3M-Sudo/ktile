@@ -98,9 +98,17 @@ pub struct Window {
 impl Window {
     pub fn validate(&self) -> DomainResult<()> {
         self.constraints.validate()?;
+        if self.geometry.size.width == 0 || self.geometry.size.height == 0 {
+            return Err(DomainError::InvalidGeometry("window dimensions must be positive"));
+        }
         if let WindowManagement::Floating(value) = &self.management {
             if value.geometry.size.width == 0 || value.geometry.size.height == 0 {
                 return Err(DomainError::InvalidGeometry("floating dimensions must be positive"));
+            }
+        }
+        if let Some(desired) = &self.desired {
+            if desired.geometry.size.width == 0 || desired.geometry.size.height == 0 {
+                return Err(DomainError::InvalidGeometry("desired dimensions must be positive"));
             }
         }
         Ok(())
