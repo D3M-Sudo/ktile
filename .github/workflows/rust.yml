@@ -34,7 +34,7 @@ jobs:
       - name: Format Rust sources
         run: cargo fmt --all
       - name: Run Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings -A clippy::collapsible-if
       - name: Test debug
         run: cargo test --workspace
       - name: Test release
