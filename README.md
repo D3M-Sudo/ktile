@@ -1,32 +1,42 @@
-# Ktile — documentazione progettuale
+# Ktile
 
-Questa cartella contiene la documentazione progettuale per **Ktile**, tiler X11 cooperante con Muffin/Cinnamon (Linux Mint, sessione X11), riscrittura moderna ispirata all'esperienza Hyprland (layout dwindle a suddivisioni binarie e master-stack). Ktile è un client X11 esterno: **non** è un compositor e non sostituisce Muffin.
+Ktile è un tiler per desktop Linux, progettato per offrire un'esperienza completa di gestione dinamica delle finestre con una base architetturale estendibile.
 
-Questa versione (2026-10-17) sostituisce la documentazione iniziale ("cortile-modern-docs"): riflette le decisioni di progetto chiuse in fase di analisi (registro decisioni D1–D9 nel rapporto di analisi, sezione 7.1). Include inoltre `ARCHITECTURE.md` e `ROADMAP.md` come fonte di verità tracciata del repository (regola operativa permanente: aggiornamento contestuale obbligatorio).
+La ricostruzione corrente parte da una baseline nuova. Il riferimento funzionale è [Cortile](https://github.com/leukipp/cortile), ma Ktile non è un porting meccanico: requisiti, architettura e criteri di accettazione sono definiti nei documenti di questo repository.
 
-## Documenti (fonte di verità)
-- `ARCHITECTURE.md` — mappa concettuale, stack, albero directory, tabella moduli con stato, flusso dati. **Da aggiornare contestualmente a ogni decisione/cambio struttura.**
-- `ROADMAP.md` — fasi (MVP/Fase 2/Optimization), checklist task M0–M8, registro ADR con date e motivazioni. **Da aggiornare contestualmente a ogni task completato.**
-- `docs/01-project-overview.md` — scopo, obiettivi, fuori scope, direzione UX.
-- `docs/02-architecture-rust-x11rb.md` — architettura e stack: **backend X11 scelto: x11rb** (decisione presa in analisi).
-- `docs/03-ewmh-muffin-compatibility.md` — ricerca e compatibilità EWMH/Muffin, protocollo di verifica su Mint.
-- `docs/04-functional-specs-dwindle-master.md` — specifiche funzionali: layout core **dwindle e master-stack**, configurazione TOML, CLI, eleggibilità.
-- `docs/05-roadmap-m0-m8.md` — roadmap a milestone M0–M8 con gate, template per task di coding.
+## Stato del progetto
 
-## Decisioni chiuse (2026-10-17)
-| # | Decisione | Esito |
-|---|---|---|
-| D1 | Nome progetto/app | **Ktile** (binario `ktile`, config `~/.config/ktile/config.toml`) |
-| D2 | Chiave gap esterno | unica chiave **`outer`** (coppia `inner`/`outer`) |
-| D3 | Ordine finestre | default `stable`; focus solo per la foglia target in dwindle, via `dwindle.split_target = "active"\|"mru"` (default `"active"`) |
-| D4 | "Nessuna finestra eleggibile" | exit **0** + log informativo (successo operativo) |
-| D5 | Layout core | **dwindle + master-stack**; vertical/horizontal/grid solo come test del motore geometrico |
-| D6 | Exit 6 | rifiuto solo per EWMH essenziale assente; nessuna whitelist di nomi WM |
-| D7 | Master-stack `new_status` | default **`slave`** |
-| D8 | Ripristino finestre sospese | posizione originaria se lo slot è identificabile, altrimenti nuova foglia |
-| D9 | Finestre sticky | escluse nella v1; rivalutazione obbligatoria in M7 |
+**Fase corrente: M1 — Fondazioni del dominio e del workspace Rust.**
 
-## Avvertenze
-- La documentazione è una base progettuale verificata rispetto all'analisi del Cortile originale, **non** un certificato di compatibilità Muffin: le affermazioni specifiche su Muffin devono essere verificate sulla versione target seguendo il protocollo in `docs/03-ewmh-muffin-compatibility.md`.
-- Il repository applicativo non era disponibile al momento della redazione: questi documenti vanno copiati nella directory `docs/` del repository reale.
-- I nomi dei file riflettono le decisioni prese: architettura Rust con backend `x11rb` (doc 02), specifiche dei layout core dwindle/master (doc 04), roadmap a milestone M0–M8 (doc 05).
+M1 definisce e verifica il modello di dominio, le invarianti, i confini tra crate e la CI essenziale. Non implementa il motore di layout, un backend desktop, un daemon operativo, la GUI o il packaging.
+
+## Documentazione normativa
+
+- [Architettura](ARCHITECTURE.md) — baseline architetturale e confini dei componenti.
+- [Roadmap](ROADMAP.md) — milestone, sequenza di sviluppo e gate.
+- [Panoramica architetturale](docs/architecture/system-overview.md) — componenti, flussi e responsabilità.
+- [Piano M1](docs/development/m1-plan.md) — attività, esclusioni e criteri di accettazione.
+- [Tracciabilità requisiti](docs/development/requirements-traceability.md) — collegamento tra decisioni, requisiti e verifiche.
+- [Registro ADR](docs/adr/) — decisioni architetturali motivate.
+
+La documentazione precedente alla ricostruzione è conservata in [docs/archive/legacy-pre-rebuild/](docs/archive/legacy-pre-rebuild/) come riferimento storico. Non costituisce una specifica attiva.
+
+## Direzione tecnica
+
+- Core Rust indipendente dal desktop e dai dettagli di trasporto.
+- Backend X11/EWMH iniziale, con architettura predisposta per backend nativi e Wayland futuri.
+- GUI GTK4/Libadwaita, daemon e CLI come applicazioni separate.
+- D-Bus come primo trasporto IPC, dietro un contratto indipendente dal trasporto.
+- Configurazione TOML versionata.
+- DEB e AppImage come formati stabili iniziali; Flatpak sperimentale fino a prova di compatibilità.
+- Plugin predisposti a livello di architettura ma disabilitati nella prima versione.
+
+## Flusso di sviluppo
+
+`feature/*` → `development` → `testing` → `main`
+
+Ogni attività usa un branch dedicato. Le milestone sono integrate tramite PR. Ogni PR riceve un audit prima dell'integrazione; dopo il merge viene verificata la propagazione e lo stato risultante. Il maintainer del repository è singolo: il processo non richiede una seconda approvazione umana.
+
+## Licenza
+
+GPL-3.0-or-later.
