@@ -68,10 +68,10 @@ impl DesktopState {
             window.set_manual_override(mode, session_identifier);
             if let Some(desired) = window.desired.as_mut() {
                 desired.mode = mode;
-                if mode == crate::WindowMode::Floating {
-                    if let Some(geometry) = floating_geometry {
-                        desired.geometry = geometry;
-                    }
+                if mode == crate::WindowMode::Floating
+                    && let Some(geometry) = floating_geometry
+                {
+                    desired.geometry = geometry;
                 }
             }
             Ok(())
