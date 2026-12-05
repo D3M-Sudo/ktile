@@ -14,7 +14,7 @@ Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace 
 | M1.1 | Baseline documentale e ADR | Architettura, requisiti, ADR, piano M1 | Completata; PR #8 integrata in development |
 | M1.2 | Workspace e toolchain | Cargo workspace, rust-toolchain.toml | Implementata e verificata; CI post-merge PASS |
 | M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata e verificata; audit PASS, 18 test Debug/Release PASS |
-| M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Implementata in PR dedicata; audit e CI gate in corso |
+| M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Implementazione e audit tecnico PASS; CI PASS; PR #10 Draft in attesa di revisione utente e integrazione |
 | M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | Da completare |
 | M1.6 | Audit e PR | Report audit e PR verso development | Da completare |
 
