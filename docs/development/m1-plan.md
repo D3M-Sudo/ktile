@@ -1,6 +1,6 @@
 # M1 — Piano di implementazione
 
-- **Stato:** M1.1 completata; M1.2 e M1.3 implementate in branch, in attesa di verifica.
+- **Stato:** M1.1 completata; M1.2 e M1.3 implementate e sottoposte ad audit in PR #9. Integrazione in development in attesa di autorizzazione.
 - **Data baseline:** 2026-12-04.
 
 ## Obiettivo
@@ -12,11 +12,11 @@ Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace 
 | Task | Attività | Deliverable | Stato / gate |
 |---|---|---|---|
 | M1.1 | Baseline documentale e ADR | Architettura, requisiti, ADR, piano M1 | Completata; PR #8 integrata in development |
-| M1.2 | Workspace e toolchain | Cargo workspace, `rust-toolchain.toml` | Implementata; build Debug/Release verificate dalla CI finale |
-| M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata; invarianti e test verificati dalla CI finale |
+| M1.2 | Workspace e toolchain | Cargo workspace, `rust-toolchain.toml` | Implementata e verificata; CI PASS, audit PASS |
+| M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata e verificata; 18 test Debug/Release PASS, audit PASS |
 | M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Pianificata |
-| M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | CI completa per formattazione, Clippy, test e build Debug/Release; audit M1.6 in corso |
-| M1.6 | Audit e PR | Report audit e PR verso development | In corso |
+| M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | CI essenziale PASS: formattazione, Clippy, test e build Debug/Release |
+| M1.6 | Audit e PR | Report audit e PR verso development | Audit PR #9 completato; integrazione in attesa di autorizzazione |
 
 ## Esclusioni
 
