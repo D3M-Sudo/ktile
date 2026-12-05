@@ -31,14 +31,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - name: Format Rust sources
-        run: cargo fmt --all
-      - name: Export rustfmt-normalized sources (temporary audit artifact)
-        uses: actions/upload-artifact@v4
-        with:
-          name: ktile-rustfmt-sources
-          path: crates/ktile-model/src/
-          if-no-files-found: error
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test debug
