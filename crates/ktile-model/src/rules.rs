@@ -14,7 +14,8 @@ impl RuleMatcher {
         Ok(())
     }
     pub fn matches(&self, window: &Window) -> bool {
-        self.app_class.as_ref().is_none_or(|v| window.classification.app_class.as_ref() == Some(v))
+        self.validate().is_ok()
+            && self.app_class.as_ref().is_none_or(|v| window.classification.app_class.as_ref() == Some(v))
             && self.app_instance.as_ref().is_none_or(|v| window.classification.app_instance.as_ref() == Some(v))
             && self.window_type.is_none_or(|v| window.classification.window_type == Some(v))
     }
