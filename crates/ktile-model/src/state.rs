@@ -103,6 +103,7 @@ impl DesktopState {
             if !source.available { return Err(DomainError::MissingMonitor); }
             let target = s.monitors.values()
                 .find(|m| m.available && m.primary && m.id != removed)
+                .or_else(|| s.monitors.values().find(|m| m.available && m.id != removed))
                 .map(|m| m.id).ok_or(DomainError::MissingPrimaryMonitor)?;
             for window in s.windows.values_mut() {
                 if window.monitor == removed {
@@ -112,7 +113,11 @@ impl DesktopState {
             }
             s.active_workspace_by_monitor.remove(&removed);
             let monitor = s.monitors.get_mut(&removed).expect("source monitor existence checked before reassignment");
-            monitor.available = false; monitor.primary = false;
+            monitor.available = false;
+            monitor.primary = false;
+            if let Some(target_monitor) = s.monitors.get_mut(&target) {
+                target_monitor.primary = true;
+            }
             Ok(target)
         })
     }
@@ -395,6 +400,25 @@ mod tests {
         let before = state.clone();
         assert!(state.set_window_mode(WindowId(1), WindowMode::Floating, Some(Rect::new(0,0,20,20).unwrap()), " ").is_err());
         assert_eq!(state, before);
+    }
+
+    #[test]
+    fn removing_primary_monitor_promotes_an_available_replacement() {
+        let mut state = base_state();
+        state.monitors.insert(MonitorId(2), Monitor {
+            id: MonitorId(2), backend_identifier: "monitor-2".into(),
+            geometry: MonitorGeometry {
+                global_origin: Point::new(1920, 0), size: Size::new(1280, 1024).unwrap(),
+                work_area: Rect::new(0, 0, 1280, 984).unwrap(),
+            },
+            scale: Scale::new(1, 1).unwrap(), orientation: Orientation::Normal,
+            primary: false, available: true, preferences: Default::default(),
+        });
+        assert_eq!(state.reassign_removed_monitor(MonitorId(1)), Ok(MonitorId(2)));
+        assert!(!state.monitors[&MonitorId(1)].available);
+        assert!(state.monitors[&MonitorId(2)].available);
+        assert!(state.monitors[&MonitorId(2)].primary);
+        assert_eq!(state.monitors.values().filter(|m| m.available && m.primary).count(), 1);
     }
 
 }
