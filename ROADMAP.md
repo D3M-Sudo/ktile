@@ -18,8 +18,8 @@
 |---|---|---|
 | M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
 | M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
-| M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Documentation merged; blank issues disabled; final chooser verification deferred until promotion to main / Documentazione integrata; issue vuote disabilitate; verifica finale del selettore rinviata alla promozione su main |
-| M2 | Operational layout engine / Motore di layout operativo | Not started; blocked until M1.7 chooser verification passes after promotion to main / Non iniziata; bloccata fino al superamento della verifica del selettore M1.7 dopo la promozione su main |
+| M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Complete; all documents and templates promoted to development, testing, and main; authenticated chooser smoke test PASS / Completata; documenti e moduli promossi su development, testing e main; smoke test autenticato del selettore PASS |
+| M2 | Operational layout engine / Motore di layout operativo | Not started; ready for planning after M1.7 closure / Non iniziata; pronta per la pianificazione dopo la chiusura M1.7 |
 | M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
 | M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
 | M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
@@ -145,10 +145,22 @@ M2 starts only after M1.7 is accepted and merged into development. Its implement
 M2 inizierà soltanto dopo l'accettazione e il merge di M1.7 in development. Il suo ambito resta il motore di layout operativo, in accordo con architettura e contratti approvati. Le milestone successive manterranno gate di accettazione separati.
 
 
-## M1.7 post-merge status — 2026-12-05
+## M1.7 final closure — 2026-12-05
 
-PR #18 was merged into `development` with merge commit `567da885ddc8056473f4ebcbda4079d8828fa760`. Post-merge CI run [47554931193](https://github.com/D3M-Sudo/ktile/actions/runs/47554931193) passed on Ubuntu 24.04, Debian Stable, and Fedora.
+M1.7 is complete. PR #18 introduced the project documentation, policies, license, user guide, and GitHub templates in `development`. PR #19 reconciled the issue-template configuration and project status. PR #20 promoted the result to `testing`; PR #21 promoted it to `main`.
 
-The documentation, policy, license, traceability, and static GitHub-template checks are complete. GitHub's repository file preview recognizes the bug-report and feature-request form fields, and the pull request template's Markdown preview displays its headings and checkboxes. The owner-session screenshot shows that `/issues/new/choose` is accessible but lists only Blank issue and Report a security vulnerability. The forms are present on `development` but not on default branch `main`, so final chooser verification must wait until promotion. The owner approved disabling blank issues; the expected chooser after promotion is Bug Report, Feature Request, and private security reporting, with no Blank issue option. Private Vulnerability Reporting remains owner-confirmed; independent API verification is unavailable.
+Promotion evidence:
+- `development`: `120e951713151a8c610e545e3ca8ae1a679737c9`.
+- `testing`: `c55f375554df9ae8fa90e0c60b60ac1f997eba08`.
+- `main`: `56b17447dd7b66212319b71eceb2304448a855d1`.
+- All three branches have the same tree SHA: `60b3b62f95a18f10eea9a9ec52b7c49297bbeb4e`.
 
-M2 remains blocked until that post-promotion UI check is completed. No M2 implementation has started.
+Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
+- development PR #18: [47554931193](https://github.com/D3M-Sudo/ktile/actions/runs/47554931193).
+- development PR #19: [47558201677](https://github.com/D3M-Sudo/ktile/actions/runs/47558201677).
+- testing PR #20: [47558728726](https://github.com/D3M-Sudo/ktile/actions/runs/47558728726).
+- main PR #21: [47559029319](https://github.com/D3M-Sudo/ktile/actions/runs/47559029319).
+
+The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
+
+M1.7 acceptance is complete. M2 remains not started and requires a separate explicit start decision.
