@@ -12,10 +12,10 @@ Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace 
 | Task | Attività | Deliverable | Stato / gate |
 |---|---|---|---|
 | M1.1 | Baseline documentale e ADR | Architettura, requisiti, ADR, piano M1 | Completata; PR #8 integrata in development |
-| M1.2 | Workspace e toolchain | Cargo workspace, `rust-toolchain.toml` | Implementata; build Debug/Release da verificare |
-| M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata; invarianti e test da verificare |
+| M1.2 | Workspace e toolchain | Cargo workspace, `rust-toolchain.toml` | Implementata; build Debug/Release verificate dalla CI finale |
+| M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata; invarianti e test verificati dalla CI finale |
 | M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Pianificata |
-| M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | CI di compilazione/test introdotta come gate anticipato; audit esteso pianificato |
+| M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | CI completa per formattazione, Clippy, test e build Debug/Release; audit M1.6 in corso |
 | M1.6 | Audit e PR | Report audit e PR verso development | In corso |
 
 ## Esclusioni
