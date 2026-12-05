@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     DomainError, DomainResult, GroupId, Monitor, MonitorId, Profile, ProfileId, RelationKind,
-    RuleAction, RuleScope, RuleSet, Window, WindowId, WindowRelation, Workspace, WorkspaceId,
+    RuleAction, RuleScope, RuleSet, Window, WindowId, WindowManagement, WindowRelation, Workspace, WorkspaceId,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
