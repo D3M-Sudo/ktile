@@ -27,9 +27,9 @@ Questa policy si applica ai repository, alle issue, alle pull request, alle code
 
 ## Reporting and enforcement / Segnalazioni e applicazione
 
-Report conduct concerns through GitHub's private contact/reporting mechanisms where available, or through a contact method explicitly published on the maintainer's GitHub profile. Do not use the security vulnerability channel for non-security conduct reports. Do not publish sensitive personal information in public issues.
+For conduct concerns involving GitHub content, use GitHub's built-in Report content action on the relevant issue, comment, or pull request. For conduct outside GitHub, use a contact method explicitly published on the maintainer's GitHub profile. Do not use the security vulnerability channel for non-security conduct reports. Do not publish sensitive personal information in public issues.
 
-Segnalare problemi di condotta tramite i meccanismi privati di contatto/segnalazione di GitHub, quando disponibili, oppure tramite un metodo di contatto esplicitamente pubblicato nel profilo GitHub del maintainer. Non usare il canale per vulnerabilità per segnalazioni non legate alla sicurezza. Non pubblicare informazioni personali sensibili in issue pubbliche.
+Per problemi di condotta relativi a contenuti GitHub, usare la funzione Report content di GitHub sull'issue, commento o pull request interessata. Per comportamenti esterni a GitHub, usare un metodo di contatto esplicitamente pubblicato nel profilo GitHub del maintainer. Non usare il canale per vulnerabilità per segnalazioni non legate alla sicurezza. Non pubblicare informazioni personali sensibili in issue pubbliche.
 
 The maintainer reviews reports and determines proportionate action. The project currently has a single maintainer; no independent appeal or response-time guarantee is offered.
 
