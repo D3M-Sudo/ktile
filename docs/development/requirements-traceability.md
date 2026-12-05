@@ -67,19 +67,19 @@
 |---|---|---|---|
 | KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato e verificato; CI PASS |
 | KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Implementato; audit tecnico PASS |
-| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Implementato; audit tecnico PASS |
-| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Implementato; audit tecnico PASS |
+| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Implementato; copertura M1.5 estesa; audit e CI PASS |
+| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Implementato; casi Tiled/Floating e atomicità ampliati in M1.5; audit e CI PASS |
 | KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Implementati in M1.4; CI e audit tecnico PASS |
-| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions su Ubuntu, Debian e Fedora | CI multi-distro e test estesi introdotti nella PR M1.5; verifica finale pendente |
+| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions su Ubuntu, Debian e Fedora | CI multi-distro, test all-targets/doctest, Clippy, rustfmt e build Debug/Release PASS; run 47541711590 |
 | KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Nessun motore operativo o backend introdotto; audit M1.4 PASS |
 
 ## Evidenza audit M1.2/M1.3
 
 Il report `docs/development/m1.2-m1.3-audit.md` registra l'audit tecnico della PR #9 e i finding KT-01–KT-08. La PR #9 è stata integrata in `development` con squash merge; la CI post-merge è PASS.
 
-## Evidenza M1.5 (in corso)
+## Evidenza M1.5
 
-La PR `feature/m1-test-ci` aggiunge test di transizione e atomicità per il modello, casi duplicati per i contratti Layouts e verifica CI su Ubuntu 24.04, Debian Stable e Fedora. L'esito resta non verificato fino al completamento della CI e dell'audit della PR.
+L'audit tecnico è registrato in `docs/development/m1.5-audit.md`. PR #12: CI GitHub Actions PASS su Ubuntu 24.04, Debian Stable e Fedora (run 47541711590); 32 test unitari PASS in Debug e Release. La PR è in attesa di revisione e integrazione.
 
 ## Evidenza M1.4
 
