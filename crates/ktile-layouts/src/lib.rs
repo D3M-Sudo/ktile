@@ -2,8 +2,8 @@
 //! This crate defines request/result types and an algorithm interface only.
 //! No layout algorithm or window-management operation is implemented.
 
-use std::collections::BTreeSet;
 use ktile_model::{Rect, SizeConstraints, WindowId};
+use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LayoutId(String);
@@ -39,11 +39,19 @@ pub struct LayoutRequest {
 
 impl LayoutRequest {
     pub fn validate(&self) -> Result<(), LayoutError> {
-        self.work_area.validate().map_err(|_| LayoutError::InvalidWorkArea)?;
+        self.work_area
+            .validate()
+            .map_err(|_| LayoutError::InvalidWorkArea)?;
         let mut ids = BTreeSet::new();
         for window in &self.windows {
-            window.current_geometry.validate().map_err(|_| LayoutError::InvalidWindowGeometry)?;
-            window.constraints.validate().map_err(|_| LayoutError::InvalidWindowConstraints)?;
+            window
+                .current_geometry
+                .validate()
+                .map_err(|_| LayoutError::InvalidWindowGeometry)?;
+            window
+                .constraints
+                .validate()
+                .map_err(|_| LayoutError::InvalidWindowConstraints)?;
             if !ids.insert(window.id) {
                 return Err(LayoutError::DuplicateWindow);
             }
@@ -72,7 +80,10 @@ impl LayoutResult {
         let mut actual = BTreeSet::new();
 
         for placement in &self.placements {
-            placement.geometry.validate().map_err(|_| LayoutError::InvalidPlacementGeometry)?;
+            placement
+                .geometry
+                .validate()
+                .map_err(|_| LayoutError::InvalidPlacementGeometry)?;
             if !actual.insert(placement.window_id) {
                 return Err(LayoutError::DuplicatePlacement);
             }

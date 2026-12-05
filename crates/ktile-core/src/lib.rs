@@ -12,18 +12,39 @@ pub enum CoreCommand {
         mode: WindowMode,
         floating_geometry: Option<Rect>,
     },
-    ActivateProfile { profile_id: ProfileId },
-    SelectLayout { monitor_id: MonitorId, layout_id: LayoutId },
-    RecomputeLayout { monitor_id: MonitorId },
+    ActivateProfile {
+        profile_id: ProfileId,
+    },
+    SelectLayout {
+        monitor_id: MonitorId,
+        layout_id: LayoutId,
+    },
+    RecomputeLayout {
+        monitor_id: MonitorId,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CoreEvent {
-    WindowModeChanged { window_id: WindowId, mode: WindowMode },
-    ProfileActivated { profile_id: ProfileId },
-    LayoutSelected { monitor_id: MonitorId, layout_id: LayoutId },
-    LayoutRequested { monitor_id: MonitorId, request: LayoutRequest },
-    LayoutApplied { monitor_id: MonitorId, result: LayoutResult },
+    WindowModeChanged {
+        window_id: WindowId,
+        mode: WindowMode,
+    },
+    ProfileActivated {
+        profile_id: ProfileId,
+    },
+    LayoutSelected {
+        monitor_id: MonitorId,
+        layout_id: LayoutId,
+    },
+    LayoutRequested {
+        monitor_id: MonitorId,
+        request: LayoutRequest,
+    },
+    LayoutApplied {
+        monitor_id: MonitorId,
+        result: LayoutResult,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,10 +105,14 @@ mod tests {
 
     #[test]
     fn profile_commands_preserve_typed_identity() {
-        let command = CoreCommand::ActivateProfile { profile_id: ProfileId(3) };
+        let command = CoreCommand::ActivateProfile {
+            profile_id: ProfileId(3),
+        };
         assert!(matches!(
             command,
-            CoreCommand::ActivateProfile { profile_id: ProfileId(3) }
+            CoreCommand::ActivateProfile {
+                profile_id: ProfileId(3)
+            }
         ));
     }
 }
