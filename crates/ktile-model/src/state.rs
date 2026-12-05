@@ -637,6 +637,38 @@ mod tests {
         assert_eq!(state, before);
     }
 
+
+    #[test]
+    fn monitor_reassignment_rejects_missing_or_unavailable_source_atomically() {
+        let mut state = base_state();
+        let before = state.clone();
+        assert_eq!(
+            state.reassign_removed_monitor(MonitorId(99)),
+            Err(DomainError::MissingMonitor)
+        );
+        assert_eq!(state, before);
+
+        state.monitors.get_mut(&MonitorId(1)).unwrap().available = false;
+        let before = state.clone();
+        assert_eq!(
+            state.reassign_removed_monitor(MonitorId(1)),
+            Err(DomainError::MissingMonitor)
+        );
+        assert_eq!(state, before);
+    }
+
+    #[test]
+    fn monitor_reassignment_without_replacement_is_atomic() {
+        let mut state = base_state();
+        state.insert_window(window()).unwrap();
+        let before = state.clone();
+        assert_eq!(
+            state.reassign_removed_monitor(MonitorId(1)),
+            Err(DomainError::MissingPrimaryMonitor)
+        );
+        assert_eq!(state, before);
+    }
+
     #[test]
     fn removing_primary_monitor_promotes_an_available_replacement() {
         let mut state = base_state();
