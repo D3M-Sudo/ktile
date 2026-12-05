@@ -1,6 +1,6 @@
 # M1 — Piano di implementazione
 
-- Stato: M1.1–M1.4 implementate nella sequenza di PR; M1.4 in revisione. M1.5 e M1.6 restano da completare.
+- Stato: M1.1–M1.4 integrate in `development`; M1.4 ha superato audit tecnico e verifica CI post-merge. M1.5 e M1.6 restano da completare.
 - Data baseline: 2026-12-04.
 
 ## Obiettivo
@@ -14,7 +14,7 @@ Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace 
 | M1.1 | Baseline documentale e ADR | Architettura, requisiti, ADR, piano M1 | Completata; PR #8 integrata in development |
 | M1.2 | Workspace e toolchain | Cargo workspace, rust-toolchain.toml | Implementata e verificata; CI post-merge PASS |
 | M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata e verificata; audit PASS, 18 test Debug/Release PASS |
-| M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Implementazione e audit tecnico PASS; CI PASS; PR #10 Draft in attesa di revisione utente e integrazione |
+| M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Integrata con squash merge tramite PR #10; audit tecnico PASS; CI post-merge PASS |
 | M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | Da completare |
 | M1.6 | Audit e PR | Report audit e PR verso development | Da completare |
 
@@ -44,4 +44,4 @@ Non implementare in M1: motore operativo di layout, backend X11/EWMH, daemon, D-
 
 ## Sequenza Git
 
-Branch dedicati da development; PR verso development. Le promozioni successive verso testing e main sono PR separate e richiedono verifiche e autorizzazioni distinte.
+Branch dedicati da `development`; PR verso `development`. Le promozioni successive verso `testing` e `main` sono PR separate e richiedono verifiche e autorizzazioni distinte.

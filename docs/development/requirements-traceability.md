@@ -65,11 +65,11 @@
 
 | ID | Requisito | Verifica | Stato |
 |---|---|---|---|
-| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato e verificato; CI PASS sul commit di codice auditato |
+| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato e verificato; CI PASS |
 | KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Implementato; audit tecnico PASS |
 | KTL-M1-003 | Invarianti esplicite e testate | Unit test | Implementato; audit tecnico PASS |
 | KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Implementato; audit tecnico PASS |
-| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Implementati in M1.4; CI e audit tecnico PASS sul commit 3085d8d4b72d4b186cb2170de80bfff2e8bcd333 |
+| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Implementati in M1.4; CI e audit tecnico PASS |
 | KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions | Controllo automatico delle dipendenze aggiunto in M1.4; CI PASS |
 | KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Nessun motore operativo o backend introdotto; audit M1.4 PASS |
 
@@ -79,7 +79,7 @@ Il report `docs/development/m1.2-m1.3-audit.md` registra l'audit tecnico della P
 
 ## Evidenza M1.4
 
-La specifica dei contratti è in `docs/development/m1.4-contracts.md`; l'audit è registrato in `docs/development/m1.4-audit.md`. CI e audit tecnico PASS sul commit 3085d8d4b72d4b186cb2170de80bfff2e8bcd333; integrazione ancora in attesa.
+La specifica dei contratti è in `docs/development/m1.4-contracts.md`; l'audit è registrato in `docs/development/m1.4-audit.md`. La PR #10 è stata integrata in `development` con squash commit `093d18b8c7c06107019a9f6a8d90fa4a9d5d7c2a`. Audit tecnico PASS; CI sul codice, sul HEAD finale della PR e post-merge PASS (run 47535643171, 47535649824, 47537960082 e 47538373228).
 
 ## Regole di manutenzione
 

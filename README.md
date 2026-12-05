@@ -8,7 +8,9 @@ La ricostruzione corrente parte da una baseline nuova. Il riferimento funzionale
 
 **Fase corrente: M1 — Fondazioni del dominio e del workspace Rust.**
 
-M1.1 è stata integrata in `development` con la PR #8. M1.2 e M1.3 hanno superato i gate CI e audit tecnico nella PR #9, che resta Draft in attesa di revisione e autorizzazione all'integrazione. M1.4 resta pianificata. M1 non implementa il motore di layout, backend desktop, daemon, GUI o packaging.
+M1.1 è stata integrata in `development` con la PR #8. M1.2 e M1.3 sono state integrate con la PR #9 e hanno superato audit tecnico e CI. M1.4 è stata integrata con squash merge tramite la PR #10; audit tecnico e CI, inclusa la verifica post-merge, sono PASS. M1.5 e M1.6 restano da completare.
+
+M1 non implementa un motore di layout operativo, backend desktop, daemon, GUI o packaging.
 
 ## Documentazione normativa
 
@@ -18,6 +20,8 @@ M1.1 è stata integrata in `development` con la PR #8. M1.2 e M1.3 hanno superat
 - [Tracciabilità requisiti](docs/development/requirements-traceability.md)
 - [Modello di dominio M1.3](docs/development/m1.3-domain-model.md)
 - [Audit tecnico M1.2/M1.3](docs/development/m1.2-m1.3-audit.md)
+- [Contratti M1.4](docs/development/m1.4-contracts.md)
+- [Audit tecnico M1.4](docs/development/m1.4-audit.md)
 - [Panoramica di sistema](docs/architecture/system-overview.md)
 - [Decisioni architetturali](docs/adr/)
 
