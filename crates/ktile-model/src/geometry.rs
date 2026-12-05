@@ -1,45 +1,84 @@
 use crate::{DomainError, DomainResult};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Point { pub x: i32, pub y: i32 }
-impl Point { pub const fn new(x: i32, y: i32) -> Self { Self { x, y } } }
+pub struct Point {
+    pub x: i32,
+    pub y: i32,
+}
+impl Point {
+    pub const fn new(x: i32, y: i32) -> Self {
+        Self { x, y }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Size { pub width: u32, pub height: u32 }
+pub struct Size {
+    pub width: u32,
+    pub height: u32,
+}
 impl Size {
     pub fn new(width: u32, height: u32) -> DomainResult<Self> {
-        let value = Self { width, height }; value.validate()?; Ok(value)
+        let value = Self { width, height };
+        value.validate()?;
+        Ok(value)
     }
     pub fn validate(self) -> DomainResult<()> {
-        if self.width == 0 || self.height == 0 { return Err(DomainError::InvalidGeometry("width and height must be positive")); }
+        if self.width == 0 || self.height == 0 {
+            return Err(DomainError::InvalidGeometry(
+                "width and height must be positive",
+            ));
+        }
         Ok(())
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Rect { pub origin: Point, pub size: Size }
+pub struct Rect {
+    pub origin: Point,
+    pub size: Size,
+}
 impl Rect {
     pub fn new(x: i32, y: i32, width: u32, height: u32) -> DomainResult<Self> {
-        Ok(Self { origin: Point::new(x, y), size: Size::new(width, height)? })
+        Ok(Self {
+            origin: Point::new(x, y),
+            size: Size::new(width, height)?,
+        })
     }
-    pub fn validate(self) -> DomainResult<()> { self.size.validate() }
-    pub fn right(self) -> i64 { i64::from(self.origin.x) + i64::from(self.size.width) }
-    pub fn bottom(self) -> i64 { i64::from(self.origin.y) + i64::from(self.size.height) }
+    pub fn validate(self) -> DomainResult<()> {
+        self.size.validate()
+    }
+    pub fn right(self) -> i64 {
+        i64::from(self.origin.x) + i64::from(self.size.width)
+    }
+    pub fn bottom(self) -> i64 {
+        i64::from(self.origin.y) + i64::from(self.size.height)
+    }
     pub fn is_inside(self, bounds: Size) -> bool {
-        self.origin.x >= 0 && self.origin.y >= 0
+        self.origin.x >= 0
+            && self.origin.y >= 0
             && self.right() <= i64::from(bounds.width)
             && self.bottom() <= i64::from(bounds.height)
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct AspectRatio { pub numerator: u32, pub denominator: u32 }
+pub struct AspectRatio {
+    pub numerator: u32,
+    pub denominator: u32,
+}
 impl AspectRatio {
     pub fn new(numerator: u32, denominator: u32) -> DomainResult<Self> {
-        let value = Self { numerator, denominator }; value.validate()?; Ok(value)
+        let value = Self {
+            numerator,
+            denominator,
+        };
+        value.validate()?;
+        Ok(value)
     }
     pub fn validate(self) -> DomainResult<()> {
-        if self.numerator == 0 || self.denominator == 0 { return Err(DomainError::InvalidAspectRatio); }
+        if self.numerator == 0 || self.denominator == 0 {
+            return Err(DomainError::InvalidAspectRatio);
+        }
         Ok(())
     }
 }
@@ -54,11 +93,21 @@ pub struct SizeConstraints {
 }
 impl SizeConstraints {
     pub fn validate(&self) -> DomainResult<()> {
-        if let Some(v) = self.min { v.validate()?; }
-        if let Some(v) = self.max { v.validate()?; }
-        if let Some(v) = self.increments { v.validate()?; }
-        if let Some(v) = self.min_aspect { v.validate()?; }
-        if let Some(v) = self.max_aspect { v.validate()?; }
+        if let Some(v) = self.min {
+            v.validate()?;
+        }
+        if let Some(v) = self.max {
+            v.validate()?;
+        }
+        if let Some(v) = self.increments {
+            v.validate()?;
+        }
+        if let Some(v) = self.min_aspect {
+            v.validate()?;
+        }
+        if let Some(v) = self.max_aspect {
+            v.validate()?;
+        }
         if let (Some(min), Some(max)) = (self.min, self.max)
             && (min.width > max.width || min.height > max.height)
         {
@@ -67,12 +116,18 @@ impl SizeConstraints {
         if let Some(value) = self.increments
             && (value.width == 0 || value.height == 0)
         {
-            return Err(DomainError::InvalidConstraints("increments must be positive"));
+            return Err(DomainError::InvalidConstraints(
+                "increments must be positive",
+            ));
         }
         if let (Some(min), Some(max)) = (self.min_aspect, self.max_aspect) {
             let lhs = u64::from(min.numerator) * u64::from(max.denominator);
             let rhs = u64::from(max.numerator) * u64::from(min.denominator);
-            if lhs > rhs { return Err(DomainError::InvalidConstraints("minimum aspect ratio exceeds maximum")); }
+            if lhs > rhs {
+                return Err(DomainError::InvalidConstraints(
+                    "minimum aspect ratio exceeds maximum",
+                ));
+            }
         }
         Ok(())
     }

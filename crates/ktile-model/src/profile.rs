@@ -17,8 +17,21 @@ pub struct Profile {
 
 impl Profile {
     pub fn validate(&self) -> DomainResult<()> {
-        if self.name.trim().is_empty() { return Err(DomainError::InvalidTransition("profile name must not be empty")); }
-        if self.preferences.default_layout.as_deref().is_some_and(|v| v.trim().is_empty()) { return Err(DomainError::InvalidTransition("default layout identifier must not be empty")); }
+        if self.name.trim().is_empty() {
+            return Err(DomainError::InvalidTransition(
+                "profile name must not be empty",
+            ));
+        }
+        if self
+            .preferences
+            .default_layout
+            .as_deref()
+            .is_some_and(|v| v.trim().is_empty())
+        {
+            return Err(DomainError::InvalidTransition(
+                "default layout identifier must not be empty",
+            ));
+        }
         self.rules.validate()
     }
 }

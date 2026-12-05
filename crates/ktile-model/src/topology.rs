@@ -22,18 +22,36 @@ pub struct Workspace {
     pub preferences: WorkspacePreferences,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Scale { pub numerator: u32, pub denominator: u32 }
+pub struct Scale {
+    pub numerator: u32,
+    pub denominator: u32,
+}
 impl Scale {
     pub fn new(numerator: u32, denominator: u32) -> DomainResult<Self> {
-        let value = Self { numerator, denominator }; value.validate()?; Ok(value)
+        let value = Self {
+            numerator,
+            denominator,
+        };
+        value.validate()?;
+        Ok(value)
     }
     pub fn validate(self) -> DomainResult<()> {
-        if self.numerator == 0 || self.denominator == 0 { return Err(DomainError::InvalidMonitorGeometry("scale must be positive")); }
+        if self.numerator == 0 || self.denominator == 0 {
+            return Err(DomainError::InvalidMonitorGeometry(
+                "scale must be positive",
+            ));
+        }
         Ok(())
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Orientation { Normal, Rotate90, Rotate180, Rotate270, Unknown }
+pub enum Orientation {
+    Normal,
+    Rotate90,
+    Rotate180,
+    Rotate270,
+    Unknown,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MonitorGeometry {
@@ -44,10 +62,16 @@ pub struct MonitorGeometry {
 }
 impl MonitorGeometry {
     pub fn validate(&self) -> DomainResult<()> {
-        self.size.validate().map_err(|_| DomainError::InvalidMonitorGeometry("monitor dimensions must be positive"))?;
-        self.work_area.validate().map_err(|_| DomainError::InvalidMonitorGeometry("work area dimensions must be positive"))?;
+        self.size.validate().map_err(|_| {
+            DomainError::InvalidMonitorGeometry("monitor dimensions must be positive")
+        })?;
+        self.work_area.validate().map_err(|_| {
+            DomainError::InvalidMonitorGeometry("work area dimensions must be positive")
+        })?;
         if !self.work_area.is_inside(self.size) {
-            return Err(DomainError::InvalidMonitorGeometry("work area is outside monitor bounds"));
+            return Err(DomainError::InvalidMonitorGeometry(
+                "work area is outside monitor bounds",
+            ));
         }
         Ok(())
     }
@@ -66,7 +90,11 @@ pub struct Monitor {
 
 impl Monitor {
     pub fn validate(&self) -> DomainResult<()> {
-        if self.backend_identifier.trim().is_empty() { return Err(DomainError::InvalidMonitorGeometry("backend identifier must not be empty")); }
+        if self.backend_identifier.trim().is_empty() {
+            return Err(DomainError::InvalidMonitorGeometry(
+                "backend identifier must not be empty",
+            ));
+        }
         self.geometry.validate()?;
         self.scale.validate()
     }
