@@ -18,8 +18,8 @@
 |---|---|---|
 | M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
 | M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
-| M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | In progress; dedicated PR targets development / In corso; PR dedicata verso development |
-| M2 | Operational layout engine / Motore di layout operativo | Not started; blocked until M1.7 acceptance / Non iniziata; bloccata fino all'accettazione M1.7 |
+| M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Documentation merged; blank issues disabled; final chooser verification deferred until promotion to main / Documentazione integrata; issue vuote disabilitate; verifica finale del selettore rinviata alla promozione su main |
+| M2 | Operational layout engine / Motore di layout operativo | Not started; blocked until M1.7 chooser verification passes after promotion to main / Non iniziata; bloccata fino al superamento della verifica del selettore M1.7 dopo la promozione su main |
 | M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
 | M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
 | M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
@@ -143,3 +143,12 @@ M2 starts only after M1.7 is accepted and merged into development. Its implement
 ## M2 e milestone successive
 
 M2 inizierà soltanto dopo l'accettazione e il merge di M1.7 in development. Il suo ambito resta il motore di layout operativo, in accordo con architettura e contratti approvati. Le milestone successive manterranno gate di accettazione separati.
+
+
+## M1.7 post-merge status — 2026-12-05
+
+PR #18 was merged into `development` with merge commit `567da885ddc8056473f4ebcbda4079d8828fa760`. Post-merge CI run [47554931193](https://github.com/D3M-Sudo/ktile/actions/runs/47554931193) passed on Ubuntu 24.04, Debian Stable, and Fedora.
+
+The documentation, policy, license, traceability, and static GitHub-template checks are complete. GitHub's repository file preview recognizes the bug-report and feature-request form fields, and the pull request template's Markdown preview displays its headings and checkboxes. The owner-session screenshot shows that `/issues/new/choose` is accessible but lists only Blank issue and Report a security vulnerability. The forms are present on `development` but not on default branch `main`, so final chooser verification must wait until promotion. The owner approved disabling blank issues; the expected chooser after promotion is Bug Report, Feature Request, and private security reporting, with no Blank issue option. Private Vulnerability Reporting remains owner-confirmed; independent API verification is unavailable.
+
+M2 remains blocked until that post-promotion UI check is completed. No M2 implementation has started.

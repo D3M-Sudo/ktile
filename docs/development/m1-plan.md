@@ -1,7 +1,7 @@
 # M1 — Implementation plan
 
 - Status: M1.1–M1.6 complete and integrated; M1 promoted to testing and main.
-- M1.7 is a separate project-documentation readiness gate before M2.
+- M1.7 documentation is merged into development; blank issues are disabled in the reconciliation change, and final chooser verification is deferred until promotion to default branch `main`. M2 remains blocked.
 - Baseline date: 2026-12-04.
 - M1.6 closure commit on development: c2ed0dd650bf84c0055100608956a86ea7c8eff5.
 
@@ -55,3 +55,8 @@ No operational layout engine, X11/EWMH backend, daemon, operational D-Bus, GUI, 
 ## Next gate
 
 M1.7 is not part of the original M1 technical implementation. It adds project and GitHub documentation before M2. See m1.7-project-documentation.md. M2 must not start until M1.7 is accepted.
+
+
+## M1.7 post-merge status
+
+PR #18 was merged into development with merge commit `567da885ddc8056473f4ebcbda4079d8828fa760`. Post-merge CI run `47554931193` passed on Ubuntu 24.04, Debian Stable, and Fedora. The documentation implementation is integrated; the final GitHub issue-chooser check is deferred until the templates and configuration are promoted to default branch `main`. See `m1.7-audit.md` and `m1.7-project-documentation.md`. M2 has not started.
