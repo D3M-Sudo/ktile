@@ -17,7 +17,7 @@
 | Milestone | Obiettivo | Stato |
 |---|---|---|
 | M0 | Baseline di prodotto, requisiti e architettura | Approvata |
-| M1 | Workspace Rust, modello dominio, invarianti, test e CI essenziale | M1.1–M1.5 integrate in development; M1.6 audit e PR di chiusura in corso |
+| M1 | Workspace Rust, modello dominio, invarianti, test e CI essenziale | Completata e integrata in development; promozione verso testing/main pendente |
 | M2 | Implementazione del motore di layout | Non avviata |
 | M3 | Backend X11/EWMH e integrazione Cinnamon | Non avviata |
 | M4 | Daemon, IPC e coordinamento | Non avviata |
@@ -70,8 +70,8 @@ La suddivisione potrà essere raffinata tramite ADR e PR, senza alterare i requi
 - Audit del diff, requisiti, dipendenze e test.
 - Verifica delle evidenze CI.
 - Riconciliazione della documentazione post-merge.
-- PR verso `development`.
-- Stato: audit eseguito; PR documentale e relativa CI da completare prima della chiusura formale.
+- PR #13 integrata in `development`.
+- Audit cumulativo PASS; CI PR run 47543966364 e CI post-merge run 47544153337 PASS.
 
 ## Esclusioni M1
 - Motore di layout operativo.

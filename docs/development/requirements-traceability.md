@@ -85,9 +85,9 @@ La specifica dei contratti è in `docs/development/m1.4-contracts.md`; l'audit �
 
 L'audit tecnico è registrato in `docs/development/m1.5-audit.md`. PR #12 è stata integrata in `development` con squash commit `2f98cf1dec7ad3589ccbf6ecfffb97ca2a1cd88d`. CI PR run 47542673522 e CI post-merge run 47542894506: Ubuntu 24.04, Debian Stable e Fedora PASS. La suite contiene 32 test unitari, eseguiti in Debug e Release; doctest, Clippy, rustfmt, controllo dipendenze e build Debug/Release sono PASS.
 
-## Stato M1.6
+## Evidenza M1.6
 
-L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/development/m1.6-audit.md`. La chiusura formale di M1 resta subordinata all'integrazione della PR M1.6 e alla verifica post-merge.
+L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/development/m1.6-audit.md`. La PR #13 è stata integrata in `development` con squash commit `4f3ca4e8c654a17e31212f897542c4a4bf7eb2e9`. CI PR run 47543966364 e CI post-merge run 47544153337: PASS su Ubuntu 24.04, Debian Stable e Fedora. M1.6 è completata in `development`; le promozioni verso `testing` e `main` restano gate separati.
 
 ## Regole di manutenzione
 

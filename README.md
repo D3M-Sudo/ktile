@@ -8,7 +8,9 @@ La ricostruzione corrente parte da una baseline nuova. Il riferimento funzionale
 
 **Fase corrente: M1 — Fondazioni del dominio e del workspace Rust.**
 
-M1.1 è stata integrata in `development` con la PR #8. M1.2 e M1.3 sono state integrate con la PR #9. M1.4 è stata integrata con la PR #10 e la riconciliazione documentale con la PR #11. M1.5 è stata integrata con la PR #12; audit tecnico, CI della PR e CI post-merge sono PASS. M1.6 è in fase di audit conclusivo e riconciliazione documentale tramite PR.
+M1.1–M1.6 sono completate e integrate in `development` tramite le PR #8–#13. L'audit cumulativo M1.6 è PASS; la CI della PR #13 (run 47543966364) e la CI post-merge su `development` (run 47544153337) sono PASS.
+
+La promozione della baseline M1 verso `testing` e successivamente `main` è ancora da eseguire tramite PR separate e verifiche dedicate.
 
 M1 non implementa un motore di layout operativo, backend desktop, daemon, GUI o packaging.
 
