@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     DomainError, DomainResult, GroupId, Monitor, MonitorId, Profile, ProfileId, RelationKind,
-    Window, WindowId, WindowRelation, Workspace, WorkspaceId,
+    RuleAction, RuleScope, RuleSet, Window, WindowId, WindowManagement, WindowMode, WindowRelation, Workspace, WorkspaceId, Rect, FloatingOrigin, FloatingReason, FloatingState,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,6 +43,7 @@ impl DesktopState {
         session_identifier: impl Into<String>,
     ) -> DomainResult<()> {
         let session_identifier = session_identifier.into();
+        if session_identifier.trim().is_empty() { return Err(DomainError::InvalidTransition("manual override requires a session identifier")); }
         self.transact(|state| {
             let window = state.windows.get_mut(&id).ok_or(DomainError::MissingWindow)?;
             match (&window.management, mode) {
@@ -60,9 +61,12 @@ impl DesktopState {
                     });
                     window.geometry = geometry;
                 }
-                (crate::WindowManagement::Floating(_), crate::WindowMode::Tiled) => {
-                    window.management = crate::WindowManagement::Tiled;
+                (crate::WindowManagement::Floating(_), crate::WindowMode::Floating) => {
+                    let geometry = floating_geometry.unwrap_or_else(|| match &window.management { crate::WindowManagement::Floating(current) => current.geometry, _ => unreachable!() });
+                    geometry.validate()?; window.geometry = geometry;
+                    window.management = crate::WindowManagement::Floating(crate::FloatingState { geometry, reason: crate::FloatingReason::UserChoice, origin: crate::FloatingOrigin::Manual });
                 }
+                (crate::WindowManagement::Floating(_), crate::WindowMode::Tiled) => { window.management = crate::WindowManagement::Tiled; }
                 _ => {}
             }
             window.set_manual_override(mode, session_identifier);
@@ -96,6 +100,8 @@ impl DesktopState {
     }
     pub fn reassign_removed_monitor(&mut self, removed: MonitorId) -> DomainResult<MonitorId> {
         self.transact(|s| {
+            let source = s.monitors.get(&removed).ok_or(DomainError::MissingMonitor)?;
+            if !source.available { return Err(DomainError::MissingMonitor); }
             let target = s.monitors.values()
                 .find(|m| m.available && m.primary && m.id != removed)
                 .map(|m| m.id).ok_or(DomainError::MissingPrimaryMonitor)?;
@@ -106,10 +112,8 @@ impl DesktopState {
                 }
             }
             s.active_workspace_by_monitor.remove(&removed);
-            if let Some(monitor) = s.monitors.get_mut(&removed) {
-                monitor.available = false;
-                monitor.primary = false;
-            }
+            let monitor = s.monitors.get_mut(&removed).expect("source monitor existence checked before reassignment");
+            monitor.available = false; monitor.primary = false;
             Ok(target)
         })
     }
@@ -117,8 +121,19 @@ impl DesktopState {
         if self.monitors.values().filter(|m| m.available && m.primary).count() > 1 {
             return Err(DomainError::DuplicatePrimaryMonitor);
         }
-        for monitor in self.monitors.values() { monitor.geometry.validate()?; }
-        for window in self.windows.values() {
+        for (id, workspace) in &self.workspaces {
+            if *id != workspace.id || workspace.name.trim().is_empty() { return Err(DomainError::InvalidTransition("workspace map key/id mismatch or empty name")); }
+        }
+        for (id, monitor) in &self.monitors {
+            if *id != monitor.id { return Err(DomainError::InvalidMonitorGeometry("monitor map key must match monitor id")); }
+            monitor.validate()?;
+        }
+        for (id, profile) in &self.profiles {
+            if *id != profile.id { return Err(DomainError::MissingProfile); }
+            profile.validate()?; self.validate_rules(&profile.rules)?;
+        }
+        for (id, window) in &self.windows {
+            if *id != window.id { return Err(DomainError::InvalidTransition("window map key must match window id")); }
             window.validate()?;
             if !self.workspaces.get(&window.workspace).is_some_and(|w| w.available) {
                 return Err(DomainError::MissingWorkspace);
@@ -130,9 +145,8 @@ impl DesktopState {
                 if !self.workspaces.get(&desired.workspace).is_some_and(|w| w.available) {
                     return Err(DomainError::MissingWorkspace);
                 }
-                if !self.monitors.get(&desired.monitor).is_some_and(|m| m.available) {
-                    return Err(DomainError::MissingMonitor);
-                }
+                if !self.monitors.get(&desired.monitor).is_some_and(|m| m.available) { return Err(DomainError::MissingMonitor); }
+                if let Some(group) = desired.group { if !self.groups.contains_key(&group) { return Err(DomainError::MissingGroup); } }
             }
             if let Some(group) = window.group {
                 if !self.groups.get(&group).is_some_and(|g| g.members.contains(&window.id)) {
@@ -163,11 +177,29 @@ impl DesktopState {
         }
         self.validate_relations()
     }
+    fn validate_rules(&self, rules: &RuleSet) -> DomainResult<()> {
+        rules.validate()?;
+        for rule in &rules.rules {
+            match rule.scope {
+                RuleScope::Workspace(id) if !self.workspaces.get(&id).is_some_and(|w| w.available) => return Err(DomainError::MissingWorkspace),
+                RuleScope::Monitor(id) if !self.monitors.get(&id).is_some_and(|m| m.available) => return Err(DomainError::MissingMonitor),
+                RuleScope::Profile(id) if !self.profiles.get(&id).is_some_and(|p| p.enabled) => return Err(DomainError::MissingProfile),
+                _ => {}
+            }
+            for action in &rule.actions { match action {
+                RuleAction::AssignWorkspace(id) if !self.workspaces.get(id).is_some_and(|w| w.available) => return Err(DomainError::MissingWorkspace),
+                RuleAction::AssignMonitor(id) if !self.monitors.get(id).is_some_and(|m| m.available) => return Err(DomainError::MissingMonitor),
+                _ => {}
+            }}
+        }
+        Ok(())
+    }
     fn validate_relations(&self) -> DomainResult<()> {
         let mut parents = BTreeMap::new();
+        let mut unique = BTreeSet::new();
         for relation in &self.relations {
             if relation.from == relation.to || !self.windows.contains_key(&relation.from)
-                || !self.windows.contains_key(&relation.to) {
+                || !self.windows.contains_key(&relation.to) || !unique.insert(*relation) {
                 return Err(DomainError::InvalidRelation);
             }
             if matches!(relation.kind, RelationKind::OwnedBy | RelationKind::TransientFor) {
