@@ -65,13 +65,13 @@
 
 | ID | Requisito | Verifica | Stato |
 |---|---|---|---|
-| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Pianificato |
-| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Pianificato |
-| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Pianificato |
-| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Pianificato |
-| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Pianificato |
-| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions | Pianificato |
-| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Pianificato |
+| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato; verifica CI sul commit finale |
+| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Candidato; audit M1.6 aperto |
+| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Candidato; audit M1.6 aperto |
+| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Candidato; audit M1.6 aperto |
+| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Parziale: `ktile-model` isolato; crate successivi non ancora introdotti |
+| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions | Implementato; esito da confermare sul commit finale |
+| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Conforme allo scope candidato; audit M1.6 aperto |
 
 ## Regole di manutenzione
 
