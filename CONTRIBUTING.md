@@ -35,9 +35,18 @@ Flusso: feature/* → development → testing → main.
 
 ## Quality and documentation / Qualità e documentazione
 
-Use the Rust stable toolchain declared in rust-toolchain.toml. Run formatting, Clippy with warnings denied, workspace tests in Debug and Release, doctests, and Debug/Release builds.
+Use the Rust stable toolchain declared in rust-toolchain.toml and run:
 
-Usare la toolchain Rust stable dichiarata in rust-toolchain.toml. Eseguire formattazione, Clippy con warning bloccanti, test workspace in Debug e Release, doctest e build Debug/Release.
+- `cargo fmt --all -- --check`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo test --workspace --all-targets`
+- `cargo test --workspace --release --all-targets`
+- `cargo test --workspace --doc`
+- `cargo test --workspace --release --doc`
+- `cargo build --workspace`
+- `cargo build --workspace --release`
+
+Usare la toolchain Rust stable dichiarata in rust-toolchain.toml ed eseguire gli stessi comandi indicati sopra.
 
 Update English and Italian documentation when behavior or policy changes. Update CHANGELOG.md for user-relevant changes, traceability when requirements change, and ADRs for material architecture decisions. Never describe planned behavior as implemented.
 
