@@ -114,38 +114,32 @@ L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/dev
 
 | ID | Requirement | Verification | Status |
 |---|---|---|---|
-| KTL-M1.7-001 | Project and GitHub documentation baseline is complete | PR #18 merged; post-merge content and policy audit | PASS — documentation baseline merged; overall M1.7 acceptance retains UI gate |
+| KTL-M1.7-001 | Project and GitHub documentation baseline is complete | PR #18 merged; content and policy audit; promotion to all permanent branches | PASS |
 | KTL-M1.7-002 | Private vulnerability reporting is documented and owner-confirmed as enabled | SECURITY.md; owner confirmation 2026-12-05; independent API read unavailable | OWNER CONFIRMED / API UNVERIFIED |
 | KTL-M1.7-003 | Bilingual user documentation accurately describes current project state | Post-merge content review | PASS |
-| KTL-M1.7-004 | GitHub issue and PR templates are usable | YAML validation PASS; GitHub file preview displays issue-form fields and PR-template Markdown; blank issues disabled; verify chooser contents after promotion to default branch `main` | PARTIAL — final chooser verification deferred until promotion |
-| KTL-M1.7-005 | Project status and branch promotion history are accurate | Cross-document review of PR #19 final head; CI run 47557554587 PASS on the current PR head; merge pending | PASS — reconciliation complete; merge pending |
-
-## M1.7 evidence
-
-Scope and acceptance criteria: docs/development/m1.7-project-documentation.md. PR #18 was merged into development with merge commit 567da885ddc8056473f4ebcbda4079d8828fa760. Post-merge CI run 47554931193 passed on Ubuntu 24.04, Debian Stable, and Fedora. Static checks and file-preview rendering passed. The owner-session chooser screenshot showed only Blank issue and private security reporting because the issue-form files are not yet present on default branch `main`; blank issues are now disabled in the reconciliation branch. Final chooser verification is deferred until promotion to `main`.
-
-## Requisiti di documentazione di progetto e GitHub
-
-| ID | Requisito | Origine | Verifica |
-|---|---|---|---|
-| KTL-DOC-001 | Il testo completo di LICENSE corrisponde ai metadati GPL-3.0-or-later | Decisione 37B | Revisione testo SPDX e manifest Cargo |
-| KTL-DOC-002 | La documentazione utente è disponibile in inglese e italiano e distingue comportamento implementato e pianificato | KTL-PROD-010 | Revisione bilingue |
-| KTL-DOC-003 | Le istruzioni per contribuire e ricevere supporto rispettano il flusso Git con maintainer singolo | Decisioni 87C, 90B, 92A | Revisione policy |
-| KTL-DOC-004 | La policy di sicurezza vieta la divulgazione pubblica e subordina la segnalazione privata alle impostazioni GitHub verificate | Decisione policy M1.7 | Revisione SECURITY.md e verifica impostazioni repository |
-| KTL-DOC-005 | Il codice di condotta definisce comportamenti attesi e un canale realistico di segnalazione | M1.7 | Revisione policy |
-| KTL-DOC-006 | Il changelog registra le modifiche non rilasciate senza inventare release | M1.7 | Revisione changelog |
-| KTL-GH-001 | I moduli Issue e il template PR guidano segnalazioni riproducibili e verifiche basate su evidenze | M1.7 | Validazione YAML e revisione template |
+| KTL-M1.7-004 | GitHub issue and PR templates are usable | YAML validation and file-preview rendering; authenticated chooser smoke test on main | PASS — Bug Report and Feature Request available; Blank issue absent |
+| KTL-M1.7-005 | Project status and branch promotion history are accurate | PRs #19–#21; common tree SHA; post-merge CI on all permanent branches | PASS |
 
 ## Requisiti M1.7
 
 | ID | Requisito | Verifica | Stato |
 |---|---|---|---|
-| KTL-M1.7-001 | La baseline di documentazione di progetto e GitHub è completa | PR #18 integrata; audit post-merge di contenuti e policy | PASS — baseline documentale integrata; accettazione complessiva M1.7 conserva il gate UI |
+| KTL-M1.7-001 | La baseline di documentazione di progetto e GitHub è completa | PR #18 integrata; audit dei contenuti e delle policy; promozione su tutti i branch permanenti | PASS |
 | KTL-M1.7-002 | La policy documenta la segnalazione privata e il proprietario conferma l'attivazione | SECURITY.md; conferma proprietario 2026-12-05; lettura API indipendente non disponibile | OWNER CONFIRMED / API NON VERIFICABILE |
 | KTL-M1.7-003 | La documentazione utente bilingue descrive correttamente lo stato attuale | Revisione contenuti post-merge | PASS |
-| KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Sintassi YAML PASS; anteprima GitHub mostra i campi dei moduli Issue e il Markdown del template PR; issue vuote disabilitate; verificare il selettore dopo la promozione sul branch predefinito `main` | PARZIALE — verifica finale del selettore rinviata alla promozione |
-| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | Revisione incrociata dell'HEAD finale della PR #19; CI run 47557554587 PASS sull'HEAD corrente della PR; merge in attesa | PASS — riconciliazione completata; merge in attesa |
+| KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Validazione YAML e anteprima GitHub; smoke test autenticato del selettore su main | PASS — Bug Report e Feature Request disponibili; Blank issue assente |
+| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | PR #19–#21; tree SHA comune; CI post-merge su tutti i branch permanenti | PASS |
 
-## Evidenze M1.7
+## Evidenze M1.7 e chiusura
 
-Ambito e criteri di accettazione: docs/development/m1.7-project-documentation.md. PR #18 è stata integrata in development con merge commit 567da885ddc8056473f4ebcbda4079d8828fa760. La CI post-merge 47554931193 è PASS su Ubuntu 24.04, Debian Stable e Fedora. I controlli statici e l'anteprima dei moduli sono PASS. La schermata autenticata del selettore mostra soltanto issue vuota e segnalazione privata di sicurezza perché i moduli non sono ancora presenti sul branch predefinito `main`; le issue vuote sono ora disabilitate nel branch di riconciliazione. La verifica finale del selettore è rinviata alla promozione su `main`. L'attivazione di Private Vulnerability Reporting è confermata dal proprietario il 2026-12-05; l'API non consente una verifica indipendente.
+M1.7 è stata implementata con PR #18 e riconciliata con PR #19. PR #20 ha promosso il risultato su `testing`; PR #21 lo ha promosso su `main`.
+
+HEAD finali:
+- `development`: `120e951713151a8c610e545e3ca8ae1a679737c9`.
+- `testing`: `c55f375554df9ae8fa90e0c60b60ac1f997eba08`.
+- `main`: `56b17447dd7b66212319b71eceb2304448a855d1`.
+- Tree SHA comune: `60b3b62f95a18f10eea9a9ec52b7c49297bbeb4e`.
+
+Le CI post-merge 47558201677 (development), 47558728726 (testing) e 47559029319 (main) sono PASS su Ubuntu 24.04, Debian Stable e Fedora. Il proprietario del repository ha completato lo smoke test autenticato e confermato che Bug Report e Feature Request sono disponibili e Blank issue non compare. Non è stata creata né inviata alcuna Issue.
+
+Private Vulnerability Reporting resta OWNER CONFIRMED / API UNVERIFIED. M1.7 è completa e accettata. M2 non è iniziata.
