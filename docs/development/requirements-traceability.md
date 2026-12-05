@@ -123,3 +123,29 @@ L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/dev
 ## M1.7 evidence
 
 Scope and acceptance criteria: docs/development/m1.7-project-documentation.md. Implementation and audit remain pending PR verification.
+
+## Requisiti di documentazione di progetto e GitHub
+
+| ID | Requisito | Origine | Verifica |
+|---|---|---|---|
+| KTL-DOC-001 | Il testo completo di LICENSE corrisponde ai metadati GPL-3.0-or-later | Decisione 37B | Revisione testo SPDX e manifest Cargo |
+| KTL-DOC-002 | La documentazione utente è disponibile in inglese e italiano e distingue comportamento implementato e pianificato | KTL-PROD-010 | Revisione bilingue |
+| KTL-DOC-003 | Le istruzioni per contribuire e ricevere supporto rispettano il flusso Git con maintainer singolo | Decisioni 87C, 90B, 92A | Revisione policy |
+| KTL-DOC-004 | La policy di sicurezza vieta la divulgazione pubblica e subordina la segnalazione privata alle impostazioni GitHub verificate | Decisione policy M1.7 | Revisione SECURITY.md e verifica impostazioni repository |
+| KTL-DOC-005 | Il codice di condotta definisce comportamenti attesi e un canale realistico di segnalazione | M1.7 | Revisione policy |
+| KTL-DOC-006 | Il changelog registra le modifiche non rilasciate senza inventare release | M1.7 | Revisione changelog |
+| KTL-GH-001 | I moduli Issue e il template PR guidano segnalazioni riproducibili e verifiche basate su evidenze | M1.7 | Validazione YAML e revisione template |
+
+## Requisiti M1.7
+
+| ID | Requisito | Verifica | Stato |
+|---|---|---|---|
+| KTL-M1.7-001 | La baseline di documentazione di progetto e GitHub è completa | Revisione criteri M1.7 | IN PROGRESS |
+| KTL-M1.7-002 | La policy documenta la segnalazione privata senza dichiararne l'attivazione | Revisione policy; verifica impostazioni repository a carico del proprietario | IN PROGRESS |
+| KTL-M1.7-003 | La documentazione utente bilingue descrive correttamente lo stato attuale | Revisione contenuti | IN PROGRESS |
+| KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Validazione YAML e rendering GitHub | IN PROGRESS |
+| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | Revisione incrociata documenti | IN PROGRESS |
+
+## Evidenze M1.7
+
+Ambito e criteri di accettazione: docs/development/m1.7-project-documentation.md. Implementazione e audit restano subordinati alla verifica della PR.
