@@ -118,7 +118,7 @@ L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/dev
 | KTL-M1.7-002 | Private vulnerability reporting is documented and owner-confirmed as enabled | SECURITY.md; owner confirmation 2026-12-05; independent API read unavailable | OWNER CONFIRMED / API UNVERIFIED |
 | KTL-M1.7-003 | Bilingual user documentation accurately describes current project state | Post-merge content review | PASS |
 | KTL-M1.7-004 | GitHub issue and PR templates are usable | YAML validation PASS; GitHub file preview displays issue-form fields and PR-template Markdown; authenticated issue-chooser smoke test pending | PARTIAL — chooser UI requires owner session |
-| KTL-M1.7-005 | Project status and branch promotion history are accurate | Cross-document reconciliation PR; final-head cross-document review | IN RECONCILIATION PR |
+| KTL-M1.7-005 | Project status and branch promotion history are accurate | Cross-document review of PR #19 final head; CI run 47556232445 PASS; merge pending | PASS — reconciliation complete; merge pending |
 
 ## M1.7 evidence
 
@@ -144,7 +144,7 @@ Scope and acceptance criteria: docs/development/m1.7-project-documentation.md. P
 | KTL-M1.7-002 | La policy documenta la segnalazione privata e il proprietario conferma l'attivazione | SECURITY.md; conferma proprietario 2026-12-05; lettura API indipendente non disponibile | OWNER CONFIRMED / API NON VERIFICABILE |
 | KTL-M1.7-003 | La documentazione utente bilingue descrive correttamente lo stato attuale | Revisione contenuti post-merge | PASS |
 | KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Sintassi YAML PASS; anteprima GitHub mostra i campi dei moduli Issue e il Markdown del template PR; test autenticato del selettore Issue in attesa | PARZIALE — il selettore richiede sessione proprietario |
-| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | PR di riconciliazione documentale; revisione incrociata sull'HEAD finale | IN PR DI RICONCILIAZIONE |
+| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | Revisione incrociata dell'HEAD finale della PR #19; CI run 47556232445 PASS; merge in attesa | PASS — riconciliazione completata; merge in attesa |
 
 ## Evidenze M1.7
 
