@@ -1,0 +1,31 @@
+name: Feature request / Richiesta funzionalità
+description: Propose a product or technical improvement / Proponi un miglioramento di prodotto o tecnico
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the approved roadmap and requirements first. A proposal is not an approved requirement.
+        Consulta prima roadmap e requisiti approvati. Una proposta non è un requisito approvato.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need / Problema o necessità
+      description: What user or engineering problem should be solved? / Quale problema utente o tecnico deve essere risolto?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / Soluzione proposta
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and trade-offs / Alternative e compromessi
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Expected outcome / Risultato atteso
+      description: Add observable acceptance criteria where possible. / Indica criteri di accettazione osservabili, se possibile.

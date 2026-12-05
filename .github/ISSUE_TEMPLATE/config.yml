@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability report / Segnalazione vulnerabilità
+    url: https://github.com/D3M-Sudo/ktile/security/advisories/new
+    about: Use only when GitHub Private Vulnerability Reporting is enabled. Do not disclose security details publicly. / Usare solo se GitHub Private Vulnerability Reporting è attivo. Non pubblicare dettagli di sicurezza.

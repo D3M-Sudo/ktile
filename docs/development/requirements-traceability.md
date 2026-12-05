@@ -96,3 +96,30 @@ L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/dev
 - Una decisione non è considerata implementata perché compare in questo registro.
 - Lo stato passa a verificato solo quando esiste un'evidenza riproducibile associata al commit.
 - Le decisioni storiche non presenti nel riepilogo completo non devono essere ricostruite per supposizione; si aggiungono solo dopo recupero della fonte primaria.
+
+
+## Project documentation and GitHub requirements
+
+| ID | Requirement | Origin | Verification |
+|---|---|---|---|
+| KTL-DOC-001 | Full LICENSE text matches GPL-3.0-or-later metadata | Decision 37B | SPDX/license text and Cargo manifest review |
+| KTL-DOC-002 | User documentation is available in English and Italian and distinguishes implemented from planned behavior | KTL-PROD-010 | Bilingual content review |
+| KTL-DOC-003 | Contribution and support instructions follow the approved single-maintainer Git flow | Decisions 87C, 90B, 92A | Policy review |
+| KTL-DOC-004 | Security policy prohibits public vulnerability disclosure and conditions private reporting on verified GitHub settings | M1.7 policy decision | Security policy and repository settings verification |
+| KTL-DOC-005 | Code of conduct defines expected behavior and a realistic reporting route | M1.7 | Policy review |
+| KTL-DOC-006 | Changelog records unreleased changes without inventing releases | M1.7 | Changelog review |
+| KTL-GH-001 | Issue forms and PR template guide reproducible reports and evidence | M1.7 | GitHub form rendering and PR review |
+
+## M1.7 requirements
+
+| ID | Requirement | Verification | Status |
+|---|---|---|---|
+| KTL-M1.7-001 | Project and GitHub documentation baseline is complete | M1.7 acceptance review | IN PROGRESS |
+| KTL-M1.7-002 | Private vulnerability reporting is documented without claiming activation | Policy review; repository setting check remains owner action | IN PROGRESS |
+| KTL-M1.7-003 | Bilingual user documentation accurately describes current project state | Content review | IN PROGRESS |
+| KTL-M1.7-004 | GitHub issue and PR templates are usable | YAML and GitHub rendering | IN PROGRESS |
+| KTL-M1.7-005 | Project status and branch promotion history are accurate | Cross-document review | IN PROGRESS |
+
+## M1.7 evidence
+
+Scope and acceptance criteria: docs/development/m1.7-project-documentation.md. Implementation and audit remain pending PR verification.
