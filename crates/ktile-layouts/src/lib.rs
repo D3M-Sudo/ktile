@@ -200,4 +200,41 @@ mod tests {
         };
         assert_eq!(result.validate_for(&request()), Ok(()));
     }
+
+    #[test]
+    fn request_rejects_duplicate_window_ids() {
+        let mut duplicate = request();
+        duplicate.windows.push(duplicate.windows[0].clone());
+
+        assert_eq!(duplicate.validate(), Err(LayoutError::DuplicateWindow));
+    }
+
+    #[test]
+    fn result_rejects_duplicate_placements() {
+        let mut result = LayoutResult {
+            placements: vec![
+                WindowPlacement {
+                    window_id: WindowId(1),
+                    geometry: Rect::new(0, 0, 400, 400).unwrap(),
+                    order: 0,
+                },
+                WindowPlacement {
+                    window_id: WindowId(1),
+                    geometry: Rect::new(400, 0, 400, 400).unwrap(),
+                    order: 1,
+                },
+            ],
+        };
+
+        assert_eq!(
+            result.validate_for(&request()),
+            Err(LayoutError::DuplicatePlacement)
+        );
+        result.placements.clear();
+        assert_eq!(
+            result.validate_for(&request()),
+            Err(LayoutError::IncompleteWindowCoverage)
+        );
+    }
+
 }
