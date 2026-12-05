@@ -65,59 +65,28 @@ jobs:
             });
 
   quality:
-    name: Check format, lint, test and build
+    name: Verify on ${{ matrix.distro }}
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/feature/'))
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: Ubuntu 24.04
+            image: ubuntu:24.04
+          - distro: Debian Stable
+            image: debian:stable-slim
+          - distro: Fedora
+            image: fedora:latest
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          components: rustfmt, clippy
-      - name: Verify crate dependency boundaries
-        shell: bash
+      - name: Run Rust verification in ${{ matrix.distro }}
+        env:
+          IMAGE: ${{ matrix.image }}
         run: |
-          python3 - <<'PY'
-          import json
-          import subprocess
-
-          metadata = json.loads(subprocess.check_output(
-              ["cargo", "metadata", "--format-version", "1"],
-              text=True,
-          ))
-          packages = {
-              package["name"]: {dependency["name"] for dependency in package["dependencies"]}
-              for package in metadata["packages"]
-              if package["name"].startswith("ktile-")
-          }
-          expected = {
-              "ktile-model": set(),
-              "ktile-layouts": {"ktile-model"},
-              "ktile-core": {"ktile-model", "ktile-layouts"},
-          }
-          if packages != expected:
-              raise SystemExit(
-                  "Unexpected Ktile crate dependency graph: "
-                  f"expected {expected!r}, got {packages!r}"
-              )
-          print("Ktile crate dependency boundaries: PASS")
-          PY
-      - name: Check Rust formatting
-        run: cargo fmt --all -- --check
-      - name: Run Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Test debug targets
-        run: cargo test --workspace --all-targets
-      - name: Test debug documentation
-        run: cargo test --workspace --doc
-      - name: Test release targets
-        run: cargo test --workspace --release --all-targets
-      - name: Test release documentation
-        run: cargo test --workspace --release --doc
-      - name: Build debug
-        run: cargo build --workspace
-      - name: Build release
-        run: cargo build --workspace --release
+          docker run --rm \
+            --volume "${GITHUB_WORKSPACE}:/workspace" \
+            --workdir /workspace \
+            "${IMAGE}" \
+            sh scripts/ci/verify-rust.sh
