@@ -29,7 +29,58 @@
 
 ## M1 — Domain and Rust workspace foundations
 
-M1.1–M1.6 are complete. The cumulative audit is recorded in docs/development/m1.6-audit.md. The baseline was promoted through PR #15 (development → testing), PR #16 (ancestry reconciliation), and PR #17 (testing → main). PR #17 post-merge CI run 47546177926 passed on Ubuntu 24.04, Debian Stable, and Fedora.
+### M1.1 — Documentation baseline
+- Architecture, requirements traceability, ADRs, and M1 acceptance plan.
+- Completed with PR #8.
+
+### M1.2 — Workspace and toolchain
+- Modular Cargo workspace and Rust stable toolchain declaration.
+- Completed with PR #9.
+
+### M1.3 — Domain model
+- Window, geometry, state, rule, floating-window, workspace, monitor, and profile domain types.
+- Explicit invariants, validation, and atomic state transitions.
+- No GTK, X11, D-Bus, or Tokio dependencies in the model.
+- Completed with PR #9; test coverage extended in PR #12.
+
+### M1.4 — Core and Layouts contracts
+- Initial API boundaries and directional crate dependencies.
+- No concrete layout algorithm or operational geometry application.
+- Completed with PR #10; documentation reconciliation in PR #11.
+
+### M1.5 — Tests and CI
+- Unit and state-transition tests, contract validation, Debug/Release verification.
+- CI on Ubuntu 24.04, Debian Stable, and Fedora.
+- Completed with PR #12; PR run 47542673522 and post-merge run 47542894506 PASS.
+
+### M1.6 — Audit and PR
+- Cumulative audit of requirements, diff, dependencies, tests, and CI evidence.
+- Post-merge documentation reconciliation.
+- Completed with PR #13 and PR #14; audit and CI evidence recorded in docs/development/m1.6-audit.md.
+
+## M1 exclusions
+
+- Operational layout engine.
+- X11/EWMH, XRandR, or Cinnamon backend.
+- Daemon and event loop.
+- Operational D-Bus or other IPC.
+- Application GUI, tray, and CLI.
+- Packaging and releases.
+- Active plugins or complete plugin sandbox.
+- Operational Wayland support.
+
+## M1 acceptance criteria
+
+1. Workspace builds in Debug and Release.
+2. Domain model is independent of GTK, X11, D-Bus, and Tokio.
+3. Main invariants are documented and tested.
+4. Valid and invalid state transitions are tested, including transaction atomicity.
+5. Crate boundaries are explicit and automatically verifiable.
+6. CI and documentation match the actual code.
+7. No component excluded from M1 is introduced.
+8. Final audit has no unresolved blocking finding.
+
+M1.1–M1.6 are complete. The cumulative audit is in docs/development/m1.6-audit.md. The baseline was promoted through PR #15 (development → testing), PR #16 (ancestry reconciliation), and PR #17 (testing → main). PR #17 post-merge CI run 47546177926 passed on Ubuntu 24.04, Debian Stable, and Fedora.
 
 M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audit.md. La baseline è stata promossa tramite PR #15 (development → testing), PR #16 (riconciliazione ancestry) e PR #17 (testing → main). La CI post-merge PR #17, run 47546177926, è PASS su Ubuntu 24.04, Debian Stable e Fedora.
 
@@ -41,13 +92,13 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 - Add bilingual GitHub issue forms and a pull request template.
 - Add English and Italian user documentation.
 - Add a changelog without inventing a versioned release.
-- Reconcile README, roadmap, M1 plan, and traceability with the actual branch state.
+- Reconcile project status and requirement traceability.
 - Prepare Private Vulnerability Reporting instructions, conditional on repository settings verification.
 
 ### Exclusions
 - No application code, dependencies, runtime, packaging, or release automation.
-- No activation or modification of repository security settings in this milestone.
-- No installation or usage instructions for unavailable application components.
+- No activation or modification of repository security settings.
+- No instructions for unavailable application components.
 
 ### Acceptance
 1. All required project documents exist and are linked.
