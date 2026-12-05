@@ -637,7 +637,6 @@ mod tests {
         assert_eq!(state, before);
     }
 
-
     #[test]
     fn monitor_reassignment_rejects_missing_or_unavailable_source_atomically() {
         let mut state = base_state();
