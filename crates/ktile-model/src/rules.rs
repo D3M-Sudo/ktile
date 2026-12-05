@@ -8,7 +8,12 @@ pub struct RuleMatcher {
 }
 impl RuleMatcher {
     pub fn validate(&self) -> DomainResult<()> {
-        if self.app_class.as_deref().is_none_or(|v| v.trim().is_empty()) && self.app_instance.as_deref().is_none_or(|v| v.trim().is_empty()) && self.window_type.is_none() {
+        let has_class = self.app_class.as_deref().is_some_and(|value| !value.trim().is_empty());
+        let has_instance = self.app_instance.as_deref().is_some_and(|value| !value.trim().is_empty());
+        if self.app_class.as_deref().is_some_and(|value| value.trim().is_empty())
+            || self.app_instance.as_deref().is_some_and(|value| value.trim().is_empty())
+            || (!has_class && !has_instance && self.window_type.is_none())
+        {
             return Err(DomainError::EmptyRuleMatcher);
         }
         Ok(())
@@ -67,9 +72,33 @@ impl RuleSet {
     }
     pub fn resolve(&self, window: &Window, context: RuleContext) -> Option<&WindowRule> {
         self.rules.iter()
-            .filter(|r| r.enabled && r.scope.matches(context) && r.matcher.matches(window))
+            .filter(|r| r.enabled && r.validate().is_ok() && r.scope.matches(context) && r.matcher.matches(window))
             .min_by(|a, b| b.priority.cmp(&a.priority)
                 .then_with(|| a.configuration_order.cmp(&b.configuration_order))
                 .then_with(|| a.id.cmp(&b.id)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matcher_rejects_blank_optional_criteria_even_when_another_is_present() {
+        let matcher = RuleMatcher {
+            app_class: Some("  ".into()),
+            app_instance: Some("editor".into()),
+            window_type: None,
+        };
+        assert_eq!(matcher.validate(), Err(DomainError::EmptyRuleMatcher));
+    }
+
+    #[test]
+    fn matcher_requires_at_least_one_nonblank_criterion() {
+        assert_eq!(RuleMatcher::default().validate(), Err(DomainError::EmptyRuleMatcher));
+        assert!(RuleMatcher {
+            app_class: Some("editor".into()),
+            ..Default::default()
+        }.validate().is_ok());
     }
 }
