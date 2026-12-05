@@ -59,10 +59,10 @@ impl SizeConstraints {
         if let Some(v) = self.increments { v.validate()?; }
         if let Some(v) = self.min_aspect { v.validate()?; }
         if let Some(v) = self.max_aspect { v.validate()?; }
-        if let (Some(min), Some(max)) = (self.min, self.max) {
-            if min.width > max.width || min.height > max.height {
-                return Err(DomainError::InvalidConstraints("minimum exceeds maximum"));
-            }
+        if let (Some(min), Some(max)) = (self.min, self.max)
+            && (min.width > max.width || min.height > max.height)
+        {
+            return Err(DomainError::InvalidConstraints("minimum exceeds maximum"));
         }
         if let Some(value) = self.increments {
             if value.width == 0 || value.height == 0 {
