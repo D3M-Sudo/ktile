@@ -81,12 +81,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
       - name: Run Rust verification in ${{ matrix.distro }}
         env:
           IMAGE: ${{ matrix.image }}
         run: |
           docker run --rm \
             --volume "${GITHUB_WORKSPACE}:/workspace" \
+            --volume "${HOME}/.cargo:/root/.cargo" \
+            --volume "${HOME}/.rustup:/root/.rustup" \
             --workdir /workspace \
+            --env CARGO_HOME=/root/.cargo \
+            --env RUSTUP_HOME=/root/.rustup \
+            --env PATH=/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
             "${IMAGE}" \
             sh scripts/ci/verify-rust.sh
