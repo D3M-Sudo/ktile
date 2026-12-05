@@ -1,32 +1,50 @@
-# Ktile — documentazione progettuale
+# Ktile
 
-Questa cartella contiene la documentazione progettuale per **Ktile**, tiler X11 cooperante con Muffin/Cinnamon (Linux Mint, sessione X11), riscrittura moderna ispirata all'esperienza Hyprland (layout dwindle a suddivisioni binarie e master-stack). Ktile è un client X11 esterno: **non** è un compositor e non sostituisce Muffin.
+Ktile è un tiler per desktop Linux, progettato per offrire una gestione dinamica delle finestre con una base architetturale estendibile.
 
-Questa versione (2026-10-17) sostituisce la documentazione iniziale ("cortile-modern-docs"): riflette le decisioni di progetto chiuse in fase di analisi (registro decisioni D1–D9 nel rapporto di analisi, sezione 7.1). Include inoltre `ARCHITECTURE.md` e `ROADMAP.md` come fonte di verità tracciata del repository (regola operativa permanente: aggiornamento contestuale obbligatorio).
+La ricostruzione corrente parte da una baseline nuova. Il riferimento funzionale è [Cortile](https://github.com/leukipp/cortile), ma requisiti, architettura e criteri di accettazione sono definiti nei documenti di questo repository.
 
-## Documenti (fonte di verità)
-- `ARCHITECTURE.md` — mappa concettuale, stack, albero directory, tabella moduli con stato, flusso dati. **Da aggiornare contestualmente a ogni decisione/cambio struttura.**
-- `ROADMAP.md` — fasi (MVP/Fase 2/Optimization), checklist task M0–M8, registro ADR con date e motivazioni. **Da aggiornare contestualmente a ogni task completato.**
-- `docs/01-project-overview.md` — scopo, obiettivi, fuori scope, direzione UX.
-- `docs/02-architecture-rust-x11rb.md` — architettura e stack: **backend X11 scelto: x11rb** (decisione presa in analisi).
-- `docs/03-ewmh-muffin-compatibility.md` — ricerca e compatibilità EWMH/Muffin, protocollo di verifica su Mint.
-- `docs/04-functional-specs-dwindle-master.md` — specifiche funzionali: layout core **dwindle e master-stack**, configurazione TOML, CLI, eleggibilità.
-- `docs/05-roadmap-m0-m8.md` — roadmap a milestone M0–M8 con gate, template per task di coding.
+## Stato del progetto
 
-## Decisioni chiuse (2026-10-17)
-| # | Decisione | Esito |
-|---|---|---|
-| D1 | Nome progetto/app | **Ktile** (binario `ktile`, config `~/.config/ktile/config.toml`) |
-| D2 | Chiave gap esterno | unica chiave **`outer`** (coppia `inner`/`outer`) |
-| D3 | Ordine finestre | default `stable`; focus solo per la foglia target in dwindle, via `dwindle.split_target = "active"\|"mru"` (default `"active"`) |
-| D4 | "Nessuna finestra eleggibile" | exit **0** + log informativo (successo operativo) |
-| D5 | Layout core | **dwindle + master-stack**; vertical/horizontal/grid solo come test del motore geometrico |
-| D6 | Exit 6 | rifiuto solo per EWMH essenziale assente; nessuna whitelist di nomi WM |
-| D7 | Master-stack `new_status` | default **`slave`** |
-| D8 | Ripristino finestre sospese | posizione originaria se lo slot è identificabile, altrimenti nuova foglia |
-| D9 | Finestre sticky | escluse nella v1; rivalutazione obbligatoria in M7 |
+**Fase corrente: M1 — Fondazioni del dominio e del workspace Rust.**
 
-## Avvertenze
-- La documentazione è una base progettuale verificata rispetto all'analisi del Cortile originale, **non** un certificato di compatibilità Muffin: le affermazioni specifiche su Muffin devono essere verificate sulla versione target seguendo il protocollo in `docs/03-ewmh-muffin-compatibility.md`.
-- Il repository applicativo non era disponibile al momento della redazione: questi documenti vanno copiati nella directory `docs/` del repository reale.
-- I nomi dei file riflettono le decisioni prese: architettura Rust con backend `x11rb` (doc 02), specifiche dei layout core dwindle/master (doc 04), roadmap a milestone M0–M8 (doc 05).
+M1.1–M1.6 sono completate e integrate in `development` tramite le PR #8–#13. L'audit cumulativo M1.6 è PASS; la CI della PR #13 (run 47543966364) e la CI post-merge su `development` (run 47544153337) sono PASS.
+
+La promozione della baseline M1 verso `testing` e successivamente `main` è ancora da eseguire tramite PR separate e verifiche dedicate.
+
+M1 non implementa un motore di layout operativo, backend desktop, daemon, GUI o packaging.
+
+## Documentazione normativa
+
+- [Architettura](ARCHITECTURE.md)
+- [Roadmap](ROADMAP.md)
+- [Piano M1](docs/development/m1-plan.md)
+- [Tracciabilità requisiti](docs/development/requirements-traceability.md)
+- [Modello di dominio M1.3](docs/development/m1.3-domain-model.md)
+- [Audit tecnico M1.2/M1.3](docs/development/m1.2-m1.3-audit.md)
+- [Contratti M1.4](docs/development/m1.4-contracts.md)
+- [Audit tecnico M1.4](docs/development/m1.4-audit.md)
+- [Strategia test e CI M1.5](docs/development/m1.5-test-ci.md)
+- [Audit tecnico M1.5](docs/development/m1.5-audit.md)
+- [Audit conclusivo M1.6](docs/development/m1.6-audit.md)
+- [Panoramica di sistema](docs/architecture/system-overview.md)
+- [Decisioni architetturali](docs/adr/)
+
+## Sviluppo
+
+È richiesta la toolchain Rust stable indicata in `rust-toolchain.toml`.
+
+Comandi principali:
+
+```sh
+cargo fmt --all -- --check
+cargo test --workspace --all-targets
+cargo test --workspace --release --all-targets
+cargo test --workspace --doc
+cargo test --workspace --release --doc
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --workspace
+cargo build --workspace --release
+```
+
+La compatibilità desktop reale non è dimostrata da questi test: richiede verifiche successive su Cinnamon/Muffin e sugli altri window manager selezionati.
