@@ -149,6 +149,6 @@ M2 inizierà soltanto dopo l'accettazione e il merge di M1.7 in development. Il 
 
 PR #18 was merged into `development` with merge commit `567da885ddc8056473f4ebcbda4079d8828fa760`. Post-merge CI run [47554931193](https://github.com/D3M-Sudo/ktile/actions/runs/47554931193) passed on Ubuntu 24.04, Debian Stable, and Fedora.
 
-The documentation, policy, license, traceability, and static GitHub-template checks are complete. GitHub's repository file preview recognizes the bug-report and feature-request form fields. The actual `/issues/new/choose` route redirected the unauthenticated verification browser to sign-in; therefore the authenticated issue-chooser smoke test is still pending. This is the only remaining M1.7 acceptance check. Private Vulnerability Reporting remains owner-confirmed; independent API verification is unavailable.
+The documentation, policy, license, traceability, and static GitHub-template checks are complete. GitHub's repository file preview recognizes the bug-report and feature-request form fields, and the pull request template's Markdown preview displays its headings and checkboxes. The actual `/issues/new/choose` route redirected the unauthenticated verification browser to sign-in; therefore the authenticated issue-chooser smoke test is still pending. This is the only remaining M1.7 acceptance check. Private Vulnerability Reporting remains owner-confirmed; independent API verification is unavailable.
 
 M2 remains blocked until that UI check is completed. No M2 implementation has started.
