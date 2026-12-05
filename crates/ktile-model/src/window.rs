@@ -76,7 +76,7 @@ pub enum AppliedState {
     Rejected { reason: String },
     Failed { reason: String },
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RelationKind { TransientFor, DialogOf, OwnedBy }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WindowRelation { pub from: WindowId, pub to: WindowId, pub kind: RelationKind }
