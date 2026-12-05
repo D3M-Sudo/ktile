@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     DomainError, DomainResult, GroupId, Monitor, MonitorId, Profile, ProfileId, RelationKind,
-    RuleAction, RuleScope, RuleSet, Window, WindowId, WindowManagement, WindowMode, WindowRelation, Workspace, WorkspaceId, Rect, FloatingOrigin, FloatingReason, FloatingState,
+    RuleAction, RuleScope, RuleSet, Window, WindowId, WindowRelation, Workspace, WorkspaceId,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,9 +73,8 @@ impl DesktopState {
             if let Some(desired) = window.desired.as_mut() {
                 desired.mode = mode;
                 if mode == crate::WindowMode::Floating {
-                    if let Some(geometry) = floating_geometry {
-                        desired.geometry = geometry;
-                    }
+                    if let Some(geometry) = floating_geometry { desired.geometry = geometry; }
+                    else if let WindowManagement::Floating(current) = &window.management { desired.geometry = current.geometry; }
                 }
             }
             Ok(())
@@ -224,6 +223,7 @@ impl DesktopState {
 mod tests {
     use super::*;
     use crate::{
+        FloatingOrigin, FloatingReason, FloatingState, WindowMode, RuleAction, RuleScope, RuleSet, Profile, ProfilePreferences, WindowRule, RuleMatcher, RuleId,
         AppliedState, BackendWindowRef, Generation, MonitorGeometry, Orientation, Point,
         Rect, Scale, Size, SizeConstraints, WindowClassification, WindowManagement,
         ObservedWindowState,
@@ -310,4 +310,83 @@ mod tests {
         assert_eq!(s.reassign_removed_monitor(MonitorId(2)), Ok(MonitorId(1)));
         assert_eq!(s.windows[&WindowId(1)].monitor, MonitorId(1));
     }
+    #[test]
+    fn rule_validation_rejects_empty_matcher_and_invalid_references() {
+        let mut state = base_state();
+        let invalid = WindowRule { id: RuleId(1), enabled: true, priority: 1, configuration_order: 0,
+            scope: RuleScope::Global, matcher: RuleMatcher::default(), actions: vec![RuleAction::AssignWorkspace(WorkspaceId(99))] };
+        state.profiles.insert(ProfileId(1), Profile { id: ProfileId(1), name: "Default".into(), enabled: true,
+            preferences: ProfilePreferences::default(), rules: RuleSet { rules: vec![invalid] } });
+        assert_eq!(state.validate(), Err(DomainError::EmptyRuleMatcher));
+        let valid_matcher = RuleMatcher { app_class: Some("editor".into()), ..Default::default() };
+        state.profiles.get_mut(&ProfileId(1)).unwrap().rules = RuleSet { rules: vec![WindowRule {
+            id: RuleId(2), enabled: true, priority: 1, configuration_order: 0, scope: RuleScope::Global,
+            matcher: valid_matcher, actions: vec![RuleAction::AssignWorkspace(WorkspaceId(99))],
+        }] };
+        assert_eq!(state.validate(), Err(DomainError::MissingWorkspace));
+    }
+
+    #[test]
+    fn profile_and_map_identity_invariants_are_enforced() {
+        let mut state = base_state();
+        state.profiles.insert(ProfileId(1), Profile { id: ProfileId(1), name: "  ".into(), enabled: true,
+            preferences: ProfilePreferences::default(), rules: RuleSet::default() });
+        assert!(state.validate().is_err());
+        let mut state = base_state();
+        state.workspaces.insert(WorkspaceId(2), Workspace { id: WorkspaceId(1), name: "Mismatch".into(),
+            backend_index: 1, available: true, preferences: Default::default() });
+        assert!(state.validate().is_err());
+    }
+
+    #[test]
+    fn group_members_must_be_unique_and_reciprocal() {
+        let mut state = base_state();
+        state.insert_window(window()).unwrap();
+        state.groups.insert(GroupId(1), WindowGroup { id: GroupId(1), kind: WindowGroupKind::Grid,
+            members: vec![WindowId(1), WindowId(1)] });
+        assert_eq!(state.validate(), Err(DomainError::InvalidGroup));
+    }
+
+    #[test]
+    fn relation_cycles_and_duplicate_relations_are_rejected() {
+        let mut state = base_state();
+        state.insert_window(window()).unwrap();
+        let mut second = window(); second.id = WindowId(2); second.backend_ref.native_identifier = "0x2".into();
+        state.insert_window(second).unwrap();
+        state.relations = vec![
+            WindowRelation { from: WindowId(1), to: WindowId(2), kind: RelationKind::OwnedBy },
+            WindowRelation { from: WindowId(2), to: WindowId(1), kind: RelationKind::OwnedBy },
+        ];
+        assert_eq!(state.validate(), Err(DomainError::RelationCycle));
+        state.relations.push(state.relations[0]);
+        assert_eq!(state.validate(), Err(DomainError::InvalidRelation));
+    }
+
+    #[test]
+    fn floating_to_floating_updates_geometry_and_desired_state() {
+        let mut state = base_state();
+        let mut item = window();
+        let first = Rect::new(10, 10, 500, 400).unwrap();
+        item.geometry = first;
+        item.management = WindowManagement::Floating(FloatingState { geometry: first, reason: FloatingReason::UserChoice, origin: FloatingOrigin::Manual });
+        item.desired = Some(crate::DesiredWindowState { mode: WindowMode::Floating, geometry: first,
+            workspace: WorkspaceId(1), monitor: MonitorId(1), group: None, order: 0 });
+        state.insert_window(item).unwrap();
+        let second = Rect::new(20, 30, 600, 450).unwrap();
+        state.set_window_mode(WindowId(1), WindowMode::Floating, Some(second), "session").unwrap();
+        let updated = &state.windows[&WindowId(1)];
+        assert_eq!(updated.geometry, second);
+        assert!(matches!(&updated.management, WindowManagement::Floating(f) if f.geometry == second));
+        assert_eq!(updated.desired.as_ref().unwrap().geometry, second);
+    }
+
+    #[test]
+    fn manual_override_requires_nonempty_session_and_is_atomic() {
+        let mut state = base_state();
+        state.insert_window(window()).unwrap();
+        let before = state.clone();
+        assert!(state.set_window_mode(WindowId(1), WindowMode::Floating, Some(Rect::new(0,0,20,20).unwrap()), " ").is_err());
+        assert_eq!(state, before);
+    }
+
 }
