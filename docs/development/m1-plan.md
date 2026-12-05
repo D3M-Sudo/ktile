@@ -54,4 +54,4 @@ No operational layout engine, X11/EWMH backend, daemon, operational D-Bus, GUI, 
 
 ## Next gate
 
-M1.7 is not part of the original M1 technical implementation. It adds project and GitHub documentation before M2. See docs/development/m1.7-project-documentation.md. M2 must not start until M1.7 is accepted.
+M1.7 is not part of the original M1 technical implementation. It adds project and GitHub documentation before M2. See m1.7-project-documentation.md. M2 must not start until M1.7 is accepted.
