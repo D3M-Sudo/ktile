@@ -17,7 +17,7 @@
 | Milestone | Obiettivo | Stato |
 |---|---|---|
 | M0 | Baseline di prodotto, requisiti e architettura | Approvata |
-| M1 | Workspace Rust, modello dominio, invarianti, test e CI essenziale | In pianificazione documentale |
+| M1 | Workspace Rust, modello dominio, invarianti, test e CI essenziale | M1.1–M1.5 integrate in development; M1.6 audit e PR di chiusura in corso |
 | M2 | Implementazione del motore di layout | Non avviata |
 | M3 | Backend X11/EWMH e integrazione Cinnamon | Non avviata |
 | M4 | Daemon, IPC e coordinamento | Non avviata |
@@ -35,40 +35,45 @@ La suddivisione potrà essere raffinata tramite ADR e PR, senza alterare i requi
 - Requisiti tracciabili.
 - ADR per decisioni strutturali.
 - Piano e criteri di accettazione M1.
+- Completata con PR #8.
 
 ### M1.2 — Workspace e toolchain
 - Cargo workspace modulare.
 - `rust-toolchain.toml` su Rust stable.
-- Configurazione minima e riproducibile per build Debug e Release.
-- Nessuna dipendenza applicativa introdotta senza necessità dimostrata.
+- Configurazione minima per build Debug e Release.
+- Completata con PR #9.
 
 ### M1.3 — Modello di dominio
 - Tipi e identificatori principali.
 - Finestre, geometrie, stati di tiling e finestre flottanti.
 - Regole e ambiti di applicazione.
 - Associazioni workspace/monitor.
-- Invarianti e transizioni valide/invalidabili.
+- Invarianti e transizioni valide/non valide.
 - Nessuna dipendenza da GTK, X11, D-Bus o Tokio.
+- Completata con PR #9; copertura estesa in PR #12.
 
 ### M1.4 — Contratti Core e Layouts
 - Confini e API minime per `ktile-core` e `ktile-layouts`.
 - Dipendenze direzionali.
 - Nessun algoritmo operativo di layout e nessuna applicazione di geometrie.
+- Completata con PR #10; riconciliazione documentale PR #11.
 
 ### M1.5 — Test e CI essenziale
 - Unit test del modello e delle transizioni.
 - Test delle invarianti.
 - Build Debug/Release e controlli statici essenziali.
-- Verifica automatica dei confini architetturali ove praticabile.
-- Pipeline GitHub Actions essenziale e documentata.
+- Verifica automatica dei confini architetturali.
+- Pipeline GitHub Actions su Ubuntu 24.04, Debian Stable e Fedora.
+- Completata con PR #12; CI PR run 47542673522 e CI post-merge run 47542894506 PASS.
 
 ### M1.6 — Audit e PR
 - Audit del diff, requisiti, dipendenze e test.
 - Verifica delle evidenze CI.
-- PR verso il ramo di integrazione previsto.
-- Nessun merge senza autorizzazione esplicita.
+- Riconciliazione della documentazione post-merge.
+- PR verso `development`.
+- Stato: audit eseguito; PR documentale e relativa CI da completare prima della chiusura formale.
 
-### Esclusioni M1
+## Esclusioni M1
 - Motore di layout operativo.
 - Backend X11/EWMH, XRandR o integrazioni Cinnamon.
 - Daemon e loop eventi.
@@ -78,7 +83,7 @@ La suddivisione potrà essere raffinata tramite ADR e PR, senza alterare i requi
 - Plugin attivi o sandbox plugin completa.
 - Supporto Wayland operativo.
 
-### Criteri di accettazione M1
+## Criteri di accettazione M1
 1. Il workspace compila in Debug e Release.
 2. Il modello è indipendente da GTK, X11, D-Bus e Tokio.
 3. Le invarianti principali sono documentate e coperte da test.
