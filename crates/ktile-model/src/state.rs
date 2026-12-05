@@ -704,4 +704,145 @@ mod tests {
             1
         );
     }
+
+    #[test]
+    fn tiled_to_floating_updates_management_desired_state_and_override() {
+        let mut state = base_state();
+        let mut item = window();
+        item.desired = Some(crate::DesiredWindowState {
+            mode: WindowMode::Tiled,
+            geometry: item.geometry,
+            workspace: WorkspaceId(1),
+            monitor: MonitorId(1),
+            group: None,
+            order: 0,
+        });
+        state.insert_window(item).unwrap();
+
+        let floating_geometry = Rect::new(40, 50, 640, 480).unwrap();
+        state
+            .set_window_mode(
+                WindowId(1),
+                WindowMode::Floating,
+                Some(floating_geometry),
+                "test-session",
+            )
+            .unwrap();
+
+        let updated = &state.windows[&WindowId(1)];
+        assert_eq!(updated.geometry, floating_geometry);
+        assert!(matches!(
+            &updated.management,
+            WindowManagement::Floating(value) if value.geometry == floating_geometry
+        ));
+        let desired = updated.desired.as_ref().unwrap();
+        assert_eq!(desired.mode, WindowMode::Floating);
+        assert_eq!(desired.geometry, floating_geometry);
+        let manual_override = updated.manual_override.as_ref().unwrap();
+        assert_eq!(manual_override.mode, WindowMode::Floating);
+        assert_eq!(manual_override.session_identifier, "test-session");
+    }
+
+    #[test]
+    fn floating_to_tiled_updates_desired_state_and_override() {
+        let mut state = base_state();
+        let mut item = window();
+        let geometry = Rect::new(30, 40, 700, 500).unwrap();
+        item.geometry = geometry;
+        item.management = WindowManagement::Floating(FloatingState {
+            geometry,
+            reason: FloatingReason::UserChoice,
+            origin: FloatingOrigin::Manual,
+        });
+        item.desired = Some(crate::DesiredWindowState {
+            mode: WindowMode::Floating,
+            geometry,
+            workspace: WorkspaceId(1),
+            monitor: MonitorId(1),
+            group: None,
+            order: 0,
+        });
+        state.insert_window(item).unwrap();
+
+        state
+            .set_window_mode(WindowId(1), WindowMode::Tiled, None, "test-session")
+            .unwrap();
+
+        let updated = &state.windows[&WindowId(1)];
+        assert_eq!(updated.management, WindowManagement::Tiled);
+        assert_eq!(updated.desired.as_ref().unwrap().mode, WindowMode::Tiled);
+        assert_eq!(updated.geometry, geometry);
+        let manual_override = updated.manual_override.as_ref().unwrap();
+        assert_eq!(manual_override.mode, WindowMode::Tiled);
+        assert_eq!(manual_override.session_identifier, "test-session");
+    }
+
+    #[test]
+    fn tiled_to_floating_requires_geometry_and_is_atomic() {
+        let mut state = base_state();
+        state.insert_window(window()).unwrap();
+        let before = state.clone();
+
+        assert_eq!(
+            state.set_window_mode(WindowId(1), WindowMode::Floating, None, "test-session"),
+            Err(DomainError::InvalidTransition(
+                "floating transition requires a geometry"
+            ))
+        );
+        assert_eq!(state, before);
+    }
+
+    #[test]
+    fn mode_change_rejects_missing_window_atomically() {
+        let mut state = base_state();
+        let before = state.clone();
+
+        assert_eq!(
+            state.set_window_mode(WindowId(99), WindowMode::Tiled, None, "test-session"),
+            Err(DomainError::MissingWindow)
+        );
+        assert_eq!(state, before);
+    }
+
+    #[test]
+    fn excluded_and_unmanaged_windows_reject_manual_mode_changes() {
+        for management in [
+            WindowManagement::Excluded(crate::ExclusionReason::UserRule),
+            WindowManagement::Unmanaged(crate::UnmanagedReason::BackendIncompatible),
+        ] {
+            let mut state = base_state();
+            let mut item = window();
+            item.management = management;
+            state.insert_window(item).unwrap();
+            let before = state.clone();
+
+            assert_eq!(
+                state.set_window_mode(
+                    WindowId(1),
+                    WindowMode::Floating,
+                    Some(Rect::new(10, 10, 400, 300).unwrap()),
+                    "test-session",
+                ),
+                Err(DomainError::InvalidTransition(
+                    "excluded or unmanaged windows cannot be manually tiled"
+                ))
+            );
+            assert_eq!(state, before);
+        }
+    }
+
+    #[test]
+    fn operation_error_does_not_publish_transaction_candidate() {
+        let mut state = base_state();
+        state.insert_window(window()).unwrap();
+        let before = state.clone();
+
+        let result = state.transact(|candidate| {
+            candidate.active_window = Some(WindowId(1));
+            Err::<(), _>(DomainError::MissingMonitor)
+        });
+
+        assert_eq!(result, Err(DomainError::MissingMonitor));
+        assert_eq!(state, before);
+    }
 }
