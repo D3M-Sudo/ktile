@@ -1,6 +1,6 @@
 # Ktile
 
-**Project status / Stato del progetto:** M1 complete; M1.7 project documentation and GitHub readiness is being prepared. M2 has not started. / M1 completata; la documentazione di progetto e la preparazione GitHub M1.7 sono in corso. M2 non è iniziata.
+**Project status / Stato del progetto:** M1 complete; M1.7 documentation and GitHub policy content merged into development. Static and post-merge checks are complete; one authenticated GitHub issue-chooser smoke test remains. M2 has not started. / M1 completata; la documentazione e le policy GitHub M1.7 sono integrate in development. I controlli statici e post-merge sono completati; resta un test del selettore Issue in una sessione GitHub autenticata. M2 non è iniziata.
 
 Ktile is a Linux desktop tiling-window manager project being rebuilt from a clean baseline. The functional reference is [Cortile](https://github.com/leukipp/cortile); the approved requirements and architecture in this repository are normative.
 
@@ -9,7 +9,7 @@ Ktile è un progetto di gestione tiling delle finestre per desktop Linux, in ric
 ## Project status / Stato
 
 - **M1 — Domain and Rust workspace foundations:** complete and promoted to development, testing, and main. / **M1 — Fondazioni del dominio e workspace Rust:** completata e promossa su development, testing e main.
-- **M1.7 — Project documentation and GitHub readiness:** in progress on a dedicated pull request. / **M1.7 — Documentazione di progetto e preparazione GitHub:** in corso su una pull request dedicata.
+- **M1.7 — Project documentation and GitHub readiness:** documentation merged into development; acceptance awaits one authenticated GitHub issue-chooser UI check. / **M1.7 — Documentazione di progetto e preparazione GitHub:** documentazione integrata in development; l'accettazione attende un controllo UI autenticato del selettore Issue GitHub.
 - **M2 — Layout engine:** not started. / **M2 — Motore di layout:** non iniziata.
 
 M1 contains the Rust workspace, domain model, initial Core/Layouts contracts, tests, and CI. It does **not** contain an operational layout engine, desktop backend, daemon, GUI, CLI, or installable application.
