@@ -1,8 +1,8 @@
 # M1 — Piano di implementazione
 
-- Stato: M1.1–M1.5 integrate in `development`; M1.6 in audit conclusivo e riconciliazione documentale tramite PR.
+- Stato: M1.1–M1.6 completate e integrate in `development`; promozione verso `testing` e `main` non ancora eseguita.
 - Data baseline: 2026-12-04.
-- Baseline integrata corrente prima della PR M1.6: `2f98cf1dec7ad3589ccbf6ecfffb97ca2a1cd88d`.
+- Ultima baseline integrata: `4f3ca4e8c654a17e31212f897542c4a4bf7eb2e9` (merge PR #13).
 
 ## Obiettivo
 
@@ -17,7 +17,7 @@ Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace 
 | M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Completata; PR #9 integrata; audit tecnico PASS |
 | M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Completata; PR #10 integrata; audit e CI post-merge PASS |
 | M1.5 | Test e CI | Test transizioni, validazione contratti e CI su Ubuntu/Debian/Fedora | Completata; PR #12 integrata; audit e CI PR/post-merge PASS |
-| M1.6 | Audit e PR | Report audit, riconciliazione documentale e PR verso development | Audit eseguito; integrazione subordinata a CI e autorizzazione |
+| M1.6 | Audit e PR | Report audit, riconciliazione documentale e PR verso development | Completata; PR #13 integrata; audit e CI PR/post-merge PASS |
 
 ## Esclusioni
 
@@ -50,6 +50,7 @@ Non implementare in M1: motore operativo di layout, backend X11/EWMH, daemon, D-
 - PR #10: contratti Core/Layouts, merge commit `093d18b8c7c06107019a9f6a8d90fa4a9d5d7c2a`.
 - PR #11: riconciliazione documentale M1.4, merge commit `1614c1d16ede75e49d58f34a1fcd1c5d2cd79cf3`.
 - PR #12: test e CI, merge commit `2f98cf1dec7ad3589ccbf6ecfffb97ca2a1cd88d`; CI PR run 47542673522 e CI post-merge run 47542894506 PASS.
+- PR #13: audit cumulativo e riconciliazione finale M1, merge commit `4f3ca4e8c654a17e31212f897542c4a4bf7eb2e9`; CI PR run 47543966364 e CI post-merge run 47544153337 PASS.
 
 ## Sequenza Git
 
