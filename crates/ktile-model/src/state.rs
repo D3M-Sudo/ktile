@@ -845,5 +845,4 @@ mod tests {
         assert_eq!(result, Err(DomainError::MissingMonitor));
         assert_eq!(state, before);
     }
-
 }
