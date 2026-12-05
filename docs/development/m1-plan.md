@@ -15,7 +15,7 @@ Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace 
 | M1.2 | Workspace e toolchain | Cargo workspace, rust-toolchain.toml | Implementata e verificata; CI post-merge PASS |
 | M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata e verificata; audit PASS, 18 test Debug/Release PASS |
 | M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Integrata con squash merge tramite PR #10; audit tecnico PASS; CI post-merge PASS |
-| M1.5 | Test e CI | Test transizioni, validazione contratti e CI su Ubuntu/Debian/Fedora | Implementazione in corso su `feature/m1-test-ci`; audit e CI PR pendenti |
+| M1.5 | Test e CI | Test transizioni, validazione contratti e CI su Ubuntu/Debian/Fedora | Implementata; audit PASS e CI PASS su PR #12; integrazione in development pendente |
 | M1.6 | Audit e PR | Report audit e PR verso development | Da completare |
 
 ## Esclusioni
