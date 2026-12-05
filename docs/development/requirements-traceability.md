@@ -53,10 +53,10 @@
 | KTL-QUAL-002 | Test X11 mock/integrati in ambiente virtuale | Decisione 57B | Suite d'integrazione |
 | KTL-QUAL-003 | Fault injection e stress su errori, crash, disconnessioni e hotplug | Decisione 59D | Test dedicati per milestone |
 | KTL-QUAL-004 | Soglie di qualità differenziate per componente | Decisione 60D | Policy test documentata |
-| KTL-QUAL-005 | Audit sicurezza, dipendenze, licenze, SBOM e segreti in CI | Decisione 65D | Report CI |
+| KTL-QUAL-005 | Audit sicurezza, dipendenze, licenze, SBOM e segreti in CI | Decisione 65D | Report CI nelle milestone di hardening/supply-chain; non è un gate implementato in M1.5 |
 | KTL-QUAL-006 | Build Debug e Release | Decisione 64B | CI |
-| KTL-QUAL-007 | Test Cinnamon/Muffin reali non sostituibili da test virtuali | Decisione 57B e baseline desktop | Evidenze manuali registrate |
-| KTL-QUAL-008 | Migrazioni versionate, backup e rollback; non eliminare dati utente senza consenso | Decisione 78C e 72D | Test migrazione e rollback |
+| KTL-QUAL-007 | Test Cinnamon/Muffin reali non sostituibili da test virtuali | Decisione 57B e baseline desktop | Evidenze manuali registrate nelle milestone desktop |
+| KTL-QUAL-008 | Migrazioni versionate, backup e rollback; non eliminare dati utente senza consenso | Decisioni 78C e 72D | Test migrazione e rollback |
 | KTL-PROC-001 | Branch dedicati e flusso feature → development → testing → main | Decisioni 87C, 92A | Audit PR e confronti commit |
 | KTL-PROC-002 | Audit prima di ogni PR e verifica dopo il merge | Decisione 90B | Report audit e post-merge |
 | KTL-PROC-003 | Processo compatibile con maintainer singolo | Vincolo operativo approvato | Nessun gate che richiede secondo reviewer |
@@ -65,25 +65,29 @@
 
 | ID | Requisito | Verifica | Stato |
 |---|---|---|---|
-| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato e verificato; CI PASS |
-| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Implementato; audit tecnico PASS |
-| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Implementato; copertura M1.5 estesa; audit e CI PASS |
-| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Implementato; casi Tiled/Floating e atomicità ampliati in M1.5; audit e CI PASS |
-| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Implementati in M1.4; CI e audit tecnico PASS |
-| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions su Ubuntu, Debian e Fedora | CI multi-distro, test all-targets/doctest, Clippy, rustfmt e build Debug/Release PASS; run 47542053434 |
-| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Nessun motore operativo o backend introdotto; audit M1.4 PASS |
+| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | PASS; PR #9 integrata; CI post-merge PASS |
+| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | PASS; audit tecnico M1.2/M1.3 |
+| KTL-M1-003 | Invarianti esplicite e testate | Unit test | PASS; copertura M1.5 estesa; audit e CI PASS |
+| KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | PASS; casi Tiled/Floating e atomicità ampliati in M1.5 |
+| KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | PASS; implementati in M1.4 e verificati da CI |
+| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions su Ubuntu, Debian e Fedora | PASS; CI PR run 47542673522 e CI post-merge run 47542894506 |
+| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | PASS; audit cumulativo M1.6 |
 
 ## Evidenza audit M1.2/M1.3
 
-Il report `docs/development/m1.2-m1.3-audit.md` registra l'audit tecnico della PR #9 e i finding KT-01–KT-08. La PR #9 è stata integrata in `development` con squash merge; la CI post-merge è PASS.
-
-## Evidenza M1.5
-
-L'audit tecnico è registrato in `docs/development/m1.5-audit.md`. PR #12: CI GitHub Actions PASS su Ubuntu 24.04, Debian Stable e Fedora (run 47542053434); 32 test unitari PASS in Debug e Release. La PR è pronta per l'integrazione; merge subordinato all'audit finale.
+Il report `docs/development/m1.2-m1.3-audit.md` registra l'audit tecnico della PR #9 e i finding KT-01–KT-08. La PR #9 è stata integrata in `development` con squash commit `8a0d251b08d67e7d777bca898cbffbe2fc083b86`; la CI post-merge è PASS.
 
 ## Evidenza M1.4
 
 La specifica dei contratti è in `docs/development/m1.4-contracts.md`; l'audit è registrato in `docs/development/m1.4-audit.md`. La PR #10 è stata integrata in `development` con squash commit `093d18b8c7c06107019a9f6a8d90fa4a9d5d7c2a`. Audit tecnico PASS; CI sul codice, sul HEAD finale della PR e post-merge PASS (run 47535643171, 47535649824, 47537960082 e 47538373228).
+
+## Evidenza M1.5
+
+L'audit tecnico è registrato in `docs/development/m1.5-audit.md`. PR #12 è stata integrata in `development` con squash commit `2f98cf1dec7ad3589ccbf6ecfffb97ca2a1cd88d`. CI PR run 47542673522 e CI post-merge run 47542894506: Ubuntu 24.04, Debian Stable e Fedora PASS. La suite contiene 32 test unitari, eseguiti in Debug e Release; doctest, Clippy, rustfmt, controllo dipendenze e build Debug/Release sono PASS.
+
+## Stato M1.6
+
+L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/development/m1.6-audit.md`. La chiusura formale di M1 resta subordinata all'integrazione della PR M1.6 e alla verifica post-merge.
 
 ## Regole di manutenzione
 
