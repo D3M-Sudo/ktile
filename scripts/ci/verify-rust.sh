@@ -4,18 +4,15 @@ set -eu
 if command -v apt-get >/dev/null 2>&1; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
-    apt-get install -y --no-install-recommends ca-certificates curl build-essential python3
+    apt-get install -y --no-install-recommends ca-certificates build-essential python3
 elif command -v dnf >/dev/null 2>&1; then
-    dnf install -y ca-certificates curl gcc gcc-c++ make python3
+    dnf install -y ca-certificates gcc gcc-c++ make python3
 else
     echo "Unsupported CI container: no apt-get or dnf found." >&2
     exit 1
 fi
 
-curl --proto '=https' --tlsv1.2 --fail --silent --show-error https://sh.rustup.rs --output /tmp/rustup-init.sh
-sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain stable --component rustfmt --component clippy
-. "$HOME/.cargo/env"
-
+# The pinned toolchain is installed by the host workflow and mounted into this container.
 python3 - <<'PY'
 import json
 import subprocess
