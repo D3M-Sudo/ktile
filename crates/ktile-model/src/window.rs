@@ -78,7 +78,7 @@ pub enum AppliedState {
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RelationKind { TransientFor, DialogOf, OwnedBy }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct WindowRelation { pub from: WindowId, pub to: WindowId, pub kind: RelationKind }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
