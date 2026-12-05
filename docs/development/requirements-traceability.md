@@ -140,12 +140,12 @@ Scope and acceptance criteria: docs/development/m1.7-project-documentation.md. I
 
 | ID | Requisito | Verifica | Stato |
 |---|---|---|---|
-| KTL-M1.7-001 | La baseline di documentazione di progetto e GitHub è completa | Revisione criteri M1.7 | IN PROGRESS |
-| KTL-M1.7-002 | La policy documenta la segnalazione privata senza dichiararne l'attivazione | Revisione policy; verifica impostazioni repository a carico del proprietario | IN PROGRESS |
-| KTL-M1.7-003 | La documentazione utente bilingue descrive correttamente lo stato attuale | Revisione contenuti | IN PROGRESS |
-| KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Validazione YAML e rendering GitHub | IN PROGRESS |
-| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | Revisione incrociata documenti | IN PROGRESS |
+| KTL-M1.7-001 | La baseline di documentazione di progetto e GitHub è completa | Revisione criteri M1.7 e merge PR #18 | IN REVIEW |
+| KTL-M1.7-002 | La policy documenta la segnalazione privata senza dichiararne l'attivazione | Revisione SECURITY.md PASS; verifica impostazioni repository ancora a carico del proprietario | PASS POLICY / SETTING PENDING |
+| KTL-M1.7-003 | La documentazione utente bilingue descrive correttamente lo stato attuale | Revisione statica contenuti | PASS ON PR HEAD |
+| KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Sintassi YAML PASS; rendering UI GitHub da verificare post-merge | PASS YAML / UI PENDING |
+| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | Revisione incrociata README, roadmap, piano M1 e audit M1.6 | PASS ON PR HEAD |
 
 ## Evidenze M1.7
 
-Ambito e criteri di accettazione: docs/development/m1.7-project-documentation.md. Implementazione e audit restano subordinati alla verifica della PR.
+Ambito e criteri di accettazione: docs/development/m1.7-project-documentation.md. Audit statico: docs/development/m1.7-audit.md. Il completamento formale resta subordinato al merge, al controllo UI post-merge e alla verifica delle impostazioni Private Vulnerability Reporting.
