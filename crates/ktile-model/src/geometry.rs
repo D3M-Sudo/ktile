@@ -64,10 +64,10 @@ impl SizeConstraints {
         {
             return Err(DomainError::InvalidConstraints("minimum exceeds maximum"));
         }
-        if let Some(value) = self.increments {
-            if value.width == 0 || value.height == 0 {
-                return Err(DomainError::InvalidConstraints("increments must be positive"));
-            }
+        if let Some(value) = self.increments
+            && (value.width == 0 || value.height == 0)
+        {
+            return Err(DomainError::InvalidConstraints("increments must be positive"));
         }
         if let (Some(min), Some(max)) = (self.min_aspect, self.max_aspect) {
             let lhs = u64::from(min.numerator) * u64::from(max.denominator);
