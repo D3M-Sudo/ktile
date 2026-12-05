@@ -11,6 +11,11 @@ Tutte le modifiche rilevanti per gli utenti sono documentate qui. Il progetto se
 - Automated tests and multi-distribution CI for the M1 baseline.
 - Project policies, GitHub issue/PR templates, and bilingual user documentation (M1.7).
 
+### Aggiunto
+- Workspace Rust iniziale, modello di dominio e contratti Core/Layouts (M1).
+- Test automatici e CI multi-distribuzione per la baseline M1.
+- Policy di progetto, template GitHub per issue/PR e documentazione utente bilingue (M1.7).
+
 ### Not yet available
 - Operational layout engine, desktop backend, daemon, GUI, CLI, and installable packages.
 
