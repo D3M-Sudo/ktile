@@ -14,18 +14,18 @@
 
 ## Milestones
 
-| Milestone | Objective | Status |
+| Milestone / Milestone | Objective / Obiettivo | Status / Stato |
 |---|---|---|
-| M0 | Product baseline, requirements, and architecture | Approved |
-| M1 | Rust workspace, domain model, invariants, tests, and essential CI | Complete; promoted to development, testing, and main |
-| M1.7 | Project documentation and GitHub repository readiness | In progress; dedicated PR targets development |
-| M2 | Operational layout engine | Not started; blocked until M1.7 acceptance |
-| M3 | X11/EWMH backend and Cinnamon integration | Not started |
-| M4 | Daemon, IPC, and coordination | Not started |
-| M5 | Configuration, diagnostics, and CLI | Not started |
-| M6 | GTK4/Libadwaita GUI and tray | Not started |
-| M7 | System integration, hardening, and compatibility | Not started |
-| M8 | Packaging, final audit, and v1 release | Not started |
+| M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
+| M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
+| M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | In progress; dedicated PR targets development / In corso; PR dedicata verso development |
+| M2 | Operational layout engine / Motore di layout operativo | Not started; blocked until M1.7 acceptance / Non iniziata; bloccata fino all'accettazione M1.7 |
+| M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
+| M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
+| M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
+| M6 | GTK4/Libadwaita GUI and tray / GUI GTK4/Libadwaita e tray | Not started / Non iniziata |
+| M7 | System integration, hardening, and compatibility / Integrazione sistema, hardening e compatibilità | Not started / Non iniziata |
+| M8 | Packaging, final audit, and v1 release / Packaging, audit finale e release v1 | Not started / Non iniziata |
 
 ## M1 — Domain and Rust workspace foundations
 
@@ -111,6 +111,35 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 8. README, roadmap, M1 plan, and traceability are consistent.
 9. CI and final audit pass on the final PR head.
 
+### Ambito
+- Aggiungere il testo completo della licenza GPL-3.0-or-later.
+- Aggiungere policy per contributi, supporto, sicurezza e codice di condotta.
+- Aggiungere moduli GitHub Issue bilingui e template Pull Request.
+- Aggiungere documentazione utente in italiano e inglese.
+- Aggiungere un changelog senza inventare release versionate.
+- Riconciliare README, roadmap, piano M1 e tracciabilità con lo stato effettivo dei branch.
+- Preparare le istruzioni per Private Vulnerability Reporting, subordinandole alla verifica delle impostazioni repository.
+
+### Esclusioni
+- Nessun codice applicativo, dipendenza, runtime, packaging o automazione release.
+- Nessuna attivazione o modifica delle impostazioni di sicurezza del repository.
+- Nessuna istruzione d'installazione o uso per componenti non disponibili.
+
+### Accettazione
+1. Tutti i documenti previsti esistono e sono collegati.
+2. Il testo della licenza corrisponde ai metadati SPDX di Cargo.
+3. Le policy descrivono correttamente il processo con maintainer singolo.
+4. La policy di sicurezza non indirizza mai le segnalazioni di vulnerabilità verso issue pubbliche.
+5. Private Vulnerability Reporting non è dichiarato attivo prima della verifica delle impostazioni.
+6. La documentazione utente italiana e inglese descrive correttamente i limiti attuali.
+7. I moduli GitHub e il template PR vengono renderizzati correttamente.
+8. README, roadmap, piano M1 e tracciabilità sono coerenti.
+9. CI e audit finale sono PASS sull'HEAD finale della PR.
+
 ## M2 and later
 
 M2 starts only after M1.7 is accepted and merged into development. Its implementation scope remains the operational layout engine, following the approved architecture and contracts. Later milestones retain their separate acceptance gates.
+
+## M2 e milestone successive
+
+M2 inizierà soltanto dopo l'accettazione e il merge di M1.7 in development. Il suo ambito resta il motore di layout operativo, in accordo con architettura e contratti approvati. Le milestone successive manterranno gate di accettazione separati.
