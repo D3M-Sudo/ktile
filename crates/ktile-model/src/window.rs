@@ -7,6 +7,10 @@ pub struct BackendWindowRef {
     pub generation: Generation,
 }
 impl BackendWindowRef {
+    pub fn validate(&self) -> DomainResult<()> {
+        if self.backend_identifier.trim().is_empty() || self.native_identifier.trim().is_empty() { return Err(DomainError::InvalidTransition("backend window identifiers must not be empty")); }
+        Ok(())
+    }
     pub fn is_same_generation(&self, other: &Self) -> bool {
         self.backend_identifier == other.backend_identifier
             && self.native_identifier == other.native_identifier
@@ -97,19 +101,29 @@ pub struct Window {
 }
 impl Window {
     pub fn validate(&self) -> DomainResult<()> {
+        self.backend_ref.validate()?;
+        self.geometry.validate()?;
         self.constraints.validate()?;
         if self.geometry.size.width == 0 || self.geometry.size.height == 0 {
             return Err(DomainError::InvalidGeometry("window dimensions must be positive"));
         }
         if let WindowManagement::Floating(value) = &self.management {
+            value.geometry.validate()?;
+            if value.geometry != self.geometry { return Err(DomainError::InvalidTransition("floating state geometry must match window geometry")); }
             if value.geometry.size.width == 0 || value.geometry.size.height == 0 {
                 return Err(DomainError::InvalidGeometry("floating dimensions must be positive"));
             }
         }
         if let Some(desired) = &self.desired {
+            desired.geometry.validate()?;
             if desired.geometry.size.width == 0 || desired.geometry.size.height == 0 {
                 return Err(DomainError::InvalidGeometry("desired dimensions must be positive"));
             }
+        }
+        if let AppliedState::Applied { geometry } = &self.applied { geometry.validate()?; }
+        if let Some(value) = &self.manual_override {
+            if value.session_identifier.trim().is_empty() { return Err(DomainError::InvalidTransition("manual override session identifier must not be empty")); }
+            if self.desired.as_ref().is_some_and(|desired| desired.mode != value.mode) { return Err(DomainError::InvalidTransition("manual override must match desired mode")); }
         }
         Ok(())
     }
