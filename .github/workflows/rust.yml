@@ -77,6 +77,34 @@ jobs:
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: rustfmt, clippy
+      - name: Verify crate dependency boundaries
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+
+          metadata = json.loads(subprocess.check_output(
+              ["cargo", "metadata", "--format-version", "1"],
+              text=True,
+          ))
+          packages = {
+              package["name"]: {dependency["name"] for dependency in package["dependencies"]}
+              for package in metadata["packages"]
+              if package["name"].startswith("ktile-")
+          }
+          expected = {
+              "ktile-model": set(),
+              "ktile-layouts": {"ktile-model"},
+              "ktile-core": {"ktile-model", "ktile-layouts"},
+          }
+          if packages != expected:
+              raise SystemExit(
+                  "Unexpected Ktile crate dependency graph: "
+                  f"expected {expected!r}, got {packages!r}"
+              )
+          print("Ktile crate dependency boundaries: PASS")
+          PY
       - name: Check Rust formatting
         run: cargo fmt --all -- --check
       - name: Run Clippy

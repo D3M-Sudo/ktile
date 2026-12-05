@@ -1,22 +1,22 @@
 # M1 — Piano di implementazione
 
-- **Stato:** M1.1 completata; M1.2 e M1.3 implementate e sottoposte ad audit in PR #9. Integrazione in development in attesa di autorizzazione.
-- **Data baseline:** 2026-12-04.
+- Stato: M1.1–M1.4 implementate nella sequenza di PR; M1.4 in revisione. M1.5 e M1.6 restano da completare.
+- Data baseline: 2026-12-04.
 
 ## Obiettivo
 
-Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace Rust, modello completo, invarianti, contratti iniziali tra crate, test e CI essenziale. M1 non realizza il motore di layout.
+Realizzare le fondazioni tecniche per il modello di dominio di Ktile: workspace Rust, modello completo, contratti iniziali tra crate, test e CI essenziale. M1 non realizza il motore di layout.
 
 ## Sequenza
 
 | Task | Attività | Deliverable | Stato / gate |
 |---|---|---|---|
 | M1.1 | Baseline documentale e ADR | Architettura, requisiti, ADR, piano M1 | Completata; PR #8 integrata in development |
-| M1.2 | Workspace e toolchain | Cargo workspace, `rust-toolchain.toml` | Implementata e verificata; CI PASS, audit PASS |
-| M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata e verificata; 18 test Debug/Release PASS, audit PASS |
-| M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Pianificata |
-| M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | CI essenziale PASS: formattazione, Clippy, test e build Debug/Release |
-| M1.6 | Audit e PR | Report audit e PR verso development | Audit PR #9 completato; integrazione in attesa di autorizzazione |
+| M1.2 | Workspace e toolchain | Cargo workspace, rust-toolchain.toml | Implementata e verificata; CI post-merge PASS |
+| M1.3 | Modello dominio | Tipi, stati, regole, finestre, geometrie, associazioni | Implementata e verificata; audit PASS, 18 test Debug/Release PASS |
+| M1.4 | Contratti Core/Layouts | API minime e dipendenze direzionali | Implementata in PR dedicata; audit e CI gate in corso |
+| M1.5 | Test e CI | Unit test, test transizioni, workflow essenziale | Da completare |
+| M1.6 | Audit e PR | Report audit e PR verso development | Da completare |
 
 ## Esclusioni
 
@@ -44,4 +44,4 @@ Non implementare in M1: motore operativo di layout, backend X11/EWMH, daemon, D-
 
 ## Sequenza Git
 
-Branch dedicati da `development`; PR verso `development`. Le promozioni successive verso `testing` e `main` sono PR separate e richiedono verifiche e autorizzazioni distinte.
+Branch dedicati da development; PR verso development. Le promozioni successive verso testing e main sono PR separate e richiedono verifiche e autorizzazioni distinte.
