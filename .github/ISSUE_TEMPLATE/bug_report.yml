@@ -1,0 +1,52 @@
+name: Bug report / Segnalazione bug
+description: Report a reproducible problem in existing code / Segnala un problema riproducibile nel codice esistente
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Use the private process in SECURITY.md.
+        Non segnalare vulnerabilità di sicurezza qui. Usa la procedura privata in SECURITY.md.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary / Descrizione
+      description: What happened? / Che cosa è successo?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce / Passaggi per riprodurre
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / Comportamento atteso
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / Comportamento osservato
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or branch / Commit o branch
+      description: Include the exact commit when possible. / Indica il commit esatto, se possibile.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / Ambiente
+      description: Distribution, version, desktop, window manager, X11 or Wayland. / Distribuzione, versione, desktop, window manager, X11 o Wayland.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs / Log ripuliti
+      description: Remove tokens, credentials, personal data, and private paths. / Rimuovi token, credenziali, dati personali e percorsi privati.

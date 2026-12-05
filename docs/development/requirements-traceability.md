@@ -96,3 +96,56 @@ L'audit cumulativo e la riconciliazione documentale sono registrati in `docs/dev
 - Una decisione non è considerata implementata perché compare in questo registro.
 - Lo stato passa a verificato solo quando esiste un'evidenza riproducibile associata al commit.
 - Le decisioni storiche non presenti nel riepilogo completo non devono essere ricostruite per supposizione; si aggiungono solo dopo recupero della fonte primaria.
+
+
+## Project documentation and GitHub requirements
+
+| ID | Requirement | Origin | Verification |
+|---|---|---|---|
+| KTL-DOC-001 | Full LICENSE text matches GPL-3.0-or-later metadata | Decision 37B | SPDX/license text and Cargo manifest review |
+| KTL-DOC-002 | User documentation is available in English and Italian and distinguishes implemented from planned behavior | KTL-PROD-010 | Bilingual content review |
+| KTL-DOC-003 | Contribution and support instructions follow the approved single-maintainer Git flow | Decisions 87C, 90B, 92A | Policy review |
+| KTL-DOC-004 | Security policy prohibits public vulnerability disclosure and conditions private reporting on verified GitHub settings | M1.7 policy decision | Security policy and repository settings verification |
+| KTL-DOC-005 | Code of conduct defines expected behavior and a realistic reporting route | M1.7 | Policy review |
+| KTL-DOC-006 | Changelog records unreleased changes without inventing releases | M1.7 | Changelog review |
+| KTL-GH-001 | Issue forms and PR template guide reproducible reports and evidence | M1.7 | GitHub form rendering and PR review |
+
+## M1.7 requirements
+
+| ID | Requirement | Verification | Status |
+|---|---|---|---|
+| KTL-M1.7-001 | Project and GitHub documentation baseline is complete | M1.7 acceptance review; merge and post-merge UI check | IN REVIEW |
+| KTL-M1.7-002 | Private vulnerability reporting is documented and owner-confirmed as enabled | SECURITY.md; owner confirmation 2026-12-05; independent API read unavailable | OWNER CONFIRMED / API UNVERIFIED |
+| KTL-M1.7-003 | Bilingual user documentation accurately describes current project state | Content review | IN PROGRESS |
+| KTL-M1.7-004 | GitHub issue and PR templates are usable | YAML validation PASS; GitHub rendering after merge | PASS YAML / UI PENDING |
+| KTL-M1.7-005 | Project status and branch promotion history are accurate | Cross-document review | IN PROGRESS |
+
+## M1.7 evidence
+
+Scope and acceptance criteria: docs/development/m1.7-project-documentation.md. Implementation and audit remain pending PR verification.
+
+## Requisiti di documentazione di progetto e GitHub
+
+| ID | Requisito | Origine | Verifica |
+|---|---|---|---|
+| KTL-DOC-001 | Il testo completo di LICENSE corrisponde ai metadati GPL-3.0-or-later | Decisione 37B | Revisione testo SPDX e manifest Cargo |
+| KTL-DOC-002 | La documentazione utente è disponibile in inglese e italiano e distingue comportamento implementato e pianificato | KTL-PROD-010 | Revisione bilingue |
+| KTL-DOC-003 | Le istruzioni per contribuire e ricevere supporto rispettano il flusso Git con maintainer singolo | Decisioni 87C, 90B, 92A | Revisione policy |
+| KTL-DOC-004 | La policy di sicurezza vieta la divulgazione pubblica e subordina la segnalazione privata alle impostazioni GitHub verificate | Decisione policy M1.7 | Revisione SECURITY.md e verifica impostazioni repository |
+| KTL-DOC-005 | Il codice di condotta definisce comportamenti attesi e un canale realistico di segnalazione | M1.7 | Revisione policy |
+| KTL-DOC-006 | Il changelog registra le modifiche non rilasciate senza inventare release | M1.7 | Revisione changelog |
+| KTL-GH-001 | I moduli Issue e il template PR guidano segnalazioni riproducibili e verifiche basate su evidenze | M1.7 | Validazione YAML e revisione template |
+
+## Requisiti M1.7
+
+| ID | Requisito | Verifica | Stato |
+|---|---|---|---|
+| KTL-M1.7-001 | La baseline di documentazione di progetto e GitHub è completa | Revisione criteri M1.7 e merge PR #18 | IN REVIEW |
+| KTL-M1.7-002 | La policy documenta la segnalazione privata e il proprietario conferma l'attivazione | SECURITY.md; conferma proprietario 2026-12-05; lettura API indipendente non disponibile | OWNER CONFIRMED / API NON VERIFICABILE |
+| KTL-M1.7-003 | La documentazione utente bilingue descrive correttamente lo stato attuale | Revisione statica contenuti | PASS ON PR HEAD |
+| KTL-M1.7-004 | I moduli GitHub Issue e il template PR sono utilizzabili | Sintassi YAML PASS; rendering UI GitHub da verificare post-merge | PASS YAML / UI PENDING |
+| KTL-M1.7-005 | Stato del progetto e promozione dei branch sono descritti correttamente | Revisione incrociata README, roadmap, piano M1 e audit M1.6 | PASS ON PR HEAD |
+
+## Evidenze M1.7
+
+Ambito e criteri di accettazione: docs/development/m1.7-project-documentation.md. Audit statico: docs/development/m1.7-audit.md. Il completamento formale resta subordinato al merge e al controllo UI post-merge dei moduli GitHub Issue. L'attivazione di Private Vulnerability Reporting è stata confermata dal proprietario il 2026-12-05; l'API disponibile non consente una verifica indipendente.
