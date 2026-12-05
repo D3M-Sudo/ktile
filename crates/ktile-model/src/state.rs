@@ -145,12 +145,16 @@ impl DesktopState {
                     return Err(DomainError::MissingWorkspace);
                 }
                 if !self.monitors.get(&desired.monitor).is_some_and(|m| m.available) { return Err(DomainError::MissingMonitor); }
-                if let Some(group) = desired.group { if !self.groups.contains_key(&group) { return Err(DomainError::MissingGroup); } }
-            }
-            if let Some(group) = window.group {
-                if !self.groups.get(&group).is_some_and(|g| g.members.contains(&window.id)) {
-                    return Err(DomainError::InvalidGroup);
+                if let Some(group) = desired.group
+                    && !self.groups.contains_key(&group)
+                {
+                    return Err(DomainError::MissingGroup);
                 }
+            }
+            if let Some(group) = window.group
+                && !self.groups.get(&group).is_some_and(|g| g.members.contains(&window.id))
+            {
+                return Err(DomainError::InvalidGroup);
             }
         }
         for (id, group) in &self.groups {
@@ -162,11 +166,15 @@ impl DesktopState {
                 }
             }
         }
-        if let Some(active) = self.active_window {
-            if !self.windows.contains_key(&active) { return Err(DomainError::MissingWindow); }
+        if let Some(active) = self.active_window
+            && !self.windows.contains_key(&active)
+        {
+            return Err(DomainError::MissingWindow);
         }
-        if let Some(profile) = self.active_profile {
-            if !self.profiles.get(&profile).is_some_and(|p| p.enabled) { return Err(DomainError::MissingProfile); }
+        if let Some(profile) = self.active_profile
+            && !self.profiles.get(&profile).is_some_and(|p| p.enabled)
+        {
+            return Err(DomainError::MissingProfile);
         }
         for (monitor, workspace) in &self.active_workspace_by_monitor {
             if !self.monitors.get(monitor).is_some_and(|m| m.available)
@@ -201,10 +209,10 @@ impl DesktopState {
                 || !self.windows.contains_key(&relation.to) || !unique.insert(*relation) {
                 return Err(DomainError::InvalidRelation);
             }
-            if matches!(relation.kind, RelationKind::OwnedBy | RelationKind::TransientFor) {
-                if parents.insert(relation.from, relation.to).is_some() {
-                    return Err(DomainError::InvalidRelation);
-                }
+            if matches!(relation.kind, RelationKind::OwnedBy | RelationKind::TransientFor)
+                && parents.insert(relation.from, relation.to).is_some()
+            {
+                return Err(DomainError::InvalidRelation);
             }
         }
         for start in parents.keys() {
