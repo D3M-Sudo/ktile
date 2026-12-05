@@ -65,13 +65,17 @@
 
 | ID | Requisito | Verifica | Stato |
 |---|---|---|---|
-| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato; verifica CI sul commit finale |
-| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Candidato; audit M1.6 aperto |
-| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Candidato; audit M1.6 aperto |
+| KTL-M1-001 | Workspace Rust modulare e toolchain dichiarata | Build Debug/Release | Implementato e verificato; CI PASS sul commit di codice auditato |
+| KTL-M1-002 | Modello dominio completo per finestre, geometrie, stati, regole, flottanti, workspace e monitor | Revisione specifica e test | Implementato; audit tecnico PASS |
+| KTL-M1-003 | Invarianti esplicite e testate | Unit test | Implementato; audit tecnico PASS |
 | KTL-M1-004 | Transizioni di stato valide e non valide testate | Unit test | Candidato; audit M1.6 aperto |
 | KTL-M1-005 | Confini tra model, layouts e core verificabili | Grafo dipendenze e controlli CI | Parziale: `ktile-model` isolato; crate successivi non ancora introdotti |
-| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions | Implementato; esito da confermare sul commit finale |
-| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Conforme allo scope candidato; audit M1.6 aperto |
+| KTL-M1-006 | CI essenziale coerente con lo scope effettivo | Run GitHub Actions | Implementato; CI PASS sul commit di codice auditato |
+| KTL-M1-007 | Nessun motore di layout operativo o backend desktop in M1 | Audit del diff e dipendenze | Conforme allo scope; audit tecnico PASS |
+
+## Evidenza audit M1.2/M1.3
+
+Il report `docs/development/m1.2-m1.3-audit.md` registra l'audit tecnico della PR #9, i finding KT-01–KT-08 e la CI associata al commit sottoposto a verifica. KTL-M1-005 resta parziale fino a M1.4.
 
 ## Regole di manutenzione
 
