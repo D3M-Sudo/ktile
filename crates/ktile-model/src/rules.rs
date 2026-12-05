@@ -8,7 +8,7 @@ pub struct RuleMatcher {
 }
 impl RuleMatcher {
     pub fn validate(&self) -> DomainResult<()> {
-        if self.app_class.is_none() && self.app_instance.is_none() && self.window_type.is_none() {
+        if self.app_class.as_deref().is_none_or(|v| v.trim().is_empty()) && self.app_instance.as_deref().is_none_or(|v| v.trim().is_empty()) && self.window_type.is_none() {
             return Err(DomainError::EmptyRuleMatcher);
         }
         Ok(())
@@ -59,6 +59,11 @@ impl WindowRule {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RuleSet { pub rules: Vec<WindowRule> }
 impl RuleSet {
+    pub fn validate(&self) -> DomainResult<()> {
+        let mut ids = std::collections::BTreeSet::new();
+        for rule in &self.rules { if !ids.insert(rule.id) { return Err(DomainError::DuplicateEntity); } rule.validate()?; }
+        Ok(())
+    }
     pub fn resolve(&self, window: &Window, context: RuleContext) -> Option<&WindowRule> {
         self.rules.iter()
             .filter(|r| r.enabled && r.scope.matches(context) && r.matcher.matches(window))
