@@ -8,10 +8,11 @@ impl Point { pub const fn new(x: i32, y: i32) -> Self { Self { x, y } } }
 pub struct Size { pub width: u32, pub height: u32 }
 impl Size {
     pub fn new(width: u32, height: u32) -> DomainResult<Self> {
-        if width == 0 || height == 0 {
-            return Err(DomainError::InvalidGeometry("width and height must be positive"));
-        }
-        Ok(Self { width, height })
+        let value = Self { width, height }; value.validate()?; Ok(value)
+    }
+    pub fn validate(self) -> DomainResult<()> {
+        if self.width == 0 || self.height == 0 { return Err(DomainError::InvalidGeometry("width and height must be positive")); }
+        Ok(())
     }
 }
 
@@ -21,6 +22,7 @@ impl Rect {
     pub fn new(x: i32, y: i32, width: u32, height: u32) -> DomainResult<Self> {
         Ok(Self { origin: Point::new(x, y), size: Size::new(width, height)? })
     }
+    pub fn validate(self) -> DomainResult<()> { self.size.validate() }
     pub fn right(self) -> i64 { i64::from(self.origin.x) + i64::from(self.size.width) }
     pub fn bottom(self) -> i64 { i64::from(self.origin.y) + i64::from(self.size.height) }
     pub fn is_inside(self, bounds: Size) -> bool {
@@ -34,8 +36,11 @@ impl Rect {
 pub struct AspectRatio { pub numerator: u32, pub denominator: u32 }
 impl AspectRatio {
     pub fn new(numerator: u32, denominator: u32) -> DomainResult<Self> {
-        if numerator == 0 || denominator == 0 { return Err(DomainError::InvalidAspectRatio); }
-        Ok(Self { numerator, denominator })
+        let value = Self { numerator, denominator }; value.validate()?; Ok(value)
+    }
+    pub fn validate(self) -> DomainResult<()> {
+        if self.numerator == 0 || self.denominator == 0 { return Err(DomainError::InvalidAspectRatio); }
+        Ok(())
     }
 }
 
@@ -49,6 +54,11 @@ pub struct SizeConstraints {
 }
 impl SizeConstraints {
     pub fn validate(&self) -> DomainResult<()> {
+        if let Some(v) = self.min { v.validate()?; }
+        if let Some(v) = self.max { v.validate()?; }
+        if let Some(v) = self.increments { v.validate()?; }
+        if let Some(v) = self.min_aspect { v.validate()?; }
+        if let Some(v) = self.max_aspect { v.validate()?; }
         if let (Some(min), Some(max)) = (self.min, self.max) {
             if min.width > max.width || min.height > max.height {
                 return Err(DomainError::InvalidConstraints("minimum exceeds maximum"));
