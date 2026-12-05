@@ -34,7 +34,18 @@ M1 contiene il workspace Rust, il modello di dominio, i contratti iniziali Core/
 
 Use the Rust stable toolchain declared in rust-toolchain.toml.
 
-Run formatting, Clippy with warnings denied, workspace tests and doctests in Debug and Release, and Debug/Release builds. The CI workflow runs the corresponding verification on Ubuntu 24.04, Debian Stable, and Fedora.
+Run the following commands with the toolchain declared in rust-toolchain.toml:
+
+- `cargo fmt --all -- --check`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo test --workspace --all-targets`
+- `cargo test --workspace --release --all-targets`
+- `cargo test --workspace --doc`
+- `cargo test --workspace --release --doc`
+- `cargo build --workspace`
+- `cargo build --workspace --release`
+
+The CI workflow runs the corresponding verification on Ubuntu 24.04, Debian Stable, and Fedora.
 
 La CI esegue formattazione, Clippy con warning bloccanti, test workspace e doctest in Debug e Release, build Debug/Release su Ubuntu 24.04, Debian Stable e Fedora.
 
