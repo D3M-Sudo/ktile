@@ -23,13 +23,13 @@ Il progetto intende ricevere segnalazioni tramite GitHub Private Vulnerability R
 
 ### Availability condition / Condizione di disponibilità
 
-Private Vulnerability Reporting is **not confirmed as enabled** for this repository. The owner must verify Settings → Code security and analysis → Private vulnerability reporting and enable it if available. This document does not claim that the feature is active.
+On 2026-12-05, the repository owner confirmed that GitHub Private Vulnerability Reporting has been enabled in repository settings. This is an owner-provided confirmation; the connected GitHub API does not expose an independent read of this setting. The owner should verify that the Security → Advisories interface offers private reporting.
 
-Private Vulnerability Reporting **non risulta verificato come attivo**. Il proprietario deve controllare Settings → Code security and analysis → Private vulnerability reporting e abilitarlo, se disponibile. Questo documento non dichiara che la funzionalità sia attiva.
+Il 2026-12-05, il proprietario del repository ha confermato di aver attivato GitHub Private Vulnerability Reporting nelle impostazioni. Si tratta di una conferma fornita dal proprietario; l'API GitHub disponibile non consente una verifica indipendente di questa impostazione. Il proprietario deve verificare che l'interfaccia Security → Advisories offra la segnalazione privata.
 
-Until availability is confirmed, do not submit vulnerability details publicly. Use a contact method explicitly published on the maintainer's GitHub profile to request a private reporting channel, without including exploit details in that initial request. If no private contact method is published, do not post the vulnerability publicly.
+Use the private advisory reporting flow in the repository Security → Advisories interface. Do not submit vulnerability details through public issues, discussions, or pull requests.
 
-Finché la disponibilità non è confermata, non inviare pubblicamente dettagli della vulnerabilità. Usare un metodo di contatto esplicitamente pubblicato nel profilo GitHub del maintainer per chiedere un canale privato, senza includere dettagli di sfruttamento nella richiesta iniziale. Se non è pubblicato alcun contatto privato, non rendere pubblica la vulnerabilità.
+Usare il flusso privato di segnalazione advisory nell'interfaccia Security → Advisories del repository. Non inviare dettagli della vulnerabilità tramite issue, discussioni o pull request pubbliche.
 
 ## Response / Risposta
 
