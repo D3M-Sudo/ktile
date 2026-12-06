@@ -269,7 +269,10 @@ impl LayoutResult {
         // Stacking group semantics are constrained by the selected layout family.
         match &request.config {
             LayoutConfig::MasterStack(_) => {
-                if groups.values().any(|group| group.kind != StackingGroupKind::Overflow) {
+                if groups
+                    .values()
+                    .any(|group| group.kind != StackingGroupKind::Overflow)
+                {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
             }
@@ -492,7 +495,10 @@ mod tests {
             placements: vec![placement(1, 0, 600, 0, 0), placement(1, 600, 600, 0, 1)],
             stacking_groups: vec![],
         };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::DuplicatePlacement));
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::DuplicatePlacement)
+        );
     }
 
     #[test]
@@ -510,7 +516,10 @@ mod tests {
             placements: vec![placement(1, 0, 600, 0, 0)],
             stacking_groups: vec![],
         };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::IncompleteWindowCoverage));
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::IncompleteWindowCoverage)
+        );
     }
 
     #[test]
@@ -530,7 +539,10 @@ mod tests {
         };
         let mut outside = result;
         outside.placements[1].geometry = Rect::new(600, 40, 700, 860).unwrap();
-        assert_eq!(outside.validate_for(&req), Err(LayoutError::PlacementOutsideBounds));
+        assert_eq!(
+            outside.validate_for(&req),
+            Err(LayoutError::PlacementOutsideBounds)
+        );
     }
 
     #[test]
@@ -596,7 +608,10 @@ mod tests {
                 members: vec![WindowId(1), WindowId(2)],
             }],
         };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::InvalidStackingGroup));
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::InvalidStackingGroup)
+        );
     }
 
     #[test]
@@ -612,12 +627,31 @@ mod tests {
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
             placements: vec![
-                WindowPlacement { window_id: WindowId(1), geometry: Rect::new(0,40,1200,860).unwrap(), logical_order: 0, z_order: 0, stacking_group: Some(GroupId(11)) },
-                WindowPlacement { window_id: WindowId(2), geometry: Rect::new(0,40,1200,860).unwrap(), logical_order: 1, z_order: 1, stacking_group: Some(GroupId(11)) },
+                WindowPlacement {
+                    window_id: WindowId(1),
+                    geometry: Rect::new(0, 40, 1200, 860).unwrap(),
+                    logical_order: 0,
+                    z_order: 0,
+                    stacking_group: Some(GroupId(11)),
+                },
+                WindowPlacement {
+                    window_id: WindowId(2),
+                    geometry: Rect::new(0, 40, 1200, 860).unwrap(),
+                    logical_order: 1,
+                    z_order: 1,
+                    stacking_group: Some(GroupId(11)),
+                },
             ],
-            stacking_groups: vec![StackingGroup { id: GroupId(11), kind: StackingGroupKind::Maximized, members: vec![WindowId(1),WindowId(2)] }],
+            stacking_groups: vec![StackingGroup {
+                id: GroupId(11),
+                kind: StackingGroupKind::Maximized,
+                members: vec![WindowId(1), WindowId(2)],
+            }],
         };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::InvalidStackingGroup));
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::InvalidStackingGroup)
+        );
     }
 
     #[test]
