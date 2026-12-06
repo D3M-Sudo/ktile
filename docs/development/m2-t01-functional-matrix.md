@@ -1,6 +1,6 @@
 # M2-T01 — Matrice funzionale e confronto con Cortile
 
-- **Stato:** analisi preliminare; decisione sugli algoritmi non ancora approvata.
+- **Stato:** decisione di prodotto M2-T01 approvata; matrice aggiornata in base all'opzione A. Nessuna implementazione algoritmica autorizzata da questa decisione.
 - **Baseline Ktile:** `development` dopo PR #25, commit `3dac756f3e2fb7549b8e2387f8449374c9c10370`.
 - **Riferimento Cortile:** commit `96a0eddbaf37706a7ed64ffdf93cfc675e144730` (2024-11-02).
 - **Ambito:** comportamento puro di Core e layout; nessuna integrazione desktop o applicazione di geometrie reali.
@@ -17,6 +17,8 @@
 
 **Regola di interpretazione:** KTL-PROD-001 è il requisito corrente. Le specifiche legacy sono evidenza storica utile, ma non possono prevalere automaticamente sul requisito corrente né essere considerate una decisione attuale senza riconciliazione esplicita.
 
+**Decisione approvata dall'utente (2026-12-06, opzione A):** la parità funzionale con i sei layout Cortile è il criterio minimo della v1. La specifica storica `dwindle`/`master-stack` non li sostituisce. `dwindle` può essere valutato come layout aggiuntivo dopo che la parità richiesta è stata implementata e verificata. La decisione non seleziona ancora le strutture dati o gli algoritmi interni.
+
 ## 2. Matrice delle capacità
 
 Classificazione:
@@ -28,13 +30,13 @@ Classificazione:
 |---|---|---|---|---|---|
 | CAP-01 | Layout verticale con area master e area slave; master a sinistra o destra | README Usage; `layout/vertical.go` | `LayoutRequest` supporta una work area e una lista ordinata; non esiste algoritmo concreto | Per input equivalente, produrre aree master/slave non sovrapposte, rispettando orientamento, gap e copertura | Required v1; semantica da approvare |
 | CAP-02 | Layout orizzontale con master sopra o sotto gli slave | README Usage; `layout/horizontal.go` | Stesso contratto generico; nessuna opzione di orientamento nel request | Come CAP-01, con asse verticale e orientamento deterministico | Required v1; semantica da approvare |
-| CAP-03 | Numero massimo di master e slave configurabile | `store/manager.go`; `config.toml` (`window_masters_max`, `window_slaves_max`) | Il modello ha preferenze layout per workspace/monitor, ma `LayoutRequest` non contiene capacità | Numero e ruolo delle finestre devono seguire parametri espliciti e validati; overflow definito | Candidate; parametri mancanti |
-| CAP-04 | Finestre oltre la capacità visibile slave sono impilate dietro gli slot visibili | README Usage; `store/manager.go`; `layout/vertical.go` | `LayoutResult` richiede una placement per ogni finestra; non definisce stacking intenzionale o ordine Z | Definire se stacking è supportato; se sì, ogni finestra deve avere placement e ordine di stacking deterministico | Candidate; decisione semantica aperta |
-| CAP-05 | Proporzione master/slave regolabile e proporzioni interne persistenti | `layout/vertical.go`, `layout/horizontal.go`, `store/manager.go` | `WorkspacePreferences` e `MonitorPreferences` hanno gap/layout preferiti, non rapporti; `LayoutRequest` non ha opzioni | Rapporti validati, limiti documentati, arrotondamento deterministico e conservazione dei pixel residui | Required v1 se parità include resize proporzionale; modello da estendere |
+| CAP-03 | Numero massimo di master e slave configurabile | `store/manager.go`; `config.toml` (`window_masters_max`, `window_slaves_max`) | Il modello ha preferenze layout per workspace/monitor, ma `LayoutRequest` non contiene capacità | Numero e ruolo delle finestre devono seguire parametri espliciti e validati; overflow definito | Required v1; parametri mancanti |
+| CAP-04 | Finestre oltre la capacità visibile slave sono impilate dietro gli slot visibili | README Usage; `store/manager.go`; `layout/vertical.go` | `LayoutResult` richiede una placement per ogni finestra; non definisce stacking intenzionale o ordine Z | Replicare l'overflow Cortile: tutte le finestre conservano una placement valida; gli slot oltre capacità condividono geometrie secondo un ordine Z esplicito e deterministico | Required v1; policy stacking da aggiungere |
+| CAP-05 | Proporzione master/slave regolabile e proporzioni interne persistenti | `layout/vertical.go`, `layout/horizontal.go`, `store/manager.go` | `WorkspacePreferences` e `MonitorPreferences` hanno gap/layout preferiti, non rapporti; `LayoutRequest` non ha opzioni | Rapporti validati, limiti documentati, arrotondamento deterministico e conservazione dei pixel residui | Required v1; modello da estendere |
 | CAP-06 | Gap tra finestre e margini dell'area di tiling | `config.toml`; layout Apply methods | Preferenze gap esistono nel modello; `LayoutRequest` non le trasporta | Gap interno/esterno non negativi; geometrie sempre positive e dentro work area; area insufficiente produce esito esplicito | Required v1; contratto incompleto |
-| CAP-07 | Modalità maximized: tutte le finestre condividono la stessa geometria interna | `layout/maximized.go` | Il validator attuale accetta placement coincidenti perché verifica copertura e bounds, ma non dichiara semantica overlap | Overlap consentito soltanto con policy esplicita; ordine di stacking deterministico | Candidate; conflitto con non-overlap generale |
-| CAP-08 | Modalità fullscreen: finestre portate allo stato fullscreen e dimensionate sull'intero schermo | `layout/fullscreen.go` | `LayoutRequest` ha solo `work_area`; il modello monitor distingue monitor bounds e work area | Separare esplicitamente screen bounds da work area; calcolo puro non deve inviare stati fullscreen al WM | Candidate; API insufficiente |
-| CAP-09 | Ordine finestre, promozione a master e scambio tra finestre | `store/manager.go` (`AddClient`, `RemoveClient`, `MakeMaster`, `SwapClient`) | `LayoutWindow.order` e `Window.order` esistono; non ci sono comandi Core per reorder/promote/swap | Comandi deterministici aggiornano ordine/ruolo in modo atomico; nessuna mutazione parziale | Candidate; Core API da definire |
+| CAP-07 | Modalità maximized: tutte le finestre condividono la stessa geometria interna | `layout/maximized.go` | Il validator attuale accetta placement coincidenti perché verifica copertura e bounds, ma non dichiara semantica overlap | Tutte le finestre tiled ricevono la stessa area interna; overlap è esplicitamente autorizzato dalla modalità e lo stacking è deterministico | Required v1; policy stacking da aggiungere |
+| CAP-08 | Modalità fullscreen: finestre portate allo stato fullscreen e dimensionate sull'intero schermo | `layout/fullscreen.go` | `LayoutRequest` ha solo `work_area`; il modello monitor distingue monitor bounds e work area | Separare esplicitamente screen bounds da work area; Core esprime l'intento fullscreen senza inviare direttamente richieste al WM; l'adapter desktop applicherà lo stato | Required v1; API insufficiente, applicazione backend fuori M2 |
+| CAP-09 | Ordine finestre, promozione a master e scambio tra finestre | `store/manager.go` (`AddClient`, `RemoveClient`, `MakeMaster`, `SwapClient`) | `LayoutWindow.order` e `Window.order` esistono; non ci sono comandi Core per reorder/promote/swap | Comandi deterministici aggiornano ordine/ruolo in modo atomico; nessuna mutazione parziale. Gli eventi drag-and-drop restano responsabilità del backend/UI | Required v1 per le operazioni Core; API da definire |
 | CAP-10 | Contesto separato per workspace e monitor | README Features; `store/manager.go` Location | Modello contiene workspace, monitor e preferenze distinte; request layout è per singola work area | Ogni calcolo riguarda un solo contesto esplicito; nessuna contaminazione tra workspace/monitor | Required v1; Core orchestration da definire |
 | CAP-11 | Finestre flottanti e sticky | README Features | `WindowManagement::Floating`, `Excluded`, `Unmanaged` esistono; sticky non ha semantica esplicita in Layouts | Le finestre non tiled non vengono incluse nel request; la policy sticky è esplicita e testata | Required v1 a livello prodotto; gestione backend fuori M2 |
 | CAP-12 | Filtri per finestre speciali/escluse | README e `config.toml`; il rilevamento è nel modello di client Cortile | Il modello Ktile distingue classificazione, osservazione, floating, excluded e unmanaged; nessuna policy completa nel Core | Policy pura e testabile seleziona le finestre eleggibili senza dipendere da X11 | Required v1; Core behavior da specificare |
@@ -53,12 +55,9 @@ La specifica archiviata `04-functional-specs-dwindle-master.md` descrive:
 Questa scelta è materialmente diversa dai sei layout espliciti di Cortile:
 `vertical-left`, `vertical-right`, `horizontal-top`, `horizontal-bottom`, `maximized`, `fullscreen`.
 
-Non è dimostrato dalle fonti correnti che:
-1. dwindle e master-stack siano stati approvati come sostituti della parità dei sei layout Cortile;
-2. i sei layout Cortile debbano essere riprodotti con gli stessi nomi, invece di essere espressi come varianti/configurazioni di un insieme più piccolo di algoritmi;
-3. maximized e fullscreen debbano essere implementati come algoritmi di layout anziché come modalità di presentazione/stacking gestite da Core/backend.
+La decisione A risolve la gerarchia di prodotto: i sei comportamenti Cortile sono il minimo funzionale v1; la specifica `dwindle`/`master-stack` resta un possibile miglioramento/addizione e non un sostituto.
 
-Questa è una **decisione di prodotto/architettura aperta**, non una lacuna risolvibile con una scelta tecnica arbitraria.
+Resta una distinzione architetturale, non una decisione di prodotto: maximized e fullscreen sono capacità obbligatorie, ma non devono necessariamente essere implementate come algoritmi geometrici ordinari. M2-T02 deve separare calcolo geometrico, policy di stacking e intenti di stato; M3 applicherà gli effetti al window manager.
 
 ## 4. Gap dei contratti attuali
 
@@ -84,27 +83,31 @@ Non tutti i gap richiedono necessariamente nuovi campi in `LayoutRequest`: M2-T0
 
 | Candidato | Vantaggio | Costo / rischio | Stato |
 |---|---|---|---|
-| Master/slave con quattro orientamenti | Mappatura diretta delle quattro modalità Cortile vertical/horizontal | Richiede capacità, proporzioni, overflow e ordine stacking definiti | Candidato prioritario per parità Cortile |
-| Maximized | Comportamento semplice, ma overlap intenzionale | Richiede semantica stacking e chiarimento del significato di "tutte le finestre" | Candidato |
-| Fullscreen | Distinto da maximized nel riferimento | Richiede screen bounds separati e policy di stato fullscreen, che può appartenere al Core/backend | Candidato; possibile split di responsabilità |
-| Dwindle persistente | Specifica storica Ktile dettagliata; buon layout ad albero | Non coincide con le quattro modalità master/slave Cortile; richiede decisione di prodotto | Candidato legacy, non approvato dalla presente analisi |
+| Master/slave con quattro orientamenti | Mappatura diretta delle quattro modalità Cortile vertical/horizontal | Richiede capacità, proporzioni, overflow e ordine stacking definiti | Required v1; quattro varianti da verificare |
+| Maximized | Comportamento semplice, ma overlap intenzionale | Richiede semantica stacking esplicita e deterministica | Required v1; policy in M2-T02 |
+| Fullscreen | Distinto da maximized nel riferimento | Richiede screen bounds separati e intent di stato fullscreen; l'effetto sul WM è M3 | Required v1; contratto in M2-T02 |
+| Dwindle persistente | Specifica storica Ktile dettagliata; buon layout ad albero | Non coincide con i sei comportamenti Cortile; non deve ritardare la parità v1 | Addizione post-parità; da pianificare separatamente |
 | Grid | Utile come algoritmo generico/test | Non compare tra i sei layout utente del riferimento Cortile; legacy lo cita come test | Solo test/candidato secondario |
 
-La shortlist non seleziona ancora algoritmi né autorizza implementazione.
+La gerarchia funzionale è approvata; la shortlist non seleziona ancora le strutture dati o gli algoritmi interni né autorizza implementazione.
 
-## 6. Decisioni richieste per chiudere M2-T01
+## 6. Decisioni e conseguenze approvate
 
-1. **Gerarchia algoritmi v1:** confermare se la parità con i sei layout Cortile è il criterio primario e dwindle è un miglioramento aggiuntivo, oppure se la specifica storica dwindle/master-stack sostituisce la parità dei layout Cortile.
-2. **Maximized/fullscreen:** confermare se sono capacità obbligatorie di parità v1; la loro implementazione può essere ripartita tra Core, policy di stacking e backend senza forzarle entrambe nel trait algoritmo.
-3. **Overflow master/slave:** definire se si vuole replicare lo stacking nascosto di Cortile o se Ktile deve mostrare tutte le finestre slave (come la specifica legacy master-stack).
+1. **Gerarchia algoritmi v1 — RISOLTA:** opzione A approvata dall'utente. I sei comportamenti Cortile costituiscono il minimo funzionale v1. `dwindle` è un'aggiunta successiva, non un sostituto.
+2. **Maximized/fullscreen — RISOLTA per il requisito:** entrambe sono obbligatorie perché fanno parte dei sei comportamenti Cortile. La ripartizione tra geometria, stacking e intent di stato è un compito tecnico di M2-T02; l'effetto sul window manager resta M3.
+3. **Overflow master/slave — RISOLTA per il requisito:** replicare il comportamento Cortile di stacking oltre la capacità visibile. Tutte le finestre restano rappresentate; gli slot condivisi devono avere ordine Z esplicito e deterministico.
+
+Queste conseguenze derivano dalla scelta A e dal requisito di parità funzionale. Non sono un'autorizzazione a implementare ora gli algoritmi.
 
 ## 7. Gate proposto per M2-T01
 
 M2-T01 può essere chiusa quando:
 - ogni capacità v1 ha un requisito KTL tracciabile o una decisione esplicita;
 - i comportamenti Cortile sono riferiti a sorgenti versionate;
-- la gerarchia tra parità Cortile e specifica legacy è risolta;
-- shortlist e criteri di accettazione sono approvati;
+- la gerarchia tra parità Cortile e specifica legacy è risolta (opzione A);
+- i sei comportamenti Cortile sono identificati come baseline funzionale obbligatoria;
+- maximized/fullscreen e overflow stacking sono inclusi nella baseline; i contratti tecnici dettagliati passano a M2-T02;
+- shortlist e criteri di accettazione sono pronti per la revisione tecnica di M2-T02;
 - le capacità out-of-M2 sono assegnate alla milestone corretta.
 
 Nessun algoritmo viene implementato in questa attività. Nessun codice Cortile è copiato.
