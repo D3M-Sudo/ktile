@@ -157,3 +157,59 @@ mod tests {
         assert!(!rect.is_inside(Size::new(50, 50).unwrap()));
     }
 }
+
+
+/// A positive rational number normalized to its lowest terms.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Ratio {
+    numerator: u32,
+    denominator: u32,
+}
+
+impl Ratio {
+    pub fn new(numerator: u32, denominator: u32) -> DomainResult<Self> {
+        if numerator == 0 || denominator == 0 {
+            return Err(DomainError::InvalidRatio);
+        }
+        let divisor = gcd(numerator, denominator);
+        Ok(Self {
+            numerator: numerator / divisor,
+            denominator: denominator / divisor,
+        })
+    }
+
+    pub const fn numerator(self) -> u32 {
+        self.numerator
+    }
+
+    pub const fn denominator(self) -> u32 {
+        self.denominator
+    }
+}
+
+const fn gcd(mut left: u32, mut right: u32) -> u32 {
+    while right != 0 {
+        let remainder = left % right;
+        left = right;
+        right = remainder;
+    }
+    left
+}
+
+#[cfg(test)]
+mod ratio_tests {
+    use super::*;
+
+    #[test]
+    fn ratio_is_positive_and_reduced() {
+        let ratio = Ratio::new(6, 8).unwrap();
+        assert_eq!(ratio.numerator(), 3);
+        assert_eq!(ratio.denominator(), 4);
+    }
+
+    #[test]
+    fn ratio_rejects_zero_components() {
+        assert_eq!(Ratio::new(0, 1), Err(DomainError::InvalidRatio));
+        assert_eq!(Ratio::new(1, 0), Err(DomainError::InvalidRatio));
+    }
+}
