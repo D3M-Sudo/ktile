@@ -150,6 +150,64 @@ CI evidence does not establish real Cinnamon/Muffin compatibility. That belongs 
 | Premature crate fragmentation or dependencies | Add crates/dependencies only after an API boundary or need is demonstrated |
 | Treating virtual CI as desktop compatibility proof | Keep real desktop verification in M3 |
 
+
+## 8A. M2-T01 — Preliminary Cortile source comparison
+
+**Source revision inspected:** `leukipp/cortile` main commit `96a0eddbaf37706a7ed64ffdf93cfc675e144730` (2024-11-02). The repository README and the implementation files below were inspected directly:
+- [README.md](https://github.com/leukipp/cortile/blob/main/README.md)
+- [vertical.go](https://github.com/leukipp/cortile/blob/main/layout/vertical.go)
+- [horizontal.go](https://github.com/leukipp/cortile/blob/main/layout/horizontal.go)
+- [maximized.go](https://github.com/leukipp/cortile/blob/main/layout/maximized.go)
+- [fullscreen.go](https://github.com/leukipp/cortile/blob/main/layout/fullscreen.go)
+- [manager.go](https://github.com/leukipp/cortile/blob/main/store/manager.go)
+- [config.toml](https://github.com/leukipp/cortile/blob/main/config.toml)
+
+### Observed layout capabilities
+
+| Cortile capability | Observed behavior | Ktile M2 implication |
+|---|---|---|
+| `vertical-left` / `vertical-right` | Master and slave areas are split side-by-side; orientation selects the master side | Two orientations of the master/slave column algorithm |
+| `horizontal-top` / `horizontal-bottom` | Master and slave areas are split top/bottom; orientation selects the master area | Two orientations of the master/slave row algorithm |
+| Master/slave capacity | Configurable maximum master and slave counts; defaults are one master and three slaves | Core state must model master/slave membership, capacity and overflow |
+| Overflow | Windows beyond the visible slave capacity are stacked behind the visible slots | Overlapping placements can be valid only when explicitly marked as intentional stacking |
+| Proportions | Master/slave and within-area proportions are adjustable; resizing updates proportions | Core needs explicit proportion state and deterministic normalization |
+| Gaps | Window gaps are applied between placements; edge margins are separately used to derive the tiling area | M2 accepts a resolved area and gap settings; panel/edge-area discovery stays outside M2 |
+| `maximized` | Every managed client is assigned the same inset tiling rectangle | Intentional overlap/stacking layout, not a non-overlapping partition |
+| `fullscreen` | Every managed client receives fullscreen state and screen-sized geometry | Must be distinct from maximized; requires full-screen bounds, not merely the usable work area |
+| Ordering and master actions | Client order is tracked; clients can be made master or swapped | Core commands should express ordering, promotion and swap without mouse/X11 event handling |
+| Workspace and monitor scope | Managers are associated with a workspace and screen; the README advertises workspace-based and multi-monitor tiling | M2 can calculate one independent layout context at a time; monitor discovery and event coordination remain later backend work |
+| Floating and sticky windows | Listed as supported window behavior | Eligibility and preservation rules must be explicit; X11 detection and sticky-state synchronization remain outside M2 |
+
+### Candidate v1 algorithm set
+
+Given the approved KTL-PROD-001 objective of functional parity with Cortile, the initial M2 candidate set is:
+1. `vertical-left`
+2. `vertical-right`
+3. `horizontal-top`
+4. `horizontal-bottom`
+5. `maximized`
+6. `fullscreen`
+
+The four directional layouts share a master/slave algorithm with orientation parameters; they should not require four duplicated implementations. Maximized and fullscreen are separate modes with explicit stacking semantics and different bounds. Final acceptance of this set remains tied to the requirement traceability review in M2-T01.
+
+### Scope separation
+
+The source also documents hot corners, keyboard bindings, tray interactions, UI overlays, addons, auto panel detection, and real-window move/resize operations. These are not layout calculation algorithms:
+- key/mouse/hot-corner/tray event ingestion belongs to later integration milestones;
+- panel detection and work-area discovery belong to M3;
+- D-Bus/addon/runtime behavior belongs to M4 or later and remains constrained by Ktile's v1 plugin-disabled decision;
+- Ktile must reimplement the required geometry semantics as pure Rust calculations, not port Cortile's X11-coupled `Apply` methods.
+
+### Design consequences for M2-T02
+
+The current `LayoutRequest` has one `work_area`. Fullscreen needs full-screen bounds, while normal tiling uses the usable work area. M2-T02 must decide a typed bounds model that can represent both without introducing an X11 dependency.
+
+The current result model has one placement per window ID. It can represent intentional stacking through coincident rectangles, but it does not explain why overlap is allowed. M2-T02 must define an explicit stacking/overlap policy so validation can reject accidental overlap while accepting approved maximized/fullscreen/overflow behavior.
+
+The current request also has no explicit gap, master/slave capacity, proportion state, or layout-specific options. These inputs must be designed as backend-independent values with validation and stable defaults. Do not copy Cortile's Go configuration model mechanically.
+
+**M2-T01 status:** upstream source review completed; capability findings recorded. Requirement-by-requirement traceability and final algorithm acceptance remain open. No Cortile code has been copied.
+
 ## 9. Current status
 
 M2 planning has started. The read-only baseline audit is recorded above. No application source, Cargo manifest, dependency, runtime, or workflow has been modified by this planning document.
