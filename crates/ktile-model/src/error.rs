@@ -6,6 +6,7 @@ pub type DomainResult<T> = Result<T, DomainError>;
 pub enum DomainError {
     InvalidGeometry(&'static str),
     InvalidAspectRatio,
+    InvalidRatio,
     InvalidConstraints(&'static str),
     InvalidMonitorGeometry(&'static str),
     EmptyRuleMatcher,
@@ -30,6 +31,7 @@ impl fmt::Display for DomainError {
         match self {
             Self::InvalidGeometry(v) => write!(f, "invalid geometry: {v}"),
             Self::InvalidAspectRatio => f.write_str("aspect ratio components must be positive"),
+            Self::InvalidRatio => f.write_str("ratio components must be positive"),
             Self::InvalidConstraints(v) => write!(f, "invalid size constraints: {v}"),
             Self::InvalidMonitorGeometry(v) => write!(f, "invalid monitor geometry: {v}"),
             Self::EmptyRuleMatcher => {
