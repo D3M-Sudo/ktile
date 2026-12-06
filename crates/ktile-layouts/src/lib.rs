@@ -16,7 +16,9 @@ impl LayoutId {
         }
         Ok(Self(value))
     }
-    pub fn as_str(&self) -> &str { &self.0 }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 
 /// Monitor-local screen bounds and usable work area.
@@ -28,8 +30,12 @@ pub struct LayoutBounds {
 
 impl LayoutBounds {
     pub fn validate(&self) -> Result<(), LayoutError> {
-        self.screen_bounds.validate().map_err(|_| LayoutError::InvalidScreenBounds)?;
-        self.work_area.validate().map_err(|_| LayoutError::InvalidWorkArea)?;
+        self.screen_bounds
+            .validate()
+            .map_err(|_| LayoutError::InvalidScreenBounds)?;
+        self.work_area
+            .validate()
+            .map_err(|_| LayoutError::InvalidWorkArea)?;
         if !contains(self.screen_bounds, self.work_area) {
             return Err(LayoutError::WorkAreaOutsideScreen);
         }
@@ -38,7 +44,12 @@ impl LayoutBounds {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MasterStackOrientation { VerticalLeft, VerticalRight, HorizontalTop, HorizontalBottom }
+pub enum MasterStackOrientation {
+    VerticalLeft,
+    VerticalRight,
+    HorizontalTop,
+    HorizontalBottom,
+}
 
 /// Typed, backend-independent options for a layout family.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,7 +72,8 @@ pub struct MasterStackConfig {
 
 impl MasterStackConfig {
     pub fn validate(&self) -> Result<(), LayoutError> {
-        if self.master_capacity == 0 || self.slave_capacity == 0
+        if self.master_capacity == 0
+            || self.slave_capacity == 0
             || self.master_ratio.numerator() >= self.master_ratio.denominator()
         {
             return Err(LayoutError::InvalidConfig);
@@ -116,8 +128,14 @@ impl LayoutRequest {
         self.config.validate()?;
         let mut ids = BTreeSet::new();
         for window in &self.windows {
-            window.current_geometry.validate().map_err(|_| LayoutError::InvalidWindowGeometry)?;
-            window.constraints.validate().map_err(|_| LayoutError::InvalidWindowConstraints)?;
+            window
+                .current_geometry
+                .validate()
+                .map_err(|_| LayoutError::InvalidWindowGeometry)?;
+            window
+                .constraints
+                .validate()
+                .map_err(|_| LayoutError::InvalidWindowConstraints)?;
             if !ids.insert(window.id) {
                 return Err(LayoutError::DuplicateWindow);
             }
@@ -137,7 +155,11 @@ pub struct WindowPlacement {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StackingGroupKind { Maximized, Fullscreen, Overflow }
+pub enum StackingGroupKind {
+    Maximized,
+    Fullscreen,
+    Overflow,
+}
 
 /// A declared set of windows that intentionally share one placement geometry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,14 +191,19 @@ impl LayoutResult {
         let mut actual = BTreeMap::new();
 
         for placement in &self.placements {
-            placement.geometry.validate().map_err(|_| LayoutError::InvalidPlacementGeometry)?;
+            placement
+                .geometry
+                .validate()
+                .map_err(|_| LayoutError::InvalidPlacementGeometry)?;
             if actual.insert(placement.window_id, placement).is_some() {
                 return Err(LayoutError::DuplicatePlacement);
             }
             if !contains(allowed_bounds, placement.geometry) {
                 return Err(LayoutError::PlacementOutsideBounds);
             }
-            let window = expected.get(&placement.window_id).ok_or(LayoutError::UnexpectedPlacement)?;
+            let window = expected
+                .get(&placement.window_id)
+                .ok_or(LayoutError::UnexpectedPlacement)?;
             if placement.logical_order != window.logical_order {
                 return Err(LayoutError::LogicalOrderMismatch);
             }
@@ -196,9 +223,15 @@ impl LayoutResult {
             let mut members = BTreeSet::new();
             let mut shared_geometry = None;
             for member in &group.members {
-                if !members.insert(*member) { return Err(LayoutError::InvalidStackingGroup); }
-                let placement = actual.get(member).ok_or(LayoutError::InvalidStackingGroup)?;
-                if placement.stacking_group != Some(group.id) { return Err(LayoutError::InvalidStackingGroup); }
+                if !members.insert(*member) {
+                    return Err(LayoutError::InvalidStackingGroup);
+                }
+                let placement = actual
+                    .get(member)
+                    .ok_or(LayoutError::InvalidStackingGroup)?;
+                if placement.stacking_group != Some(group.id) {
+                    return Err(LayoutError::InvalidStackingGroup);
+                }
                 match shared_geometry {
                     None => shared_geometry = Some(placement.geometry),
                     Some(geometry) if geometry == placement.geometry => {}
@@ -209,7 +242,9 @@ impl LayoutResult {
 
         for placement in &self.placements {
             if let Some(group_id) = placement.stacking_group {
-                let group = groups.get(&group_id).ok_or(LayoutError::InvalidStackingGroup)?;
+                let group = groups
+                    .get(&group_id)
+                    .ok_or(LayoutError::InvalidStackingGroup)?;
                 if !group.members.contains(&placement.window_id) {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
@@ -224,7 +259,9 @@ impl LayoutResult {
                     let same_declared_group = left.stacking_group.is_some()
                         && left.stacking_group == right.stacking_group
                         && left.geometry == right.geometry;
-                    if !same_declared_group { return Err(LayoutError::OverlappingPlacements); }
+                    if !same_declared_group {
+                        return Err(LayoutError::OverlappingPlacements);
+                    }
                 }
             }
         }
@@ -247,32 +284,74 @@ impl LayoutResult {
 }
 
 fn contains(area: Rect, candidate: Rect) -> bool {
-    candidate.origin.x >= area.origin.x && candidate.origin.y >= area.origin.y
-        && candidate.right() <= area.right() && candidate.bottom() <= area.bottom()
+    candidate.origin.x >= area.origin.x
+        && candidate.origin.y >= area.origin.y
+        && candidate.right() <= area.right()
+        && candidate.bottom() <= area.bottom()
 }
 
 fn overlaps(left: Rect, right: Rect) -> bool {
-    i64::from(left.origin.x) < right.right() && i64::from(right.origin.x) < left.right()
-        && i64::from(left.origin.y) < right.bottom() && i64::from(right.origin.y) < left.bottom()
+    i64::from(left.origin.x) < right.right()
+        && i64::from(right.origin.x) < left.right()
+        && i64::from(left.origin.y) < right.bottom()
+        && i64::from(right.origin.y) < left.bottom()
 }
 
 fn satisfies_constraints(geometry: Rect, constraints: &SizeConstraints) -> bool {
     let width = u64::from(geometry.size.width);
     let height = u64::from(geometry.size.height);
-    if constraints.min.is_some_and(|v| width < u64::from(v.width) || height < u64::from(v.height)) { return false; }
-    if constraints.max.is_some_and(|v| width > u64::from(v.width) || height > u64::from(v.height)) { return false; }
-    if constraints.increments.is_some_and(|v| width % u64::from(v.width) != 0 || height % u64::from(v.height) != 0) { return false; }
-    if constraints.min_aspect.is_some_and(|v| width * u64::from(v.denominator) < height * u64::from(v.numerator)) { return false; }
-    if constraints.max_aspect.is_some_and(|v| width * u64::from(v.denominator) > height * u64::from(v.numerator)) { return false; }
+    if constraints
+        .min
+        .is_some_and(|v| width < u64::from(v.width) || height < u64::from(v.height))
+    {
+        return false;
+    }
+    if constraints
+        .max
+        .is_some_and(|v| width > u64::from(v.width) || height > u64::from(v.height))
+    {
+        return false;
+    }
+    if constraints
+        .increments
+        .is_some_and(|v| width % u64::from(v.width) != 0 || height % u64::from(v.height) != 0)
+    {
+        return false;
+    }
+    if constraints
+        .min_aspect
+        .is_some_and(|v| width * u64::from(v.denominator) < height * u64::from(v.numerator))
+    {
+        return false;
+    }
+    if constraints
+        .max_aspect
+        .is_some_and(|v| width * u64::from(v.denominator) > height * u64::from(v.numerator))
+    {
+        return false;
+    }
     true
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LayoutError {
-    EmptyLayoutId, InvalidScreenBounds, InvalidWorkArea, WorkAreaOutsideScreen, InvalidConfig,
-    InvalidWindowGeometry, InvalidWindowConstraints, DuplicateWindow, InvalidPlacementGeometry,
-    DuplicatePlacement, UnexpectedPlacement, IncompleteWindowCoverage, PlacementOutsideBounds,
-    UnexpectedBoundsScope, LogicalOrderMismatch, ConstraintViolation, InvalidStackingGroup,
+    EmptyLayoutId,
+    InvalidScreenBounds,
+    InvalidWorkArea,
+    WorkAreaOutsideScreen,
+    InvalidConfig,
+    InvalidWindowGeometry,
+    InvalidWindowConstraints,
+    DuplicateWindow,
+    InvalidPlacementGeometry,
+    DuplicatePlacement,
+    UnexpectedPlacement,
+    IncompleteWindowCoverage,
+    PlacementOutsideBounds,
+    UnexpectedBoundsScope,
+    LogicalOrderMismatch,
+    ConstraintViolation,
+    InvalidStackingGroup,
     OverlappingPlacements,
 }
 
@@ -289,14 +368,20 @@ impl std::fmt::Display for LayoutError {
             Self::DuplicateWindow => "layout request contains a duplicate window",
             Self::InvalidPlacementGeometry => "layout result contains invalid geometry",
             Self::DuplicatePlacement => "layout result contains a duplicate placement",
-            Self::UnexpectedPlacement => "layout result contains a window not present in the request",
+            Self::UnexpectedPlacement => {
+                "layout result contains a window not present in the request"
+            }
             Self::IncompleteWindowCoverage => "layout result does not cover every input window",
             Self::PlacementOutsideBounds => "layout placement is outside its declared bounds",
-            Self::UnexpectedBoundsScope => "layout result uses bounds incompatible with its configuration",
+            Self::UnexpectedBoundsScope => {
+                "layout result uses bounds incompatible with its configuration"
+            }
             Self::LogicalOrderMismatch => "layout result changed a window's logical order",
             Self::ConstraintViolation => "layout placement violates window size constraints",
             Self::InvalidStackingGroup => "layout result contains an invalid stacking group",
-            Self::OverlappingPlacements => "layout result contains undeclared overlapping placements",
+            Self::OverlappingPlacements => {
+                "layout result contains undeclared overlapping placements"
+            }
         };
         f.write_str(message)
     }
@@ -323,14 +408,30 @@ mod tests {
             },
             config,
             windows: vec![
-                LayoutWindow { id: WindowId(1), current_geometry: Rect::new(0, 40, 600, 860).unwrap(), constraints: SizeConstraints::default(), logical_order: 0 },
-                LayoutWindow { id: WindowId(2), current_geometry: Rect::new(600, 40, 600, 860).unwrap(), constraints: SizeConstraints::default(), logical_order: 1 },
+                LayoutWindow {
+                    id: WindowId(1),
+                    current_geometry: Rect::new(0, 40, 600, 860).unwrap(),
+                    constraints: SizeConstraints::default(),
+                    logical_order: 0,
+                },
+                LayoutWindow {
+                    id: WindowId(2),
+                    current_geometry: Rect::new(600, 40, 600, 860).unwrap(),
+                    constraints: SizeConstraints::default(),
+                    logical_order: 1,
+                },
             ],
         }
     }
 
     fn placement(id: u64, x: i32, width: u32, order: u32, z: u32) -> WindowPlacement {
-        WindowPlacement { window_id: WindowId(id), geometry: Rect::new(x, 40, width, 860).unwrap(), logical_order: order, z_order: z, stacking_group: None }
+        WindowPlacement {
+            window_id: WindowId(id),
+            geometry: Rect::new(x, 40, width, 860).unwrap(),
+            logical_order: order,
+            z_order: z,
+            stacking_group: None,
+        }
     }
 
     #[test]
@@ -343,8 +444,15 @@ mod tests {
     #[test]
     fn fullscreen_requires_screen_scope() {
         let req = request(LayoutConfig::Fullscreen);
-        let result = LayoutResult { bounds_scope: BoundsScope::WorkArea, placements: vec![placement(1,0,600,0,0),placement(2,600,600,1,1)], stacking_groups: vec![] };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::UnexpectedBoundsScope));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 600, 0, 0), placement(2, 600, 600, 1, 1)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::UnexpectedBoundsScope)
+        );
     }
 
     #[test]
@@ -353,10 +461,26 @@ mod tests {
         let result = LayoutResult {
             bounds_scope: BoundsScope::Screen,
             placements: vec![
-                WindowPlacement { window_id: WindowId(1), geometry: Rect::new(0,0,1200,900).unwrap(), logical_order: 0, z_order: 0, stacking_group: Some(GroupId(8)) },
-                WindowPlacement { window_id: WindowId(2), geometry: Rect::new(0,0,1200,900).unwrap(), logical_order: 1, z_order: 1, stacking_group: Some(GroupId(8)) },
+                WindowPlacement {
+                    window_id: WindowId(1),
+                    geometry: Rect::new(0, 0, 1200, 900).unwrap(),
+                    logical_order: 0,
+                    z_order: 0,
+                    stacking_group: Some(GroupId(8)),
+                },
+                WindowPlacement {
+                    window_id: WindowId(2),
+                    geometry: Rect::new(0, 0, 1200, 900).unwrap(),
+                    logical_order: 1,
+                    z_order: 1,
+                    stacking_group: Some(GroupId(8)),
+                },
             ],
-            stacking_groups: vec![StackingGroup { id: GroupId(8), kind: StackingGroupKind::Fullscreen, members: vec![WindowId(1),WindowId(2)] }],
+            stacking_groups: vec![StackingGroup {
+                id: GroupId(8),
+                kind: StackingGroupKind::Fullscreen,
+                members: vec![WindowId(1), WindowId(2)],
+            }],
         };
         assert_eq!(result.validate_for(&req), Ok(()));
     }
@@ -364,8 +488,15 @@ mod tests {
     #[test]
     fn accidental_overlap_is_rejected() {
         let req = request(LayoutConfig::Maximized);
-        let result = LayoutResult { bounds_scope: BoundsScope::WorkArea, placements: vec![placement(1,0,700,0,0),placement(2,600,600,1,1)], stacking_groups: vec![] };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::OverlappingPlacements));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 700, 0, 0), placement(2, 600, 600, 1, 1)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::OverlappingPlacements)
+        );
     }
 
     #[test]
@@ -374,36 +505,88 @@ mod tests {
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
             placements: vec![
-                WindowPlacement { window_id: WindowId(1), geometry: Rect::new(0,40,1200,860).unwrap(), logical_order: 0, z_order: 0, stacking_group: Some(GroupId(9)) },
-                WindowPlacement { window_id: WindowId(2), geometry: Rect::new(0,40,1000,860).unwrap(), logical_order: 1, z_order: 1, stacking_group: Some(GroupId(9)) },
+                WindowPlacement {
+                    window_id: WindowId(1),
+                    geometry: Rect::new(0, 40, 1200, 860).unwrap(),
+                    logical_order: 0,
+                    z_order: 0,
+                    stacking_group: Some(GroupId(9)),
+                },
+                WindowPlacement {
+                    window_id: WindowId(2),
+                    geometry: Rect::new(0, 40, 1000, 860).unwrap(),
+                    logical_order: 1,
+                    z_order: 1,
+                    stacking_group: Some(GroupId(9)),
+                },
             ],
-            stacking_groups: vec![StackingGroup { id: GroupId(9), kind: StackingGroupKind::Maximized, members: vec![WindowId(1),WindowId(2)] }],
+            stacking_groups: vec![StackingGroup {
+                id: GroupId(9),
+                kind: StackingGroupKind::Maximized,
+                members: vec![WindowId(1), WindowId(2)],
+            }],
         };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::InvalidStackingGroup));
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::InvalidStackingGroup)
+        );
     }
 
     #[test]
     fn placement_constraints_are_enforced() {
         let mut req = request(LayoutConfig::Maximized);
-        req.windows[0].constraints.min = Some(Size::new(700,500).unwrap());
-        let result = LayoutResult { bounds_scope: BoundsScope::WorkArea, placements: vec![placement(1,0,600,0,0),placement(2,600,600,1,1)], stacking_groups: vec![] };
-        assert_eq!(result.validate_for(&req), Err(LayoutError::ConstraintViolation));
+        req.windows[0].constraints.min = Some(Size::new(700, 500).unwrap());
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 600, 0, 0), placement(2, 600, 600, 1, 1)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::ConstraintViolation)
+        );
     }
 
     #[test]
     fn deterministic_order_uses_window_id_as_tie_breaker() {
-        let result = LayoutResult { bounds_scope: BoundsScope::WorkArea, placements: vec![placement(2,600,600,0,4),placement(1,0,600,0,4)], stacking_groups: vec![] };
-        let logical: Vec<_> = result.ordered_placements().iter().map(|p| p.window_id).collect();
-        let z: Vec<_> = result.stacking_order().iter().map(|p| p.window_id).collect();
-        assert_eq!(logical, vec![WindowId(1),WindowId(2)]);
-        assert_eq!(z, vec![WindowId(1),WindowId(2)]);
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(2, 600, 600, 0, 4), placement(1, 0, 600, 0, 4)],
+            stacking_groups: vec![],
+        };
+        let logical: Vec<_> = result
+            .ordered_placements()
+            .iter()
+            .map(|p| p.window_id)
+            .collect();
+        let z: Vec<_> = result
+            .stacking_order()
+            .iter()
+            .map(|p| p.window_id)
+            .collect();
+        assert_eq!(logical, vec![WindowId(1), WindowId(2)]);
+        assert_eq!(z, vec![WindowId(1), WindowId(2)]);
     }
 
     #[test]
     fn master_stack_config_rejects_zero_capacity_and_unit_ratio() {
-        let config = LayoutConfig::MasterStack(MasterStackConfig { orientation: MasterStackOrientation::VerticalLeft, master_capacity: 0, slave_capacity: 3, master_ratio: Ratio::new(1,2).unwrap(), inner_gap: 8, outer_gap: 12 });
+        let config = LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 0,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        });
         assert_eq!(config.validate(), Err(LayoutError::InvalidConfig));
-        let config = LayoutConfig::MasterStack(MasterStackConfig { orientation: MasterStackOrientation::VerticalLeft, master_capacity: 1, slave_capacity: 3, master_ratio: Ratio::new(1,1).unwrap(), inner_gap: 8, outer_gap: 12 });
+        let config = LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 1).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        });
         assert_eq!(config.validate(), Err(LayoutError::InvalidConfig));
     }
 }
