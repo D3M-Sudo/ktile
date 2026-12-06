@@ -163,7 +163,7 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 remains not started and requires a separate explicit start decision.
+M1.7 acceptance is complete. M2 planning has started; implementation remains not started.
 
 
 ## M2 — Operational layout engine
