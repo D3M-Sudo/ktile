@@ -19,7 +19,7 @@
 | M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
 | M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
 | M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Complete; all documents and templates promoted to development, testing, and main; authenticated chooser smoke test PASS / Completata; documenti e moduli promossi su development, testing e main; smoke test autenticato del selettore PASS |
-| M2 | Operational layout engine / Motore di layout operativo | Not started; ready for planning after M1.7 closure / Non iniziata; pronta per la pianificazione dopo la chiusura M1.7 |
+| M2 | Operational layout engine / Motore di layout operativo | Planning in progress; implementation not started / Pianificazione in corso; implementazione non iniziata |
 | M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
 | M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
 | M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
@@ -138,11 +138,11 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 
 ## M2 and later
 
-M2 starts only after M1.7 is accepted and merged into development. Its implementation scope remains the operational layout engine, following the approved architecture and contracts. Later milestones retain their separate acceptance gates.
+M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. Its implementation scope remains the operational, backend-independent layout engine and the Core required to use it. See [docs/development/m2-plan.md](docs/development/m2-plan.md). Implementation has not started; M2-T01 requirements recovery and the functional capability matrix are the first gate.
 
 ## M2 e milestone successive
 
-M2 inizierà soltanto dopo l'accettazione e il merge di M1.7 in development. Il suo ambito resta il motore di layout operativo, in accordo con architettura e contratti approvati. Le milestone successive manterranno gate di accettazione separati.
+M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md). L'implementazione non è iniziata; il primo gate è M2-T01, recupero dei requisiti e matrice delle capacità funzionali.
 
 
 ## M1.7 final closure — 2026-12-05
@@ -150,10 +150,10 @@ M2 inizierà soltanto dopo l'accettazione e il merge di M1.7 in development. Il 
 M1.7 is complete. PR #18 introduced the project documentation, policies, license, user guide, and GitHub templates in `development`. PR #19 reconciled the issue-template configuration and project status. PR #20 promoted the result to `testing`; PR #21 promoted it to `main`.
 
 Promotion evidence:
-- `development`: `120e951713151a8c610e545e3ca8ae1a679737c9`.
-- `testing`: `c55f375554df9ae8fa90e0c60b60ac1f997eba08`.
-- `main`: `56b17447dd7b66212319b71eceb2304448a855d1`.
-- All three branches have the same tree SHA: `60b3b62f95a18f10eea9a9ec52b7c49297bbeb4e`.
+- `development`: `165ca8922bfe71f412e83ae3b42ecb73e6de06a4`.
+- `testing`: `e897c622faa0f6ec5b235bc0c2743c5c3e041bcb`.
+- `main`: `dfb306401c1ea1a83b1c61552601b3fdca2c5852`.
+- All three branches have the same tree SHA: `a5dceb4fa177a7f75787b2cce9ef8af4e1cade90`.
 
 Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 - development PR #18: [47554931193](https://github.com/D3M-Sudo/ktile/actions/runs/47554931193).
@@ -163,4 +163,20 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 remains not started and requires a separate explicit start decision.
+M1.7 acceptance is complete. M2 planning has started; implementation remains not started.
+
+
+## M2 — Operational layout engine
+
+M2 planning is active; implementation has not started. The approved sequence is Core-first: validate the model and contracts, implement backend-independent Core behavior, then implement concrete layout algorithms and harden their geometry and failure semantics.
+
+The scope excludes X11/EWMH (M3), daemon and IPC (M4), GUI, tray, CLI, real-window geometry application, and Wayland operation. These boundaries prevent backend/runtime concerns from entering the layout engine.
+
+The first task, M2-T01, must establish the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. The initial algorithm set must not be guessed before that comparison. Full task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md).
+
+### Final propagation evidence after M1.7 closure
+
+- PR #22 closed M1.7 on `main`; PR CI run [47559635494](https://github.com/D3M-Sudo/ktile/actions/runs/47559635494) passed. A separate post-merge push run on `main` was not independently confirmed in the audit.
+- PR #23 propagated the final closure to `testing`; PR CI run [47559881923](https://github.com/D3M-Sudo/ktile/actions/runs/47559881923) and post-merge run [47560068085](https://github.com/D3M-Sudo/ktile/actions/runs/47560068085) passed.
+- PR #24 propagated the final closure to `development`; PR CI run [47560261621](https://github.com/D3M-Sudo/ktile/actions/runs/47560261621) and post-merge run [47560433558](https://github.com/D3M-Sudo/ktile/actions/runs/47560433558) passed.
+- All three permanent branches have the same tree SHA recorded above; GitHub comparisons show zero changed files.

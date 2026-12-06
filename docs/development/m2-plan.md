@@ -1,0 +1,215 @@
+# M2 — Operational layout engine
+
+- **Status:** planning started; implementation not started.
+- **Planning baseline:** 2026-12-06.
+- **Target integration branch:** `development`.
+- **Permanent branch flow:** `feature/* → development → testing → main`.
+- **Prerequisite:** M1 and M1.7 accepted and propagated to all permanent branches.
+
+## 1. Objective
+
+Deliver the first operational, deterministic, backend-independent tiling core and layout engine. The engine calculates valid window placements from a validated work area and a set of eligible windows. It does not communicate with a display server or apply geometry to real windows.
+
+The implementation follows the approved Core-first decision:
+1. Confirm domain-model and contract readiness.
+2. Implement the backend-independent Tiling Core policies and state transitions.
+3. Implement concrete layout algorithms behind the existing layout contract.
+4. Validate behavior, invariants, error handling, and performance.
+5. Complete a cumulative audit and acceptance gate.
+
+## 2. Normative scope boundary
+
+M2 is limited to the operational layout engine and the backend-independent Core required to use it.
+
+**Included**
+- Audit and, only where justified, refinement of `ktile-model`, `ktile-core`, and `ktile-layouts`.
+- Operational Core command dispatch and domain state transitions.
+- Selection and invocation of layout algorithms.
+- Deterministic geometry calculation.
+- Validation of layout inputs and outputs.
+- Explicit handling of window eligibility, floating/unmanaged windows, geometry constraints, and invalid or impossible layouts.
+- Unit, contract, edge-case, and integration tests that do not require a desktop session.
+
+**Excluded**
+- X11/EWMH, XRandR, x11rb, and Cinnamon/Muffin integration: M3.
+- Daemon, event loop, Tokio runtime, D-Bus, and IPC: M4.
+- GTK4/Libadwaita GUI, tray, and CLI: later milestones.
+- Real-window geometry application, desktop-session claims, Wayland operation, packaging, and release automation.
+- Active plugins.
+
+This boundary follows the current roadmap: M3 owns the X11/EWMH backend; M4 owns daemon and IPC. M2 must not absorb those deliverables.
+
+## 3. Read-only baseline audit — 2026-12-06
+
+### Repository state
+
+M1 and M1.7 are complete. The post-propagation branch references are:
+- `development`: `165ca8922bfe71f412e83ae3b42ecb73e6de06a4`.
+- `testing`: `e897c622faa0f6ec5b235bc0c2743c5c3e041bcb`.
+- `main`: `dfb306401c1ea1a83b1c61552601b3fdca2c5852`.
+- Common tree SHA: `a5dceb4fa177a7f75787b2cce9ef8af4e1cade90`.
+
+The post-merge CI runs for the final propagation passed:
+- `testing`: run [47560068085](https://github.com/D3M-Sudo/ktile/actions/runs/47560068085).
+- `development`: run [47560433558](https://github.com/D3M-Sudo/ktile/actions/runs/47560433558).
+
+Both runs passed on Ubuntu 24.04, Debian Stable, and Fedora. The rustfmt job was skipped for documentation-only changes.
+
+### Existing implementation baseline
+
+The Cargo workspace currently contains:
+- `ktile-model`: domain types, geometry, IDs, profiles, rules, desktop state, topology, and window state.
+- `ktile-layouts`: `LayoutId`, `LayoutRequest`, `LayoutResult`, `WindowPlacement`, input/output validation, and the `LayoutAlgorithm` trait.
+- `ktile-core`: command/event vocabulary, `CoreService` trait, and error mapping.
+
+No concrete layout algorithm or operational Core dispatcher is present in the inspected source.
+
+### Gaps to address in M2
+
+The existing `LayoutRequest::validate` checks the work area, window geometry, constraints, and duplicate window IDs. `LayoutResult::validate_for` checks valid placement geometry, duplicate placements, exact window coverage, and work-area bounds.
+
+The current result validator does not yet establish:
+- absence of overlapping placements;
+- satisfaction of each window's size constraints;
+- deterministic placement order and tie-breaking;
+- defined behavior for empty input, impossible constraints, or insufficient work area;
+- atomic Core behavior when command dispatch or layout calculation fails.
+
+These are planning findings from source inspection, not claims that the current code is defective outside its M1 contract. M2 must define and test the required behavior before implementation.
+
+## 4. Task sequence
+
+| Task | Objective | Deliverable | Exit gate |
+|---|---|---|---|
+| M2-T01 | Recover authoritative functional requirements and compare the required layout behavior with the Cortile reference | Layout capability matrix, source references, explicit v1 algorithm shortlist, unresolved decisions | Requirements are traceable; no algorithm is selected by guesswork |
+| M2-T02 | Audit model/Core/Layouts contracts against M2 requirements | Contract gap report and approved API changes, if needed | Domain ownership and dependency direction remain explicit |
+| M2-T03 | Implement backend-independent Tiling Core behavior | Operational command dispatcher, state transitions, error and atomicity behavior | Core tests and state invariants pass |
+| M2-T04 | Implement the initial concrete layout algorithms | Algorithm implementations behind `LayoutAlgorithm` | Deterministic, valid placements for the approved capability matrix |
+| M2-T05 | Harden geometry validation and test edge cases | Boundary, constraint, overlap, determinism, and failure tests; performance evidence where justified | All M2 acceptance criteria pass |
+| M2-T06 | Cumulative audit and milestone closure | Audit report, traceability updates, CI evidence, acceptance record | No unresolved blocking finding; final PR and post-merge CI PASS |
+
+Tasks are sequential where their outputs are prerequisites. Each implementation task uses a dedicated feature branch and PR into `development`. No direct commits to permanent branches.
+
+## 5. Design rules
+
+1. `ktile-model`, `ktile-core`, and `ktile-layouts` remain independent of GTK, X11, D-Bus, Tokio, and desktop-specific APIs.
+2. Dependency direction remains acyclic: model at the base; layouts and core depend only on the abstractions they require. Any proposed dependency change needs an explicit rationale and architecture review.
+3. Layout calculation is pure with respect to external state: the same normalized request must produce the same result.
+4. The engine must never silently omit an eligible window, create duplicate placements, emit invalid geometry, or place a tiled window outside the work area.
+5. Non-overlap and size-constraint semantics must be specified and enforced. If constraints cannot be satisfied, return an explicit error or documented policy result; do not silently violate constraints.
+6. Floating, unmanaged, and excluded windows must follow explicit eligibility rules. They must not be accidentally tiled.
+7. Core state changes must be atomic: a failed command or failed layout calculation must not leave a partially updated desktop state.
+8. No new dependency is introduced without a demonstrated need, license review, and CI impact assessment.
+9. No runtime, backend, or desktop integration is added in M2.
+
+## 6. Acceptance criteria
+
+M2 is accepted only when all criteria below are evidenced on the final integrated commit:
+
+1. The approved layout capability matrix is traceable to authoritative product requirements and the Cortile reference.
+2. Core command dispatch and state transitions are operational and backend-independent.
+3. Every supported layout algorithm is deterministic for the same normalized request.
+4. Every eligible input window has exactly one placement; no ineligible window is placed.
+5. Every placement has valid geometry and remains within the work area.
+6. Placements do not overlap unless an explicitly approved layout semantic requires it.
+7. Minimum/maximum size and other supported constraints are respected, or an explicit failure is returned.
+8. Empty input, one window, many windows, duplicate IDs, invalid geometry, impossible constraints, tiny work areas, and boundary coordinates have tests.
+9. Failed operations do not partially mutate Core state.
+10. Crate dependency boundaries remain acyclic and free of desktop/runtime dependencies.
+11. Debug and Release build, tests, doctests, Clippy, formatting, and the existing multi-distribution CI pass.
+12. The cumulative audit has no unresolved blocking finding.
+
+No numeric performance target is invented at planning time. M2-T05 must collect representative measurements before a threshold is proposed.
+
+## 7. Primary sources and independent evidence
+
+**Primary sources**
+- Current workspace manifests and source for `ktile-model`, `ktile-core`, and `ktile-layouts`.
+- `ARCHITECTURE.md`, `docs/architecture/system-overview.md`, and ADR-0001 through ADR-0003.
+- Product requirements and `docs/development/requirements-traceability.md`.
+- The upstream Cortile source and documentation for the functional comparison in M2-T01.
+
+**Verification methods**
+- Source-level contract and dependency review.
+- Deterministic unit and integration tests.
+- Table-driven and generated edge-case tests; adopt property-testing dependencies only if their value is demonstrated.
+- Debug/Release CI on Ubuntu 24.04, Debian Stable, and Fedora.
+- Independent final diff and acceptance audit.
+- Performance measurements for representative window counts before setting performance thresholds.
+
+CI evidence does not establish real Cinnamon/Muffin compatibility. That belongs to the later desktop integration milestone.
+
+## 8. Risks and controls
+
+| Risk | Control |
+|---|---|
+| Implementing algorithms before defining required behavior | M2-T01 capability matrix is a hard prerequisite |
+| Mixing backend or daemon responsibilities into the engine | M2 scope explicitly excludes M3 and M4 |
+| Invalid geometry under extreme constraints | Explicit constraint policy, checked arithmetic, and boundary tests |
+| Partial state mutation on failure | Transactional Core dispatch and failure-path tests |
+| Premature crate fragmentation or dependencies | Add crates/dependencies only after an API boundary or need is demonstrated |
+| Treating virtual CI as desktop compatibility proof | Keep real desktop verification in M3 |
+
+
+## 8A. M2-T01 — Preliminary Cortile source comparison
+
+**Source revision inspected:** `leukipp/cortile` main commit `96a0eddbaf37706a7ed64ffdf93cfc675e144730` (2024-11-02). The repository README and the implementation files below were inspected directly:
+- [README.md](https://github.com/leukipp/cortile/blob/main/README.md)
+- [vertical.go](https://github.com/leukipp/cortile/blob/main/layout/vertical.go)
+- [horizontal.go](https://github.com/leukipp/cortile/blob/main/layout/horizontal.go)
+- [maximized.go](https://github.com/leukipp/cortile/blob/main/layout/maximized.go)
+- [fullscreen.go](https://github.com/leukipp/cortile/blob/main/layout/fullscreen.go)
+- [manager.go](https://github.com/leukipp/cortile/blob/main/store/manager.go)
+- [config.toml](https://github.com/leukipp/cortile/blob/main/config.toml)
+
+### Observed layout capabilities
+
+| Cortile capability | Observed behavior | Ktile M2 implication |
+|---|---|---|
+| `vertical-left` / `vertical-right` | Master and slave areas are split side-by-side; orientation selects the master side | Two orientations of the master/slave column algorithm |
+| `horizontal-top` / `horizontal-bottom` | Master and slave areas are split top/bottom; orientation selects the master area | Two orientations of the master/slave row algorithm |
+| Master/slave capacity | Configurable maximum master and slave counts; defaults are one master and three slaves | Core state must model master/slave membership, capacity and overflow |
+| Overflow | Windows beyond the visible slave capacity are stacked behind the visible slots | Overlapping placements can be valid only when explicitly marked as intentional stacking |
+| Proportions | Master/slave and within-area proportions are adjustable; resizing updates proportions | Core needs explicit proportion state and deterministic normalization |
+| Gaps | Window gaps are applied between placements; edge margins are separately used to derive the tiling area | M2 accepts a resolved area and gap settings; panel/edge-area discovery stays outside M2 |
+| `maximized` | Every managed client is assigned the same inset tiling rectangle | Intentional overlap/stacking layout, not a non-overlapping partition |
+| `fullscreen` | Every managed client receives fullscreen state and screen-sized geometry | Must be distinct from maximized; requires full-screen bounds, not merely the usable work area |
+| Ordering and master actions | Client order is tracked; clients can be made master or swapped | Core commands should express ordering, promotion and swap without mouse/X11 event handling |
+| Workspace and monitor scope | Managers are associated with a workspace and screen; the README advertises workspace-based and multi-monitor tiling | M2 can calculate one independent layout context at a time; monitor discovery and event coordination remain later backend work |
+| Floating and sticky windows | Listed as supported window behavior | Eligibility and preservation rules must be explicit; X11 detection and sticky-state synchronization remain outside M2 |
+
+### Candidate v1 algorithm set
+
+Given the approved KTL-PROD-001 objective of functional parity with Cortile, the initial M2 candidate set is:
+1. `vertical-left`
+2. `vertical-right`
+3. `horizontal-top`
+4. `horizontal-bottom`
+5. `maximized`
+6. `fullscreen`
+
+The four directional layouts share a master/slave algorithm with orientation parameters; they should not require four duplicated implementations. Maximized and fullscreen are separate modes with explicit stacking semantics and different bounds. Final acceptance of this set remains tied to the requirement traceability review in M2-T01.
+
+### Scope separation
+
+The source also documents hot corners, keyboard bindings, tray interactions, UI overlays, addons, auto panel detection, and real-window move/resize operations. These are not layout calculation algorithms:
+- key/mouse/hot-corner/tray event ingestion belongs to later integration milestones;
+- panel detection and work-area discovery belong to M3;
+- D-Bus/addon/runtime behavior belongs to M4 or later and remains constrained by Ktile's v1 plugin-disabled decision;
+- Ktile must reimplement the required geometry semantics as pure Rust calculations, not port Cortile's X11-coupled `Apply` methods.
+
+### Design consequences for M2-T02
+
+The current `LayoutRequest` has one `work_area`. Fullscreen needs full-screen bounds, while normal tiling uses the usable work area. M2-T02 must decide a typed bounds model that can represent both without introducing an X11 dependency.
+
+The current result model has one placement per window ID. It can represent intentional stacking through coincident rectangles, but it does not explain why overlap is allowed. M2-T02 must define an explicit stacking/overlap policy so validation can reject accidental overlap while accepting approved maximized/fullscreen/overflow behavior.
+
+The current request also has no explicit gap, master/slave capacity, proportion state, or layout-specific options. These inputs must be designed as backend-independent values with validation and stable defaults. Do not copy Cortile's Go configuration model mechanically.
+
+**M2-T01 status:** upstream source review completed; capability findings recorded. Requirement-by-requirement traceability and final algorithm acceptance remain open. No Cortile code has been copied.
+
+## 9. Current status
+
+M2 planning has started. The read-only baseline audit is recorded above. No application source, Cargo manifest, dependency, runtime, or workflow has been modified by this planning document.
+
+Implementation remains not started until M2-T01 requirements are completed and the implementation task is separately scoped and authorized.
