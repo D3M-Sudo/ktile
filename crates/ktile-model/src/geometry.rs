@@ -158,7 +158,6 @@ mod tests {
     }
 }
 
-
 /// A positive rational number normalized to its lowest terms.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Ratio {
