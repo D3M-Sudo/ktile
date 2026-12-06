@@ -1,4 +1,5 @@
 //! Backend-independent contracts for Ktile domain orchestration.
+//!
 //! This crate defines command/event vocabulary and the service boundary only.
 //! It contains no dispatcher, policy engine, backend, runtime or I/O.
 
@@ -22,6 +23,17 @@ pub enum CoreCommand {
     RecomputeLayout {
         monitor_id: MonitorId,
     },
+    ReorderWindow {
+        window_id: WindowId,
+        logical_order: u32,
+    },
+    PromoteWindowToMaster {
+        window_id: WindowId,
+    },
+    SwapWindows {
+        first: WindowId,
+        second: WindowId,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,6 +49,7 @@ pub enum CoreEvent {
         monitor_id: MonitorId,
         layout_id: LayoutId,
     },
+    /// A request emitted by Core contains only eligible tiled windows for one context.
     LayoutRequested {
         monitor_id: MonitorId,
         request: LayoutRequest,
@@ -44,6 +57,17 @@ pub enum CoreEvent {
     LayoutApplied {
         monitor_id: MonitorId,
         result: LayoutResult,
+    },
+    WindowReordered {
+        window_id: WindowId,
+        logical_order: u32,
+    },
+    WindowPromotedToMaster {
+        window_id: WindowId,
+    },
+    WindowsSwapped {
+        first: WindowId,
+        second: WindowId,
     },
 }
 
@@ -76,7 +100,12 @@ impl std::fmt::Display for CoreError {
 
 impl std::error::Error for CoreError {}
 
-/// Public boundary for a future Core service. This milestone provides no implementation.
+/// Public boundary for a future Core service.
+///
+/// Implementations must be atomic: on success, publish the complete validated
+/// state transition and its complete event list. On error, preserve the
+/// pre-dispatch snapshot and publish no events. Any emitted layout request
+/// contains only eligible tiled windows for the selected monitor/workspace context.
 pub trait CoreService {
     fn snapshot(&self) -> &DesktopState;
     fn dispatch(&mut self, command: CoreCommand) -> Result<Vec<CoreEvent>, CoreError>;
@@ -87,32 +116,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn commands_are_backend_independent_data() {
+    fn window_mode_command_preserves_typed_fields() {
         let command = CoreCommand::SetWindowMode {
             window_id: WindowId(7),
             mode: WindowMode::Floating,
             floating_geometry: None,
         };
-        assert_eq!(
-            command,
+        match command {
             CoreCommand::SetWindowMode {
-                window_id: WindowId(7),
-                mode: WindowMode::Floating,
-                floating_geometry: None,
+                window_id,
+                mode,
+                floating_geometry,
+            } => {
+                assert_eq!(window_id, WindowId(7));
+                assert_eq!(mode, WindowMode::Floating);
+                assert_eq!(floating_geometry, None);
             }
-        );
+            _ => panic!("expected SetWindowMode command"),
+        }
     }
 
     #[test]
-    fn profile_commands_preserve_typed_identity() {
+    fn profile_command_preserves_profile_identity() {
         let command = CoreCommand::ActivateProfile {
             profile_id: ProfileId(3),
         };
-        assert!(matches!(
-            command,
-            CoreCommand::ActivateProfile {
-                profile_id: ProfileId(3)
+        match command {
+            CoreCommand::ActivateProfile { profile_id } => {
+                assert_eq!(profile_id, ProfileId(3));
             }
-        ));
+            _ => panic!("expected ActivateProfile command"),
+        }
     }
 }
