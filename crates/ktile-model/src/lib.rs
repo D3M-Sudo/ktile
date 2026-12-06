@@ -14,7 +14,7 @@ mod topology;
 mod window;
 
 pub use error::{DomainError, DomainResult};
-pub use geometry::{AspectRatio, Point, Rect, Size, SizeConstraints};
+pub use geometry::{AspectRatio, Point, Ratio, Rect, Size, SizeConstraints};
 pub use ids::{
     BackendId, Generation, GroupId, MonitorId, ProfileId, RuleId, WindowId, WorkspaceId,
 };
