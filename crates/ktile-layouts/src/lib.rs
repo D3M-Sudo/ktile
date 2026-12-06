@@ -266,35 +266,72 @@ impl LayoutResult {
             }
         }
 
-        // Stacking group semantics are constrained by the selected layout family.
+        // Stacking group semantics and exact geometry are constrained by the selected layout family.
         match &request.config {
-            LayoutConfig::MasterStack(_) => {
+            LayoutConfig::MasterStack(config) => {
                 if groups
                     .values()
                     .any(|group| group.kind != StackingGroupKind::Overflow)
                 {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
-            }
-            LayoutConfig::Maximized | LayoutConfig::Fullscreen if expected.len() > 1 => {
-                let required_kind = if matches!(request.config, LayoutConfig::Maximized) {
-                    StackingGroupKind::Maximized
-                } else {
-                    StackingGroupKind::Fullscreen
-                };
-                if groups.len() != 1 {
-                    return Err(LayoutError::InvalidStackingGroup);
-                }
-                let group = groups.values().next().expect("one group was checked");
-                if group.kind != required_kind
-                    || group.members.len() != expected.len()
-                    || expected.keys().any(|id| !group.members.contains(id))
-                {
+
+                let visible_capacity = (config.master_capacity as usize)
+                    .saturating_add(config.slave_capacity as usize);
+                let mut ordered: Vec<_> = request.windows.iter().collect();
+                ordered.sort_by_key(|window| (window.logical_order, window.id));
+                if ordered.len() > visible_capacity {
+                    // Cortile keeps the final visible slave slot and all overflow windows
+                    // in one deterministic stacking group.
+                    let expected_overflow: BTreeSet<_> = ordered[visible_capacity - 1..]
+                        .iter()
+                        .map(|window| window.id)
+                        .collect();
+                    if groups.len() != 1 {
+                        return Err(LayoutError::InvalidStackingGroup);
+                    }
+                    let group = groups.values().next().expect("one group was checked");
+                    let actual_overflow: BTreeSet<_> = group.members.iter().copied().collect();
+                    if group.kind != StackingGroupKind::Overflow
+                        || actual_overflow != expected_overflow
+                    {
+                        return Err(LayoutError::InvalidStackingGroup);
+                    }
+                } else if !groups.is_empty() {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
             }
             LayoutConfig::Maximized | LayoutConfig::Fullscreen => {
-                if !groups.is_empty() {
+                let required_geometry = if matches!(request.config, LayoutConfig::Maximized) {
+                    request.bounds.work_area
+                } else {
+                    request.bounds.screen_bounds
+                };
+                if self
+                    .placements
+                    .iter()
+                    .any(|placement| placement.geometry != required_geometry)
+                {
+                    return Err(LayoutError::UnexpectedPlacementGeometry);
+                }
+
+                if expected.len() > 1 {
+                    let required_kind = if matches!(request.config, LayoutConfig::Maximized) {
+                        StackingGroupKind::Maximized
+                    } else {
+                        StackingGroupKind::Fullscreen
+                    };
+                    if groups.len() != 1 {
+                        return Err(LayoutError::InvalidStackingGroup);
+                    }
+                    let group = groups.values().next().expect("one group was checked");
+                    if group.kind != required_kind
+                        || group.members.len() != expected.len()
+                        || expected.keys().any(|id| !group.members.contains(id))
+                    {
+                        return Err(LayoutError::InvalidStackingGroup);
+                    }
+                } else if !groups.is_empty() {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
             }
@@ -386,6 +423,7 @@ pub enum LayoutError {
     LogicalOrderMismatch,
     ConstraintViolation,
     InvalidStackingGroup,
+    UnexpectedPlacementGeometry,
     OverlappingPlacements,
 }
 
@@ -413,6 +451,7 @@ impl std::fmt::Display for LayoutError {
             Self::LogicalOrderMismatch => "layout result changed a window's logical order",
             Self::ConstraintViolation => "layout placement violates window size constraints",
             Self::InvalidStackingGroup => "layout result contains an invalid stacking group",
+            Self::UnexpectedPlacementGeometry => "layout placement does not match the required layout bounds",
             Self::OverlappingPlacements => {
                 "layout result contains undeclared overlapping placements"
             }
@@ -735,6 +774,71 @@ mod tests {
             .collect();
         assert_eq!(logical, vec![WindowId(1), WindowId(2)]);
         assert_eq!(z, vec![WindowId(1), WindowId(2)]);
+    }
+
+    #[test]
+    fn maximized_single_window_must_fill_work_area() {
+        let mut req = request(LayoutConfig::Maximized);
+        req.windows.truncate(1);
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 600, 0, 0)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::UnexpectedPlacementGeometry)
+        );
+    }
+
+    #[test]
+    fn fullscreen_single_window_must_fill_screen_bounds() {
+        let mut req = request(LayoutConfig::Fullscreen);
+        req.windows.truncate(1);
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::Screen,
+            placements: vec![placement(1, 0, 1200, 0, 0)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::UnexpectedPlacementGeometry)
+        );
+    }
+
+    #[test]
+    fn master_stack_requires_exact_overflow_membership() {
+        let mut req = request(LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 1,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        }));
+        req.windows.push(LayoutWindow {
+            id: WindowId(3),
+            current_geometry: Rect::new(0, 40, 400, 860).unwrap(),
+            constraints: SizeConstraints::default(),
+            logical_order: 2,
+        });
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![
+                placement(1, 0, 600, 0, 0),
+                placement(2, 600, 600, 1, 1),
+                placement(3, 600, 600, 2, 2),
+            ],
+            stacking_groups: vec![StackingGroup {
+                id: GroupId(12),
+                kind: StackingGroupKind::Overflow,
+                members: vec![WindowId(1), WindowId(3)],
+            }],
+        };
+        assert_eq!(
+            result.validate_for(&req),
+            Err(LayoutError::InvalidStackingGroup)
+        );
     }
 
     #[test]
