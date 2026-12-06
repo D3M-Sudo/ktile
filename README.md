@@ -1,6 +1,6 @@
 # Ktile
 
-**Project status / Stato del progetto:** M1 and M1.7 are complete and promoted to development, testing, and main. M2 planning has started; implementation has not started. / M1 e M1.7 sono completate e promosse su development, testing e main. La pianificazione di M2 è iniziata; l'implementazione non è iniziata.
+**Project status / Stato del progetto:** M1 and M1.7 are complete and promoted to development, testing, and main. M2 implementation is in progress on `development`; M2-T01 and M2-T02 are complete. / M1 e M1.7 sono completate e promosse su development, testing e main. L'implementazione di M2 è in corso su `development`; M2-T01 e M2-T02 sono completate.
 
 Ktile is a Linux desktop tiling-window manager project being rebuilt from a clean baseline. The functional reference is [Cortile](https://github.com/leukipp/cortile); the approved requirements and architecture in this repository are normative.
 
@@ -10,7 +10,7 @@ Ktile è un progetto di gestione tiling delle finestre per desktop Linux, in ric
 
 - **M1 — Domain and Rust workspace foundations:** complete and promoted to development, testing, and main. / **M1 — Fondazioni del dominio e workspace Rust:** completata e promossa su development, testing e main.
 - **M1.7 — Project documentation and GitHub readiness:** complete; policies, bilingual user documentation, and GitHub templates are present on all permanent branches; authenticated chooser smoke test PASS. / **M1.7 — Documentazione di progetto e preparazione repository GitHub:** completata; policy, documentazione utente bilingue e moduli GitHub sono presenti su tutti i branch permanenti; smoke test autenticato del selettore PASS.
-- **M2 — Layout engine:** planning in progress; implementation not started. See [M2 implementation plan](docs/development/m2-plan.md). / **M2 — Motore di layout:** pianificazione in corso; implementazione non iniziata. Vedi [piano M2](docs/development/m2-plan.md).
+- **M2 — Layout engine:** implementation in progress on `development`; M2-T01 (functional matrix) and M2-T02 (typed API contracts) are complete. M2-T03 (operational Core dispatcher) is next. See [M2 implementation plan](docs/development/m2-plan.md). / **M2 — Motore di layout:** implementazione in corso su `development`; M2-T01 (matrice funzionale) e M2-T02 (contratti API tipizzati) sono completate. M2-T03 (dispatcher operativo del Core) è il prossimo task. Vedi [piano M2](docs/development/m2-plan.md).
 
 M1 contains the Rust workspace, domain model, initial Core/Layouts contracts, tests, and CI. It does **not** contain an operational layout engine, desktop backend, daemon, GUI, CLI, or installable application.
 

@@ -19,7 +19,7 @@
 | M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
 | M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
 | M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Complete; all documents and templates promoted to development, testing, and main; authenticated chooser smoke test PASS / Completata; documenti e moduli promossi su development, testing e main; smoke test autenticato del selettore PASS |
-| M2 | Operational layout engine / Motore di layout operativo | Planning in progress; implementation not started / Pianificazione in corso; implementazione non iniziata |
+| M2 | Operational layout engine / Motore di layout operativo | Implementation in progress on development; M2-T01 and M2-T02 complete / Implementazione in corso su development; M2-T01 e M2-T02 completate |
 | M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
 | M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
 | M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
@@ -138,11 +138,11 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 
 ## M2 and later
 
-M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. Its implementation scope remains the operational, backend-independent layout engine and the Core required to use it. See [docs/development/m2-plan.md](docs/development/m2-plan.md). Implementation has not started; M2-T01 requirements recovery and the functional capability matrix are the first gate.
+M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01 (functional capability matrix) and M2-T02 (typed Model/Layouts/Core contracts) are complete on `development`; M2-T03, the operational Core dispatcher and state transitions, is next. See [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 ## M2 e milestone successive
 
-M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md). L'implementazione non è iniziata; il primo gate è M2-T01, recupero dei requisiti e matrice delle capacità funzionali.
+M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. M2-T01 (matrice delle capacità funzionali) e M2-T02 (contratti tipizzati Model/Layouts/Core) sono completate su `development`; il prossimo task è M2-T03, dispatcher operativo del Core e transizioni di stato. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 
 ## M1.7 final closure — 2026-12-05
@@ -163,16 +163,16 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 planning has started; implementation remains not started.
+M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 and M2-T02 are complete.
 
 
 ## M2 — Operational layout engine
 
-M2 planning is active; implementation has not started. The approved sequence is Core-first: validate the model and contracts, implement backend-independent Core behavior, then implement concrete layout algorithms and harden their geometry and failure semantics.
+M2 implementation is in progress on `development`. The approved sequence is Core-first: M2-T01 requirements recovery and M2-T02 typed contract audit/API implementation are complete; next implement backend-independent Core behavior, then concrete layout algorithms and harden geometry and failure semantics.
 
 The scope excludes X11/EWMH (M3), daemon and IPC (M4), GUI, tray, CLI, real-window geometry application, and Wayland operation. These boundaries prevent backend/runtime concerns from entering the layout engine.
 
-The first task, M2-T01, must establish the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. The initial algorithm set must not be guessed before that comparison. Full task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md).
+M2-T01 established the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. M2-T02 audited and extended the typed Model/Layouts/Core contracts. M2-T03 is the next task. Full task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 ### Final propagation evidence after M1.7 closure
 

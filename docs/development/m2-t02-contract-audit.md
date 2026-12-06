@@ -1,6 +1,6 @@
 # M2-T02 — Audit dei contratti Model, Core e Layouts
 
-- **Stato:** audit statico M2-T02 completato; DEC-01…DEC-07 accettate il 2026-12-06; implementazione dei contratti API in corso nella PR dedicata.
+- **Stato:** M2-T02 completata e integrata in `development` il 2026-12-06 tramite PR #28, #29 e #30.
 - **Branch di lavoro:** `docs/m2-t02-contract-audit`.
 - **Baseline sorgenti esaminata:** `development` al commit `f3013a03f49a4b90382386047e220648bfc84ab7` (chiusura M2-T01). **Baseline documentale aggiornata:** `development` al commit `4b49890271f48f48d71fb45d282b27f308f221dc` (post-merge PR #28).
 - **Prerequisito funzionale:** matrice M2-T01 approvata, inclusa la decisione opzione A.
@@ -185,6 +185,6 @@ Questi controlli non sono stati eseguiti in questo audit: sono criteri di verifi
 
 **DEC-01…DEC-07: ACCETTATE dall'utente il 2026-12-06**, secondo le raccomandazioni registrate nella sezione 6. L'accettazione fissa i requisiti contrattuali, non sceglie ogni dettaglio di rappresentazione interna né autorizza l'implementazione del dispatcher o degli algoritmi.
 
-**Stato del gate:** audit statico completato; decisioni approvate; API Model/Layouts/Core implementate in questa PR come soli contratti e validatori puri. La CI e l'audit finale devono ancora dimostrare compilazione, test e confini crate. M2-T03 (dispatcher operativo) e M2-T04 (algoritmi concreti) restano bloccate.
+**Stato del gate:** COMPLETATO. PR #30 ha implementato i contratti API tipizzati e i validatori puri approvati, senza dispatcher operativo e senza algoritmi layout concreti. La PR #30 è stata integrata il 2026-12-06 con merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`. La CI della PR sullo SHA finale è PASS; la CI post-merge [47655811147](https://github.com/D3M-Sudo/ktile/actions/runs/47655811147) è PASS su Ubuntu 24.04, Debian Stable e Fedora. L'audit finale ha confermato i confini Cargo: Model senza dipendenze esterne, Layouts dipende solo da Model, Core dipende da Model e Layouts. Nessuna dipendenza GTK, X11, D-Bus o Tokio è stata introdotta. M2-T02 è quindi chiusa. M2-T03 (dispatcher operativo e transizioni Core) è il task successivo; M2-T04 (algoritmi concreti) resta successivo a M2-T03.
 
-**Limite dell'evidenza:** l'audit sorgenti iniziale è stato eseguito sulla baseline indicata nella tabella delle fonti; la CI post-merge PR #28 è PASS su `4b49890271f48f48d71fb45d282b27f308f221dc`. La validazione dell'implementazione API è demandata alla CI di questa PR; non si dichiara esecuzione locale.
+**Limite dell'evidenza:** l'audit sorgenti iniziale è stato eseguito sulla baseline indicata nella tabella delle fonti. La validazione dell'implementazione API è stata eseguita dalla CI della PR #30 sullo SHA finale `37976ea7a56f4972e5f5087df1d2a854bb8172bf` e dalla CI post-merge PR #30 sul merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`; entrambe sono PASS su Ubuntu 24.04, Debian Stable e Fedora. Non si dichiara un'esecuzione locale di `cargo test`.
