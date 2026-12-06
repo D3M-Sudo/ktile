@@ -824,13 +824,14 @@ mod tests {
             constraints: SizeConstraints::default(),
             logical_order: 2,
         });
+        let mut first = placement(1, 600, 600, 0, 0);
+        first.stacking_group = Some(GroupId(12));
+        let second = placement(2, 0, 600, 1, 1);
+        let mut third = placement(3, 600, 600, 2, 2);
+        third.stacking_group = Some(GroupId(12));
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
-            placements: vec![
-                placement(1, 0, 600, 0, 0),
-                placement(2, 600, 600, 1, 1),
-                placement(3, 600, 600, 2, 2),
-            ],
+            placements: vec![first, second, third],
             stacking_groups: vec![StackingGroup {
                 id: GroupId(12),
                 kind: StackingGroupKind::Overflow,
@@ -841,6 +842,42 @@ mod tests {
             result.validate_for(&req),
             Err(LayoutError::InvalidStackingGroup)
         );
+    }
+
+    #[test]
+    fn master_stack_accepts_valid_overflow_slot_group() {
+        let mut req = request(LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 1,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        }));
+        req.windows.push(LayoutWindow {
+            id: WindowId(3),
+            current_geometry: Rect::new(600, 40, 600, 860).unwrap(),
+            constraints: SizeConstraints::default(),
+            logical_order: 2,
+        });
+        let mut overflow_slot = placement(2, 600, 600, 1, 1);
+        overflow_slot.stacking_group = Some(GroupId(13));
+        let mut overflow_window = placement(3, 600, 600, 2, 2);
+        overflow_window.stacking_group = Some(GroupId(13));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![
+                placement(1, 0, 600, 0, 0),
+                overflow_slot,
+                overflow_window,
+            ],
+            stacking_groups: vec![StackingGroup {
+                id: GroupId(13),
+                kind: StackingGroupKind::Overflow,
+                members: vec![WindowId(2), WindowId(3)],
+            }],
+        };
+        assert_eq!(result.validate_for(&req), Ok(()));
     }
 
     #[test]
