@@ -116,32 +116,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn commands_are_backend_independent_data() {
+    fn window_mode_command_preserves_typed_fields() {
         let command = CoreCommand::SetWindowMode {
             window_id: WindowId(7),
             mode: WindowMode::Floating,
             floating_geometry: None,
         };
-        assert_eq!(
-            command,
+        match command {
             CoreCommand::SetWindowMode {
-                window_id: WindowId(7),
-                mode: WindowMode::Floating,
-                floating_geometry: None,
+                window_id,
+                mode,
+                floating_geometry,
+            } => {
+                assert_eq!(window_id, WindowId(7));
+                assert_eq!(mode, WindowMode::Floating);
+                assert_eq!(floating_geometry, None);
             }
-        );
+            _ => panic!("expected SetWindowMode command"),
+        }
     }
 
     #[test]
-    fn profile_commands_preserve_typed_identity() {
+    fn profile_command_preserves_profile_identity() {
         let command = CoreCommand::ActivateProfile {
             profile_id: ProfileId(3),
         };
-        assert!(matches!(
-            command,
-            CoreCommand::ActivateProfile {
-                profile_id: ProfileId(3)
+        match command {
+            CoreCommand::ActivateProfile { profile_id } => {
+                assert_eq!(profile_id, ProfileId(3));
             }
-        ));
+            _ => panic!("expected ActivateProfile command"),
+        }
     }
 }
