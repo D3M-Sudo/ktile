@@ -206,7 +206,7 @@ The current result model has one placement per window ID. It can represent inten
 
 The current request also has no explicit gap, master/slave capacity, proportion state, or layout-specific options. These inputs must be designed as backend-independent values with validation and stable defaults. Do not copy Cortile's Go configuration model mechanically.
 
-**M2-T01 status:** upstream source review completed; capability findings recorded. Requirement-by-requirement traceability and final algorithm acceptance remain open. No Cortile code has been copied.
+**M2-T01 status:** accepted and integrated by PR #27. The user-approved option A and the six required Cortile behaviors are recorded in `docs/development/m2-t01-functional-matrix.md`. No Cortile code has been copied.
 
 ## 9. Current status
 
