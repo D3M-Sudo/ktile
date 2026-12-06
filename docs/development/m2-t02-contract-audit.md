@@ -1,6 +1,6 @@
 # M2-T02 — Audit dei contratti Model, Core e Layouts
 
-- **Stato:** audit statico M2-T02 completato; DEC-01…DEC-07 accettate dall'utente il 2026-12-06. Le modifiche API non sono ancora implementate.
+- **Stato:** audit statico M2-T02 completato; DEC-01…DEC-07 accettate il 2026-12-06; implementazione dei contratti API in corso nella PR dedicata.
 - **Branch di lavoro:** `docs/m2-t02-contract-audit`.
 - **Baseline sorgenti esaminata:** `development` al commit `f3013a03f49a4b90382386047e220648bfc84ab7` (chiusura M2-T01). **Baseline documentale aggiornata:** `development` al commit `4b49890271f48f48d71fb45d282b27f308f221dc` (post-merge PR #28).
 - **Prerequisito funzionale:** matrice M2-T01 approvata, inclusa la decisione opzione A.
@@ -185,6 +185,6 @@ Questi controlli non sono stati eseguiti in questo audit: sono criteri di verifi
 
 **DEC-01…DEC-07: ACCETTATE dall'utente il 2026-12-06**, secondo le raccomandazioni registrate nella sezione 6. L'accettazione fissa i requisiti contrattuali, non sceglie ogni dettaglio di rappresentazione interna né autorizza l'implementazione del dispatcher o degli algoritmi.
 
-**Stato del gate:** audit statico completato; decisioni approvate; riconciliazione documentale in corso. Le modifiche API saranno realizzate in una PR separata, atomica e testabile, limitata ai contratti Model/Layouts/Core e ai relativi test. M2-T03 (dispatcher operativo) e M2-T04 (algoritmi concreti) restano bloccate fino all'integrazione e verifica dei contratti.
+**Stato del gate:** audit statico completato; decisioni approvate; API Model/Layouts/Core implementate in questa PR come soli contratti e validatori puri. La CI e l'audit finale devono ancora dimostrare compilazione, test e confini crate. M2-T03 (dispatcher operativo) e M2-T04 (algoritmi concreti) restano bloccate.
 
-**Limite dell'evidenza:** l'audit sorgenti è stato eseguito sulla baseline indicata nella tabella delle fonti; la CI post-merge della PR #28 è PASS sulla baseline documentale `4b49890271f48f48d71fb45d282b27f308f221dc`. Nessun test locale aggiuntivo è stato eseguito durante questa riconciliazione.
+**Limite dell'evidenza:** l'audit sorgenti iniziale è stato eseguito sulla baseline indicata nella tabella delle fonti; la CI post-merge PR #28 è PASS su `4b49890271f48f48d71fb45d282b27f308f221dc`. La validazione dell'implementazione API è demandata alla CI di questa PR; non si dichiara esecuzione locale.
