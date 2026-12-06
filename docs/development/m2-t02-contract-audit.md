@@ -1,8 +1,8 @@
 # M2-T02 — Audit dei contratti Model, Core e Layouts
 
-- **Stato:** audit documentale iniziale completato; proposte contrattuali da sottoporre ad accettazione. Nessuna modifica API o implementazione autorizzata.
+- **Stato:** audit statico M2-T02 completato; DEC-01…DEC-07 accettate dall'utente il 2026-12-06. Le modifiche API non sono ancora implementate.
 - **Branch di lavoro:** `docs/m2-t02-contract-audit`.
-- **Baseline esaminata:** `development` al commit `f3013a03f49a4b90382386047e220648bfc84ab7` (chiusura M2-T01).
+- **Baseline sorgenti esaminata:** `development` al commit `f3013a03f49a4b90382386047e220648bfc84ab7` (chiusura M2-T01). **Baseline documentale aggiornata:** `development` al commit `4b49890271f48f48d71fb45d282b27f308f221dc` (post-merge PR #28).
 - **Prerequisito funzionale:** matrice M2-T01 approvata, inclusa la decisione opzione A.
 - **Ambito:** `ktile-model`, `ktile-layouts`, `ktile-core`; nessun backend, runtime, daemon, IPC, GUI o packaging.
 
@@ -147,15 +147,15 @@ Il dispatcher deve lavorare su uno snapshot candidato, calcolare e validare il l
 
 ## 6. Decisioni da fissare prima delle modifiche API
 
-| ID | Decisione | Raccomandazione | Motivo |
+| ID | Decisione accettata (2026-12-06) | Contratto da applicare | Motivo |
 |---|---|---|---|
-| DEC-01 | Forma del modello bounds | `LayoutBounds { screen_bounds, work_area }` con scope di output esplicito | Evita inferenze basate su stringhe layout |
-| DEC-02 | Rappresentazione stacking | Gruppi espliciti di placement condivise con ordine Z | Valida maximized, fullscreen e overflow senza permettere overlap generico |
-| DEC-03 | Parametri layout | Configurazione enum/struct tipizzata, rapporti razionali interi | Evita parametri non validati e dipendenza da serializzazione |
-| DEC-04 | Ordine | Ordine logico distinto da Z-order; tie-break stabile su WindowId | Determinismo riproducibile |
-| DEC-05 | Eleggibilità | Filtro nel Core prima della costruzione LayoutRequest | Layouts resta un calcolatore puro su input già selezionati |
-| DEC-06 | Semantica constraints | Nessuna violazione silenziosa; errore esplicito se non soddisfacibili | Coerenza con criteri M2 |
-| DEC-07 | Atomicità | Calcolo/validazione su candidato e commit unico | Evita stato parziale |
+| DEC-01 | Bounds tipizzati | `LayoutBounds { screen_bounds, work_area }` con scope di output esplicito | Evita inferenze basate su stringhe layout |
+| DEC-02 | Stacking esplicito | Gruppi espliciti di placement condivise con ordine Z; overlap ammesso solo entro un gruppo dichiarato | Valida maximized, fullscreen e overflow senza permettere overlap generico |
+| DEC-03 | Parametri layout tipizzati | Configurazione enum/struct tipizzata, rapporti razionali interi | Evita parametri non validati e dipendenza da serializzazione |
+| DEC-04 | Ordine separato | Ordine logico distinto da Z-order; tie-break stabile su WindowId | Determinismo riproducibile |
+| DEC-05 | Eleggibilità nel Core | Filtro nel Core prima della costruzione LayoutRequest | Layouts resta un calcolatore puro su input già selezionati |
+| DEC-06 | Vincoli geometrici | Nessuna violazione silenziosa; errore esplicito se non soddisfacibili | Coerenza con criteri M2 |
+| DEC-07 | Atomicità Core | Calcolo/validazione su candidato e commit unico | Evita stato parziale |
 
 Le raccomandazioni sono coerenti con le decisioni già prese: sei comportamenti Cortile obbligatori, stacking intenzionale per maximized/fullscreen/overflow e applicazione sul window manager rinviata a M3. Non selezionano gli algoritmi interni.
 
@@ -183,9 +183,8 @@ Questi controlli non sono stati eseguiti in questo audit: sono criteri di verifi
 
 **M2-T02 audit statico: COMPLETATO come analisi documentale.** I gap CT-01..CT-10 e le raccomandazioni R-01..R-07 sono registrati.
 
-**M2-T02 non è ancora accettata come contratto finale.** DEC-01..DEC-07 richiedono revisione e accettazione. Dopo l'accettazione:
-- aggiornare i contratti normativi M1.4 e gli ADR soltanto dove necessario;
-- implementare le modifiche API in una PR separata o in un changeset atomico e testabile;
-- non iniziare M2-T03 dispatcher o M2-T04 algoritmi prima che i contratti aggiornati siano integrati e verificati.
+**DEC-01…DEC-07: ACCETTATE dall'utente il 2026-12-06**, secondo le raccomandazioni registrate nella sezione 6. L'accettazione fissa i requisiti contrattuali, non sceglie ogni dettaglio di rappresentazione interna né autorizza l'implementazione del dispatcher o degli algoritmi.
 
-Nessun sorgente Rust, manifest Cargo, dipendenza, workflow, runtime o backend è stato modificato da questo audit.
+**Stato del gate:** audit statico completato; decisioni approvate; riconciliazione documentale in corso. Le modifiche API saranno realizzate in una PR separata, atomica e testabile, limitata ai contratti Model/Layouts/Core e ai relativi test. M2-T03 (dispatcher operativo) e M2-T04 (algoritmi concreti) restano bloccate fino all'integrazione e verifica dei contratti.
+
+**Limite dell'evidenza:** l'audit sorgenti è stato eseguito sulla baseline indicata nella tabella delle fonti; la CI post-merge della PR #28 è PASS sulla baseline documentale `4b49890271f48f48d71fb45d282b27f308f221dc`. Nessun test locale aggiuntivo è stato eseguito durante questa riconciliazione.
