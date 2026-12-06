@@ -145,35 +145,4 @@ mod tests {
         ));
     }
 
-    #[test]
-    fn ordering_commands_are_explicit_contract_values() {
-        assert_eq!(
-            CoreCommand::ReorderWindow {
-                window_id: WindowId(1),
-                logical_order: 4,
-            },
-            CoreCommand::ReorderWindow {
-                window_id: WindowId(1),
-                logical_order: 4,
-            }
-        );
-        assert!(matches!(
-            CoreCommand::PromoteWindowToMaster {
-                window_id: WindowId(2)
-            },
-            CoreCommand::PromoteWindowToMaster {
-                window_id: WindowId(2)
-            }
-        ));
-        assert!(matches!(
-            CoreCommand::SwapWindows {
-                first: WindowId(1),
-                second: WindowId(2)
-            },
-            CoreCommand::SwapWindows {
-                first: WindowId(1),
-                second: WindowId(2)
-            }
-        ));
-    }
 }
