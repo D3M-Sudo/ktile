@@ -206,10 +206,26 @@ The current result model has one placement per window ID. It can represent inten
 
 The current request also has no explicit gap, master/slave capacity, proportion state, or layout-specific options. These inputs must be designed as backend-independent values with validation and stable defaults. Do not copy Cortile's Go configuration model mechanically.
 
-**M2-T01 status:** upstream source review completed; capability findings recorded. Requirement-by-requirement traceability and final algorithm acceptance remain open. No Cortile code has been copied.
+**M2-T01 status:** accepted and integrated by PR #27. The user-approved option A and the six required Cortile behaviors are recorded in `docs/development/m2-t01-functional-matrix.md`. No Cortile code has been copied.
 
 ## 9. Current status
 
-M2 planning has started. The read-only baseline audit is recorded above. No application source, Cargo manifest, dependency, runtime, or workflow has been modified by this planning document.
+M2 planning is active in `development`. M2-T01 has been accepted and integrated by PR #27.
 
-Implementation remains not started until M2-T01 requirements are completed and the implementation task is separately scoped and authorized.
+- M2-T01 matrix: `docs/development/m2-t01-functional-matrix.md`.
+- M2-T01 merge commit: `f3013a03f49a4b90382386047e220648bfc84ab7`.
+- Post-merge CI run: [47637074535](https://github.com/D3M-Sudo/ktile/actions/runs/47637074535), PASS on Ubuntu 24.04, Debian Stable, and Fedora; rustfmt skipped as expected for documentation-only changes.
+- Current `development` HEAD at M2-T01 closure: `f3013a03f49a4b90382386047e220648bfc84ab7`.
+- `testing` and `main` intentionally remain unchanged until the M2 milestone promotion gate.
+
+M2-T02 contract audit is now the active task. No API/source changes, dependencies, runtime, backend, or workflow changes are authorized by this status update. The audit deliverable must separate observed facts, proposed contract changes, and decisions requiring explicit approval.
+
+## 10. M2-T01 acceptance record
+
+M2-T01 is complete in `development`:
+- The user-approved option A is recorded: parity with all six Cortile behaviors is the minimum functional v1 baseline.
+- `dwindle` remains a possible additive layout after the required parity; it does not replace the six behaviors.
+- Maximized, fullscreen, and overflow stacking are included in the required behavior baseline.
+- Detailed contract representation is assigned to M2-T02; real window-manager effects remain M3.
+- PR #27 changed only `docs/development/m2-t01-functional-matrix.md`; no algorithm or application source was implemented.
+- CI PR run 47636886020 and post-merge run 47637074535 passed on all three Linux distributions.
