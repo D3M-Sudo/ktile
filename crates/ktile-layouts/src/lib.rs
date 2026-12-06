@@ -453,7 +453,7 @@ impl std::fmt::Display for LayoutError {
             Self::InvalidStackingGroup => "layout result contains an invalid stacking group",
             Self::UnexpectedPlacementGeometry => {
                 "layout placement does not match the required layout bounds"
-            }
+            },
             Self::OverlappingPlacements => {
                 "layout result contains undeclared overlapping placements"
             }
