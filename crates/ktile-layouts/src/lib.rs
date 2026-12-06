@@ -265,6 +265,37 @@ impl LayoutResult {
                 }
             }
         }
+
+        // Stacking group semantics are constrained by the selected layout family.
+        match &request.config {
+            LayoutConfig::MasterStack(_) => {
+                if groups.values().any(|group| group.kind != StackingGroupKind::Overflow) {
+                    return Err(LayoutError::InvalidStackingGroup);
+                }
+            }
+            LayoutConfig::Maximized | LayoutConfig::Fullscreen if expected.len() > 1 => {
+                let required_kind = if matches!(request.config, LayoutConfig::Maximized) {
+                    StackingGroupKind::Maximized
+                } else {
+                    StackingGroupKind::Fullscreen
+                };
+                if groups.len() != 1 {
+                    return Err(LayoutError::InvalidStackingGroup);
+                }
+                let group = groups.values().next().expect("one group was checked");
+                if group.kind != required_kind
+                    || group.members.len() != expected.len()
+                    || expected.keys().any(|id| !group.members.contains(id))
+                {
+                    return Err(LayoutError::InvalidStackingGroup);
+                }
+            }
+            LayoutConfig::Maximized | LayoutConfig::Fullscreen => {
+                if !groups.is_empty() {
+                    return Err(LayoutError::InvalidStackingGroup);
+                }
+            }
+        }
         Ok(())
     }
 
@@ -435,6 +466,74 @@ mod tests {
     }
 
     #[test]
+    fn layout_id_rejects_empty_values() {
+        assert_eq!(LayoutId::new("  "), Err(LayoutError::EmptyLayoutId));
+    }
+
+    #[test]
+    fn request_rejects_duplicate_window_ids() {
+        let mut req = request(LayoutConfig::Maximized);
+        req.windows.push(req.windows[0].clone());
+        assert_eq!(req.validate(), Err(LayoutError::DuplicateWindow));
+    }
+
+    #[test]
+    fn result_rejects_duplicate_placements() {
+        let req = request(LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        }));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 600, 0, 0), placement(1, 600, 600, 0, 1)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(result.validate_for(&req), Err(LayoutError::DuplicatePlacement));
+    }
+
+    #[test]
+    fn result_requires_exact_window_coverage() {
+        let req = request(LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        }));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 600, 0, 0)],
+            stacking_groups: vec![],
+        };
+        assert_eq!(result.validate_for(&req), Err(LayoutError::IncompleteWindowCoverage));
+    }
+
+    #[test]
+    fn result_rejects_placement_outside_selected_bounds() {
+        let req = request(LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        }));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 600, 0, 0), placement(2, 600, 600, 1, 1)],
+            stacking_groups: vec![],
+        };
+        let mut outside = result;
+        outside.placements[1].geometry = Rect::new(600, 40, 700, 860).unwrap();
+        assert_eq!(outside.validate_for(&req), Err(LayoutError::PlacementOutsideBounds));
+    }
+
+    #[test]
     fn bounds_require_work_area_inside_screen() {
         let mut req = request(LayoutConfig::Maximized);
         req.bounds.work_area = Rect::new(0, 0, 1300, 900).unwrap();
@@ -483,6 +582,42 @@ mod tests {
             }],
         };
         assert_eq!(result.validate_for(&req), Ok(()));
+    }
+
+    #[test]
+    fn maximized_requires_one_matching_group_for_multiple_windows() {
+        let req = request(LayoutConfig::Maximized);
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![placement(1, 0, 1200, 0, 0), placement(2, 0, 1200, 1, 1)],
+            stacking_groups: vec![StackingGroup {
+                id: GroupId(10),
+                kind: StackingGroupKind::Overflow,
+                members: vec![WindowId(1), WindowId(2)],
+            }],
+        };
+        assert_eq!(result.validate_for(&req), Err(LayoutError::InvalidStackingGroup));
+    }
+
+    #[test]
+    fn master_stack_rejects_non_overflow_stacking_group() {
+        let req = request(LayoutConfig::MasterStack(MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            inner_gap: 8,
+            outer_gap: 12,
+        }));
+        let result = LayoutResult {
+            bounds_scope: BoundsScope::WorkArea,
+            placements: vec![
+                WindowPlacement { window_id: WindowId(1), geometry: Rect::new(0,40,1200,860).unwrap(), logical_order: 0, z_order: 0, stacking_group: Some(GroupId(11)) },
+                WindowPlacement { window_id: WindowId(2), geometry: Rect::new(0,40,1200,860).unwrap(), logical_order: 1, z_order: 1, stacking_group: Some(GroupId(11)) },
+            ],
+            stacking_groups: vec![StackingGroup { id: GroupId(11), kind: StackingGroupKind::Maximized, members: vec![WindowId(1),WindowId(2)] }],
+        };
+        assert_eq!(result.validate_for(&req), Err(LayoutError::InvalidStackingGroup));
     }
 
     #[test]
