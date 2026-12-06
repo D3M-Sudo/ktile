@@ -866,11 +866,7 @@ mod tests {
         overflow_window.stacking_group = Some(GroupId(13));
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
-            placements: vec![
-                placement(1, 0, 600, 0, 0),
-                overflow_slot,
-                overflow_window,
-            ],
+            placements: vec![placement(1, 0, 600, 0, 0), overflow_slot, overflow_window],
             stacking_groups: vec![StackingGroup {
                 id: GroupId(13),
                 kind: StackingGroupKind::Overflow,
