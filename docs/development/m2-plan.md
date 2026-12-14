@@ -1,6 +1,6 @@
 # M2 — Operational layout engine
 
-- **Status:** implementation in progress on `development`; M2-T01 and M2-T02 complete; M2-T03 dispatcher integrated with F-01 corrective PR in review.
+- **Status:** implementation in progress on `development`; M2-T01–T03 complete; F-01 closed by PR #33 and passing post-merge CI; M2-T04 next; F-02 remains assigned to M2-T05.
 - **Planning baseline:** 2026-12-06.
 - **Target integration branch:** `development`.
 - **Permanent branch flow:** `feature/* → development → testing → main`.
@@ -84,7 +84,7 @@ These are planning findings from source inspection, not claims that the current 
 | M2-T01 | Recover authoritative functional requirements and compare the required layout behavior with the Cortile reference | Layout capability matrix, source references, explicit v1 algorithm shortlist, unresolved decisions | Requirements are traceable; no algorithm is selected by guesswork |
 | M2-T02 | Audit model/Core/Layouts contracts against M2 requirements | Contract gap report and approved API changes, if needed | Domain ownership and dependency direction remain explicit |
 | M2-T03 | Implement backend-independent Tiling Core behavior | Operational command dispatcher, state transitions, error and atomicity behavior | Core tests and state invariants pass; constructor validates initial `DesktopState` before exposing a dispatcher |
-| M2-T04 | Implement the initial concrete layout algorithms | Algorithm implementations behind `LayoutAlgorithm` | Deterministic, valid placements for the approved capability matrix; starts after M2-T03 corrective gate |
+| M2-T04 | Implement the initial concrete layout algorithms | Algorithm implementations behind `LayoutAlgorithm` | Deterministic, valid placements for the approved capability matrix |
 | M2-T05 | Harden geometry validation and test edge cases | Boundary, constraint, overlap, determinism, sticky-window cross-workspace semantics, and failure tests; performance evidence where justified | All M2 acceptance criteria pass, including a documented sticky ordering/desired-state policy |
 | M2-T06 | Cumulative audit and milestone closure | Audit report, traceability updates, CI evidence, acceptance record | No unresolved blocking finding; final PR and post-merge CI PASS |
 
@@ -210,7 +210,7 @@ The current request also has no explicit gap, master/slave capacity, proportion 
 
 ## 9. Current status
 
-M2 implementation is active in `development`. M2-T01 and M2-T02 have been accepted and integrated by PRs #27–#30. M2-T03 was implemented by PR #32 and merged as `19fd4bcee1a3e7b79a05005267fc549ca1c8d41a`; post-merge CI run [49297277604](https://github.com/D3M-Sudo/ktile/actions/runs/49297277604) passed on Ubuntu 24.04, Debian Stable, and Fedora. A subsequent semantic audit identified F-01 (initial state not validated by constructors), F-02 (sticky-window ordering and desired state are not explicitly defined across workspace contexts), and F-03 (stale documentation). F-01 and F-03 are addressed by the current corrective PR; F-02 is scheduled for M2-T05.
+M2 implementation is active in `development`. M2-T01 and M2-T02 have been accepted and integrated by PRs #27–#30. M2-T03 was implemented by PR #32 and merged as `19fd4bcee1a3e7b79a05005267fc549ca1c8d41a`; post-merge CI run [49297277604](https://github.com/D3M-Sudo/ktile/actions/runs/49297277604) passed on Ubuntu 24.04, Debian Stable, and Fedora. A subsequent semantic audit identified F-01 (initial state not validated by constructors), F-02 (sticky-window ordering and desired state are not explicitly defined across workspace contexts), and F-03 (stale milestone documentation). PR #33 resolved F-01 by validating the initial `DesktopState` in both public dispatcher constructors; corrective post-merge CI run [49304913110](https://github.com/D3M-Sudo/ktile/actions/runs/49304913110) passed on Ubuntu 24.04, Debian Stable, and Fedora. F-02 remains assigned to M2-T05. F-03 is closed by this explicit status reconciliation (PR #34).
 
 - M2-T01 matrix: `docs/development/m2-t01-functional-matrix.md`.
 - M2-T01 merge commit: `f3013a03f49a4b90382386047e220648bfc84ab7`.
@@ -227,19 +227,19 @@ M2-T01 is complete in `development`:
 - `dwindle` remains a possible additive layout after the required parity; it does not replace the six behaviors.
 - Maximized, fullscreen, and overflow stacking are included in the required behavior baseline.
 - M2-T02 typed contract implementation: PR #30, merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`; post-merge CI run [47655811147](https://github.com/D3M-Sudo/ktile/actions/runs/47655811147) PASS on Ubuntu 24.04, Debian Stable, and Fedora.
-- M2-T03 is integrated; its corrective gate covers validation of the initial `DesktopState` in both public constructors before a dispatcher can expose a snapshot. The constructors return `Result<Self, CoreError>`, and tests cover valid and invalid initial states. M2-T04 follows after this corrective gate and covers the six required Cortile-compatible layout behaviors. F-02 sticky-window semantics across workspace contexts must be resolved in M2-T05. Real window-manager effects remain M3.
+- M2-T03 is complete. PR #33 makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` validate the initial `DesktopState` before exposing a dispatcher. The constructors return `Result<Self, CoreError>`, and tests cover valid and invalid initial states. M2-T04 implements the six required Cortile-compatible layout behaviors. F-02 sticky-window semantics across workspace contexts must be resolved in M2-T05. Real window-manager effects remain M3.
 - PR #27 changed only `docs/development/m2-t01-functional-matrix.md`; no algorithm or application source was implemented.
 - CI PR run 47636886020 and post-merge run 47637074535 passed on all three Linux distributions.
 
 
-## 11. M2-T03 post-merge audit and corrective gate
+## 11. M2-T03 post-merge audit and corrective closure
 
 The semantic post-merge audit of PR #32 confirmed the backend-independent boundaries, registry/factory separation, context precedence, eligibility filtering, desired-state updates, and atomic dispatch publication. It recorded three findings:
 
-- **F-01 — initial-state validation (high):** the public dispatcher constructors accepted an unchecked `DesktopState`. The corrective change makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` return `Result<Self, CoreError>` and calls `DesktopState::validate()` before constructing or exposing the dispatcher. Tests cover acceptance of a valid initial state and rejection of an invalid state through both constructors. The finding is considered resolved only after the corrective PR's final CI and source review pass.
+- **F-01 — initial-state validation (high):** the public dispatcher constructors accepted an unchecked `DesktopState`. The corrective change makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` return `Result<Self, CoreError>` and calls `DesktopState::validate()` before constructing or exposing the dispatcher. Tests cover acceptance of a valid initial state and rejection of an invalid state through both constructors. The finding is closed: source review confirmed validation before snapshot exposure, and corrective post-merge CI run [49304913110](https://github.com/D3M-Sudo/ktile/actions/runs/49304913110) passed on Ubuntu 24.04, Debian Stable, and Fedora.
 - **F-02 — sticky-window context semantics (medium):** sticky windows are included in each workspace context on their monitor, while the Model stores one logical order and one desired state per window. The intended global-versus-contextual ordering policy and desired-state lifecycle remain unspecified. This is not silently treated as resolved; it is assigned to M2-T05 and must be decided before sticky-window hardening is accepted.
-- **F-03 — stale milestone documentation (low):** README, ROADMAP, and this plan did not reflect the M2-T03 merge and audit. This document and the repository summaries are reconciled by the corrective PR.
+- **F-03 — stale milestone documentation (low):** README, ROADMAP, and this plan did not reflect the M2-T03 merge and audit. README, ROADMAP, this plan, and the M2-T03 implementation record are reconciled by PR #34.
 
-**Independent CI evidence for the original M2-T03 merge:** post-merge run [49297277604](https://github.com/D3M-Sudo/ktile/actions/runs/49297277604), PASS on Ubuntu 24.04, Debian Stable, and Fedora. This does not substitute for the corrective PR's own CI evidence.
+**Independent CI evidence:** original M2-T03 post-merge run [49297277604](https://github.com/D3M-Sudo/ktile/actions/runs/49297277604) and corrective PR #33 post-merge run [49304913110](https://github.com/D3M-Sudo/ktile/actions/runs/49304913110) both passed on Ubuntu 24.04, Debian Stable, and Fedora.
 
 **Scope:** the corrective change does not add a dependency, change the Model validation rules, or introduce backend, daemon, IPC, GUI, or runtime behavior.
