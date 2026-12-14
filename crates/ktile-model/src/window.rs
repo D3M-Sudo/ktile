@@ -34,6 +34,12 @@ pub enum WindowType {
     Splash,
     Toolbar,
     Menu,
+    Tooltip,
+    Notification,
+    Combo,
+    DropdownMenu,
+    PopupMenu,
+    DragAndDrop,
     Unknown,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -52,6 +58,8 @@ pub enum Visibility {
 pub struct ObservedWindowState {
     pub visibility: Option<Visibility>,
     pub minimized: bool,
+    /// Whether the window is sticky across workspaces on its monitor.
+    pub sticky: bool,
     pub maximized: bool,
     pub fullscreen: bool,
 }

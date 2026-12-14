@@ -1,16 +1,22 @@
-use crate::{DomainError, DomainResult, MonitorId, Point, Rect, Size, WorkspaceId};
+use crate::{DomainError, DomainResult, MonitorId, Point, Ratio, Rect, Size, WorkspaceId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct WorkspacePreferences {
     pub preferred_layout: Option<String>,
     pub inner_gap: Option<u32>,
     pub outer_gap: Option<u32>,
+    pub master_capacity: Option<u32>,
+    pub slave_capacity: Option<u32>,
+    pub master_ratio: Option<Ratio>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MonitorPreferences {
     pub preferred_layout: Option<String>,
     pub inner_gap: Option<u32>,
     pub outer_gap: Option<u32>,
+    pub master_capacity: Option<u32>,
+    pub slave_capacity: Option<u32>,
+    pub master_ratio: Option<Ratio>,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Workspace {
