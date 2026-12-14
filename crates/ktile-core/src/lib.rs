@@ -332,19 +332,25 @@ pub struct CoreDispatcher {
 }
 
 impl CoreDispatcher {
+    /// Construct a dispatcher only from a state that satisfies all Model invariants.
     pub fn new(
         state: DesktopState,
         registry: LayoutRegistry,
         factory: impl LayoutRequestFactory + 'static,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, CoreError> {
+        state.validate()?;
+        Ok(Self {
             state,
             registry,
             factory: Box::new(factory),
-        }
+        })
     }
 
-    pub fn with_default_factory(state: DesktopState, registry: LayoutRegistry) -> Self {
+    /// Construct a dispatcher with the built-in request factory after validating its state.
+    pub fn with_default_factory(
+        state: DesktopState,
+        registry: LayoutRegistry,
+    ) -> Result<Self, CoreError> {
         Self::new(state, registry, DefaultLayoutRequestFactory)
     }
 
@@ -817,7 +823,7 @@ mod tests {
         registry
             .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail }))
             .unwrap();
-        CoreDispatcher::with_default_factory(state(), registry)
+        CoreDispatcher::with_default_factory(state(), registry).unwrap()
     }
 
     fn dispatcher_for(state: DesktopState, layout_name: &str, fail: bool) -> CoreDispatcher {
@@ -826,7 +832,57 @@ mod tests {
         registry
             .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail }))
             .unwrap();
-        CoreDispatcher::with_default_factory(state, registry)
+        CoreDispatcher::with_default_factory(state, registry).unwrap()
+    }
+
+    #[test]
+    fn dispatcher_constructors_accept_valid_initial_state() {
+        let initial = state();
+        let mut registry = LayoutRegistry::new();
+        let id = LayoutId::new("vertical-right").unwrap();
+        registry
+            .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail: false }))
+            .unwrap();
+
+        let dispatcher = CoreDispatcher::new(
+            initial.clone(),
+            registry,
+            DefaultLayoutRequestFactory,
+        )
+        .expect("valid initial state must be accepted");
+
+        assert_eq!(dispatcher.snapshot(), &initial);
+    }
+
+    #[test]
+    fn dispatcher_new_rejects_invalid_initial_state() {
+        let mut invalid = state();
+        invalid.workspaces.remove(&WorkspaceId(1));
+
+        let result = CoreDispatcher::new(
+            invalid,
+            LayoutRegistry::new(),
+            DefaultLayoutRequestFactory,
+        );
+
+        assert!(matches!(
+            result,
+            Err(CoreError::Domain(DomainError::MissingWorkspace))
+        ));
+    }
+
+    #[test]
+    fn dispatcher_default_factory_rejects_invalid_initial_state() {
+        let mut invalid = state();
+        invalid.workspaces.remove(&WorkspaceId(1));
+
+        let result =
+            CoreDispatcher::with_default_factory(invalid, LayoutRegistry::new());
+
+        assert!(matches!(
+            result,
+            Err(CoreError::Domain(DomainError::MissingWorkspace))
+        ));
     }
 
     #[test]
