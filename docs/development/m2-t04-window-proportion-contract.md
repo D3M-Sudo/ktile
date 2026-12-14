@@ -1,6 +1,6 @@
-# M2-T04 — Per-window proportion contract
+# M2-T04a — Per-window proportion contract
 
-- **Status:** design accepted by the user; contract refinement planned; no concrete layout algorithm implemented by this document.
+- **Status:** design accepted by the user; implementation in progress; no concrete layout algorithm implemented by this document.
 - **Target branch:** `development`.
 - **Parent baseline:** `a569f1079d741edbcbf4fa5ce3156713b8a7fdbe`.
 - **Related requirements:** M2-T01 CAP-05; DEC-03; DEC-04; DEC-06; DEC-07.
@@ -95,7 +95,7 @@ The contract implementation PR must include tests proving:
 - identical normalized inputs produce identical resolved configuration;
 - no new dependency or desktop/runtime coupling is introduced.
 
-The subsequent algorithm PR must add table-driven tests for uniform and non-uniform weights, uneven pixel division, zero/one/many visible slots, overflow, tiny areas, extreme rational values, checked-arithmetic failure, and exact pixel conservation.
+M2-T04b, the subsequent algorithm PR, must add table-driven tests for uniform and non-uniform weights, uneven pixel division, zero/one/many visible slots, overflow, tiny areas, extreme rational values, checked-arithmetic failure, and exact pixel conservation.
 
 ## 6. Implementation sequence and gate
 
@@ -104,6 +104,6 @@ The subsequent algorithm PR must add table-driven tests for uniform and non-unif
 3. Add model/Core/Layouts tests for the invariants above.
 4. Run formatting, tests, Clippy, Debug/Release builds and the repository CI matrix.
 5. Perform a semantic review of the diff and verify no unrelated files or dependencies changed.
-6. Only after this contract PR is merged and its post-merge CI passes, implement the six concrete Cortile behaviors.
+6. Only after M2-T04a is merged and its post-merge CI passes, implement the six concrete Cortile behaviors in M2-T04b.
 
 This document does not authorize or claim implementation of the six algorithms. The six required behaviors remain: `vertical-left`, `vertical-right`, `horizontal-top`, `horizontal-bottom`, `maximized`, and `fullscreen`.

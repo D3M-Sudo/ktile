@@ -1,4 +1,5 @@
-use crate::{DomainError, DomainResult, MonitorId, Point, Ratio, Rect, Size, WorkspaceId};
+use crate::{DomainError, DomainResult, MonitorId, Point, Ratio, Rect, Size, WindowId, WorkspaceId};
+use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct WorkspacePreferences {
@@ -8,6 +9,10 @@ pub struct WorkspacePreferences {
     pub master_capacity: Option<u32>,
     pub slave_capacity: Option<u32>,
     pub master_ratio: Option<Ratio>,
+    /// Per-window relative weights within the master region.
+    pub master_proportions: BTreeMap<WindowId, Ratio>,
+    /// Per-window relative weights within the slave region.
+    pub slave_proportions: BTreeMap<WindowId, Ratio>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MonitorPreferences {
@@ -103,5 +108,19 @@ impl Monitor {
         }
         self.geometry.validate()?;
         self.scale.validate()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn default_workspace_and_monitor_preferences_have_empty_window_proportion_maps() {
+        let workspace = WorkspacePreferences::default();
+        let monitor = MonitorPreferences::default();
+        assert!(workspace.master_proportions.is_empty());
+        assert!(workspace.slave_proportions.is_empty());
+        assert!(monitor.master_proportions.is_empty());
+        assert!(monitor.slave_proportions.is_empty());
     }
 }

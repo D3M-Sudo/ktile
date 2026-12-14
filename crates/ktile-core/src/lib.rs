@@ -256,12 +256,35 @@ impl LayoutRequestFactory for DefaultLayoutRequestFactory {
             .or_else(|| profile.and_then(|value| value.preferences.master_ratio))
             .unwrap_or(Ratio::new(1, 2)?);
 
+        // Resolve each WindowId independently: lower scopes provide fallback
+        // entries, while higher scopes replace only matching keys.
+        let mut master_proportions = profile
+            .map(|value| value.preferences.master_proportions.clone())
+            .unwrap_or_default();
+        let mut slave_proportions = profile
+            .map(|value| value.preferences.slave_proportions.clone())
+            .unwrap_or_default();
+        master_proportions.extend(
+            monitor.preferences.master_proportions.iter().map(|(id, ratio)| (*id, *ratio)),
+        );
+        slave_proportions.extend(
+            monitor.preferences.slave_proportions.iter().map(|(id, ratio)| (*id, *ratio)),
+        );
+        master_proportions.extend(
+            workspace.preferences.master_proportions.iter().map(|(id, ratio)| (*id, *ratio)),
+        );
+        slave_proportions.extend(
+            workspace.preferences.slave_proportions.iter().map(|(id, ratio)| (*id, *ratio)),
+        );
+
         let config = match layout_id.as_str() {
             "vertical-left" => LayoutConfig::MasterStack(MasterStackConfig {
                 orientation: MasterStackOrientation::VerticalLeft,
                 master_capacity,
                 slave_capacity,
                 master_ratio,
+                master_proportions: master_proportions.clone(),
+                slave_proportions: slave_proportions.clone(),
                 inner_gap,
                 outer_gap,
             }),
@@ -1087,6 +1110,8 @@ mod tests {
             master_capacity: Some(2),
             slave_capacity: Some(6),
             master_ratio: Some(Ratio::new(2, 5).unwrap()),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
         };
         candidate
             .monitors
@@ -1099,6 +1124,8 @@ mod tests {
             master_capacity: Some(3),
             slave_capacity: Some(7),
             master_ratio: Some(Ratio::new(1, 3).unwrap()),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
         };
         candidate.profiles.insert(
             ProfileId(1),
@@ -1113,6 +1140,8 @@ mod tests {
                     master_capacity: Some(4),
                     slave_capacity: Some(8),
                     master_ratio: Some(Ratio::new(1, 4).unwrap()),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
                 },
                 rules: Default::default(),
             },
@@ -1133,6 +1162,8 @@ mod tests {
                 master_capacity: 2,
                 slave_capacity: 6,
                 master_ratio: Ratio::new(2, 5).unwrap(),
+                master_proportions: BTreeMap::new(),
+                slave_proportions: BTreeMap::new(),
                 inner_gap: 4,
                 outer_gap: 5,
             })
@@ -1152,6 +1183,8 @@ mod tests {
                 master_capacity: 3,
                 slave_capacity: 7,
                 master_ratio: Ratio::new(1, 3).unwrap(),
+                master_proportions: BTreeMap::new(),
+                slave_proportions: BTreeMap::new(),
                 inner_gap: 8,
                 outer_gap: 9,
             })
@@ -1171,11 +1204,83 @@ mod tests {
                 master_capacity: 4,
                 slave_capacity: 8,
                 master_ratio: Ratio::new(1, 4).unwrap(),
+                master_proportions: BTreeMap::new(),
+                slave_proportions: BTreeMap::new(),
                 inner_gap: 12,
                 outer_gap: 13,
             })
         );
     }
+    #[test]
+    fn request_factory_merges_window_proportions_per_id_by_scope_precedence() {
+        let mut candidate = state();
+        candidate.windows.insert(WindowId(2), window(2, WorkspaceId(1), MonitorId(1)));
+        candidate.windows.insert(WindowId(3), window(3, WorkspaceId(1), MonitorId(1)));
+        let profile = candidate.profiles.entry(ProfileId(1)).or_insert_with(|| ktile_model::Profile {
+            id: ProfileId(1), name: "Default".into(), enabled: true,
+            preferences: ktile_model::ProfilePreferences::default(), rules: Default::default(),
+        });
+        profile.preferences.master_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 4).unwrap()), (WindowId(2), Ratio::new(1, 5).unwrap()),
+            (WindowId(3), Ratio::new(2, 5).unwrap()),
+        ]);
+        profile.preferences.slave_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 2).unwrap()), (WindowId(2), Ratio::new(2, 5).unwrap()),
+            (WindowId(3), Ratio::new(3, 5).unwrap()),
+        ]);
+        candidate.active_profile = Some(ProfileId(1));
+        let monitor = &mut candidate.monitors.get_mut(&MonitorId(1)).unwrap().preferences;
+        monitor.master_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 2).unwrap()), (WindowId(2), Ratio::new(2, 3).unwrap()),
+        ]);
+        monitor.slave_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(2, 5).unwrap()), (WindowId(2), Ratio::new(1, 4).unwrap()),
+        ]);
+        let workspace = &mut candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences;
+        workspace.master_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(3, 4).unwrap()), (WindowId(90), Ratio::new(5, 6).unwrap()),
+        ]);
+        workspace.slave_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 3).unwrap()), (WindowId(90), Ratio::new(4, 5).unwrap()),
+        ]);
+        let request = DefaultLayoutRequestFactory.build(
+            &candidate,
+            LayoutContext { monitor_id: MonitorId(1), workspace_id: WorkspaceId(1) },
+            &[],
+        ).unwrap();
+        let LayoutConfig::MasterStack(config) = request.config else { panic!("expected master-stack configuration"); };
+        assert_eq!(config.master_proportions, BTreeMap::from([
+            (WindowId(1), Ratio::new(3, 4).unwrap()), (WindowId(2), Ratio::new(2, 3).unwrap()),
+            (WindowId(3), Ratio::new(2, 5).unwrap()), (WindowId(90), Ratio::new(5, 6).unwrap()),
+        ]));
+        assert_eq!(config.slave_proportions, BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 3).unwrap()), (WindowId(2), Ratio::new(1, 4).unwrap()),
+            (WindowId(3), Ratio::new(3, 5).unwrap()), (WindowId(90), Ratio::new(4, 5).unwrap()),
+        ]));
+    }
+
+    #[test]
+    fn reorder_and_swap_preserve_proportions_by_window_identity() {
+        let mut candidate = state();
+        candidate.windows.insert(WindowId(2), window(2, WorkspaceId(1), MonitorId(1)));
+        let master = BTreeMap::from([
+            (WindowId(1), Ratio::new(2, 3).unwrap()), (WindowId(2), Ratio::new(3, 4).unwrap()),
+        ]);
+        let slave = BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 3).unwrap()), (WindowId(2), Ratio::new(1, 4).unwrap()),
+        ]);
+        let preferences = &mut candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences;
+        preferences.master_proportions = master.clone();
+        preferences.slave_proportions = slave.clone();
+        let context = LayoutContext { monitor_id: MonitorId(1), workspace_id: WorkspaceId(1) };
+        reorder_window(&mut candidate, context, WindowId(2), 0).unwrap();
+        assert_eq!(candidate.workspaces[&WorkspaceId(1)].preferences.master_proportions, master);
+        assert_eq!(candidate.workspaces[&WorkspaceId(1)].preferences.slave_proportions, slave);
+        swap_windows(&mut candidate, context, WindowId(1), WindowId(2)).unwrap();
+        assert_eq!(candidate.workspaces[&WorkspaceId(1)].preferences.master_proportions, master);
+        assert_eq!(candidate.workspaces[&WorkspaceId(1)].preferences.slave_proportions, slave);
+    }
+
     #[test]
     fn recompute_isolated_to_the_explicit_workspace_context() {
         let mut candidate = state();

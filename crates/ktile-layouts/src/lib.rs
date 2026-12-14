@@ -66,6 +66,10 @@ pub struct MasterStackConfig {
     pub slave_capacity: u32,
     /// Fraction of the usable axis assigned to the master region.
     pub master_ratio: Ratio,
+    /// Resolved relative weights keyed by window identity within the master region.
+    pub master_proportions: BTreeMap<WindowId, Ratio>,
+    /// Resolved relative weights keyed by window identity within the slave region.
+    pub slave_proportions: BTreeMap<WindowId, Ratio>,
     pub inner_gap: u32,
     pub outer_gap: u32,
 }
@@ -528,6 +532,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 3,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         }));
@@ -549,6 +555,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 3,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         }));
@@ -570,6 +578,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 3,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         }));
@@ -662,6 +672,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 3,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         }));
@@ -815,6 +827,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 1,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         }));
@@ -851,6 +865,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 1,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         }));
@@ -877,12 +893,31 @@ mod tests {
     }
 
     #[test]
+    fn master_stack_config_retains_stale_window_proportion_preferences() {
+        let config = MasterStackConfig {
+            orientation: MasterStackOrientation::VerticalLeft,
+            master_capacity: 1,
+            slave_capacity: 3,
+            master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::from([(WindowId(999), Ratio::new(2, 3).unwrap())]),
+            slave_proportions: BTreeMap::from([(WindowId(998), Ratio::new(3, 4).unwrap())]),
+            inner_gap: 8,
+            outer_gap: 12,
+        };
+        assert!(config.validate().is_ok());
+        assert_eq!(config.master_proportions[&WindowId(999)], Ratio::new(2, 3).unwrap());
+        assert_eq!(config.slave_proportions[&WindowId(998)], Ratio::new(3, 4).unwrap());
+    }
+
+    #[test]
     fn master_stack_config_rejects_zero_capacity_and_unit_ratio() {
         let config = LayoutConfig::MasterStack(MasterStackConfig {
             orientation: MasterStackOrientation::VerticalLeft,
             master_capacity: 0,
             slave_capacity: 3,
             master_ratio: Ratio::new(1, 2).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         });
@@ -892,6 +927,8 @@ mod tests {
             master_capacity: 1,
             slave_capacity: 3,
             master_ratio: Ratio::new(1, 1).unwrap(),
+            master_proportions: BTreeMap::new(),
+            slave_proportions: BTreeMap::new(),
             inner_gap: 8,
             outer_gap: 12,
         });
