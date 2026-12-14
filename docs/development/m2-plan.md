@@ -1,6 +1,6 @@
 # M2 — Operational layout engine
 
-- **Status:** implementation in progress on `development`; M2-T01–T03 complete; F-01 closed by PR #33 and passing post-merge CI; M2-T04 next; F-02 remains assigned to M2-T05.
+- **Status:** implementation in progress on `development`; M2-T01–T03 complete; F-01 closed by PR #33 and passing post-merge CI; M2-T04 contract refinement is being specified; concrete algorithms remain gated on its acceptance; F-02 remains assigned to M2-T05.
 - **Planning baseline:** 2026-12-06.
 - **Target integration branch:** `development`.
 - **Permanent branch flow:** `feature/* → development → testing → main`.
