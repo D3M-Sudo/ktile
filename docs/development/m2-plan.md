@@ -228,7 +228,7 @@ M2-T01 is complete in `development`:
 - `dwindle` remains a possible additive layout after the required parity; it does not replace the six behaviors.
 - Maximized, fullscreen, and overflow stacking are included in the required behavior baseline.
 - M2-T02 typed contract implementation: PR #30, merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`; post-merge CI run [47655811147](https://github.com/D3M-Sudo/ktile/actions/runs/47655811147) PASS on Ubuntu 24.04, Debian Stable, and Fedora.
-- M2-T03 is complete. PR #33 makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` validate the initial `DesktopState` before exposing a dispatcher. The constructors return `Result<Self, CoreError>`, and tests cover valid and invalid initial states. M2-T04b implements the six required Cortile-compatible layout behaviors. F-02 sticky-window semantics across workspace contexts must be resolved in M2-T05. Real window-manager effects remain M3.
+- M2-T03 is complete. PR #33 makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` validate the initial `DesktopState` before exposing a dispatcher. The constructors return `Result<Self, CoreError>`, and tests cover valid and invalid initial states. M2-T04b is reserved for implementing the six required Cortile-compatible layout behaviors after M2-T04a is merged. F-02 sticky-window semantics across workspace contexts must be resolved in M2-T05. Real window-manager effects remain M3.
 - PR #27 changed only `docs/development/m2-t01-functional-matrix.md`; no algorithm or application source was implemented.
 - CI PR run 47636886020 and post-merge run 47637074535 passed on all three Linux distributions.
 
