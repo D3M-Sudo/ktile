@@ -11,9 +11,8 @@ use ktile_layouts::{
     LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
 };
 use ktile_model::{
-    DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect,
-    RelationKind, Visibility, Window, WindowId, WindowManagement, WindowMode, WindowType,
-    WorkspaceId,
+    DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect, RelationKind,
+    Visibility, Window, WindowId, WindowManagement, WindowMode, WindowType, WorkspaceId,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -661,9 +660,9 @@ pub trait CoreService {
 mod tests {
     use super::*;
     use ktile_layouts::{BoundsScope, StackingGroup, StackingGroupKind, WindowPlacement};
-    use ktile_model::{GroupId,
-        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry, MonitorPreferences,
-        ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
+    use ktile_model::{
+        AppliedState, BackendWindowRef, Generation, GroupId, Monitor, MonitorGeometry,
+        MonitorPreferences, ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
         WindowClassification, Workspace, WorkspacePreferences,
     };
 
