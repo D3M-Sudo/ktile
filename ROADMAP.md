@@ -19,7 +19,7 @@
 | M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
 | M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
 | M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Complete; all documents and templates promoted to development, testing, and main; authenticated chooser smoke test PASS / Completata; documenti e moduli promossi su development, testing e main; smoke test autenticato del selettore PASS |
-| M2 | Operational layout engine / Motore di layout operativo | Implementation in progress on development; M2-T01–T02 complete; M2-T03 integrated with initial-state validation follow-up in review / Implementazione in corso su development; M2-T01–T02 completate; M2-T03 integrata con correzione sulla validazione iniziale in revisione |
+| M2 | Operational layout engine / Motore di layout operativo | Implementation in progress on development; M2-T01–T03 complete; M2-T04 next; F-02 assigned to M2-T05 / Implementazione in corso su development; M2-T01–T03 completate; M2-T04 prossimo; F-02 assegnato a M2-T05 |
 | M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
 | M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
 | M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
@@ -138,11 +138,11 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 
 ## M2 and later
 
-M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01 and M2-T02 are complete on `development`. M2-T03's dispatcher and state transitions are integrated; its post-merge audit identified an initial-state validation gap, addressed by the corrective PR currently in review. F-02, the semantics of sticky-window ordering and desired state across workspace contexts, remains assigned to M2-T05. M2-T04 concrete layout algorithms follow after this corrective gate. See [docs/development/m2-plan.md](docs/development/m2-plan.md).
+M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01–T03 are complete on `development`. PR #33 closed F-01 by validating the initial `DesktopState` in both public dispatcher constructors; post-merge CI run [49304913110](https://github.com/D3M-Sudo/ktile/actions/runs/49304913110) passed on Ubuntu 24.04, Debian Stable, and Fedora. F-02, the semantics of sticky-window ordering and desired state across workspace contexts, remains assigned to M2-T05. M2-T04 concrete layout algorithms are next. See [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 ## M2 e milestone successive
 
-M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. M2-T01 e M2-T02 sono completate su `development`. Il dispatcher e le transizioni M2-T03 sono integrate; l'audit post-merge ha rilevato una lacuna nella validazione dello stato iniziale, affrontata dalla PR correttiva attualmente in revisione. F-02, relativo alla semantica delle finestre sticky tra workspace, resta assegnato a M2-T05. M2-T04, algoritmi concreti, seguirà dopo la chiusura di questa correzione. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md).
+M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. M2-T01, M2-T02 e M2-T03 sono completate su `development`. La PR #33 ha chiuso F-01, relativo alla validazione dello stato iniziale in entrambi i costruttori del dispatcher; la CI post-merge è passata su Ubuntu 24.04, Debian Stable e Fedora. F-02, relativo alla semantica delle finestre sticky tra workspace, resta assegnato a M2-T05. M2-T04, algoritmi concreti, è il prossimo task. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 
 ## M1.7 final closure — 2026-12-05
@@ -163,12 +163,12 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 and M2-T02 are complete. M2-T03 is integrated with an initial-state validation correction in review; sticky-window cross-workspace semantics (F-02) are scheduled for M2-T05.
+M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01–T03 are complete. F-01 was closed by PR #33 and passing post-merge CI; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
 
 
 ## M2 — Operational layout engine
 
-M2 implementation is in progress on `development`. The approved sequence is Core-first: M2-T01 requirements recovery and M2-T02 typed contract audit/API implementation are complete. M2-T03 dispatcher/state transitions are integrated; the post-merge F-01 initial-state validation correction is in review. F-02 sticky-window semantics across workspace contexts is assigned to M2-T05. M2-T04 concrete layout algorithms follow after the M2-T03 corrective gate, then M2-T05 hardens geometry and failure semantics.
+M2 implementation is in progress on `development`. The approved sequence is Core-first: M2-T01 requirements recovery and M2-T02 typed contract audit/API implementation are complete. M2-T03 dispatcher/state transitions are complete; PR #33 closed F-01 and its post-merge CI passed on all three supported distributions. F-02 sticky-window semantics across workspace contexts is assigned to M2-T05. M2-T04 concrete layout algorithms are next, then M2-T05 hardens geometry and failure semantics.
 
 The scope excludes X11/EWMH (M3), daemon and IPC (M4), GUI, tray, CLI, real-window geometry application, and Wayland operation. These boundaries prevent backend/runtime concerns from entering the layout engine.
 
