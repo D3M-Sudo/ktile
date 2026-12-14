@@ -908,4 +908,153 @@ mod tests {
                 .is_err()
         );
     }
+    #[test]
+    fn eligibility_filters_hidden_minimized_special_transient_and_floating_windows() {
+        let mut candidate = state();
+        candidate.workspaces.insert(
+            WorkspaceId(2),
+            Workspace {
+                id: WorkspaceId(2),
+                name: "Workspace 2".into(),
+                backend_index: 1,
+                available: true,
+                preferences: WorkspacePreferences::default(),
+            },
+        );
+
+        let mut hidden = window(2, WorkspaceId(1), MonitorId(1));
+        hidden.observed.visibility = Some(Visibility::Hidden);
+        candidate.windows.insert(hidden.id, hidden);
+
+        let mut minimized = window(3, WorkspaceId(1), MonitorId(1));
+        minimized.observed.minimized = true;
+        candidate.windows.insert(minimized.id, minimized);
+
+        let mut dialog = window(4, WorkspaceId(1), MonitorId(1));
+        dialog.classification.window_type = Some(WindowType::Dialog);
+        candidate.windows.insert(dialog.id, dialog);
+
+        let mut transient = window(5, WorkspaceId(1), MonitorId(1));
+        candidate.windows.insert(transient.id, transient);
+        candidate.relations.push(ktile_model::WindowRelation {
+            from: WindowId(5),
+            to: WindowId(1),
+            kind: RelationKind::TransientFor,
+        });
+
+        let mut floating = window(6, WorkspaceId(1), MonitorId(1));
+        floating.management = WindowManagement::Floating(ktile_model::FloatingState {
+            geometry: floating.geometry,
+            reason: ktile_model::FloatingReason::UserChoice,
+            origin: ktile_model::FloatingOrigin::Manual,
+        });
+        candidate.windows.insert(floating.id, floating);
+
+        let mut sticky = window(7, WorkspaceId(2), MonitorId(1));
+        sticky.observed.sticky = true;
+        candidate.windows.insert(sticky.id, sticky);
+
+        let eligible = eligible_windows(
+            &candidate,
+            LayoutContext {
+                monitor_id: MonitorId(1),
+                workspace_id: WorkspaceId(1),
+            },
+        );
+        let ids: Vec<_> = eligible.iter().map(|value| value.id).collect();
+        assert_eq!(ids, vec![WindowId(1), WindowId(7)]);
+    }
+
+    #[test]
+    fn request_factory_resolves_workspace_then_monitor_then_profile_preferences() {
+        let mut candidate = state();
+        candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences =
+            WorkspacePreferences {
+                preferred_layout: Some("vertical-left".into()),
+                inner_gap: Some(4),
+                outer_gap: Some(5),
+                master_capacity: Some(2),
+                slave_capacity: Some(6),
+                master_ratio: Some(Ratio::new(2, 5).unwrap()),
+            };
+        candidate.monitors.get_mut(&MonitorId(1)).unwrap().preferences =
+            MonitorPreferences {
+                preferred_layout: Some("vertical-right".into()),
+                inner_gap: Some(8),
+                outer_gap: Some(9),
+                master_capacity: Some(3),
+                slave_capacity: Some(7),
+                master_ratio: Some(Ratio::new(1, 3).unwrap()),
+            };
+        candidate.profiles.insert(
+            ProfileId(1),
+            ktile_model::Profile {
+                id: ProfileId(1),
+                name: "Default".into(),
+                enabled: true,
+                preferences: ktile_model::ProfilePreferences {
+                    default_layout: Some("horizontal-top".into()),
+                    inner_gap: Some(12),
+                    outer_gap: Some(13),
+                    master_capacity: Some(4),
+                    slave_capacity: Some(8),
+                    master_ratio: Some(Ratio::new(1, 4).unwrap()),
+                },
+                rules: Default::default(),
+            },
+        );
+        candidate.active_profile = Some(ProfileId(1));
+        let context = LayoutContext {
+            monitor_id: MonitorId(1),
+            workspace_id: WorkspaceId(1),
+        };
+        let factory = DefaultLayoutRequestFactory;
+
+        let workspace_request = factory.build(&candidate, context, &[]).unwrap();
+        assert_eq!(workspace_request.layout_id.as_str(), "vertical-left");
+        assert_eq!(
+            workspace_request.config,
+            LayoutConfig::MasterStack(MasterStackConfig {
+                orientation: MasterStackOrientation::VerticalLeft,
+                master_capacity: 2,
+                slave_capacity: 6,
+                master_ratio: Ratio::new(2, 5).unwrap(),
+                inner_gap: 4,
+                outer_gap: 5,
+            })
+        );
+
+        candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences =
+            WorkspacePreferences::default();
+        let monitor_request = factory.build(&candidate, context, &[]).unwrap();
+        assert_eq!(monitor_request.layout_id.as_str(), "vertical-right");
+        assert_eq!(
+            monitor_request.config,
+            LayoutConfig::MasterStack(MasterStackConfig {
+                orientation: MasterStackOrientation::VerticalRight,
+                master_capacity: 3,
+                slave_capacity: 7,
+                master_ratio: Ratio::new(1, 3).unwrap(),
+                inner_gap: 8,
+                outer_gap: 9,
+            })
+        );
+
+        candidate.monitors.get_mut(&MonitorId(1)).unwrap().preferences =
+            MonitorPreferences::default();
+        let profile_request = factory.build(&candidate, context, &[]).unwrap();
+        assert_eq!(profile_request.layout_id.as_str(), "horizontal-top");
+        assert_eq!(
+            profile_request.config,
+            LayoutConfig::MasterStack(MasterStackConfig {
+                orientation: MasterStackOrientation::HorizontalTop,
+                master_capacity: 4,
+                slave_capacity: 8,
+                master_ratio: Ratio::new(1, 4).unwrap(),
+                inner_gap: 12,
+                outer_gap: 13,
+            })
+        );
+    }
+
 }
