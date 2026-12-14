@@ -7,14 +7,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use ktile_layouts::{
-    BoundsScope, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId,
-    LayoutRequest, LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
-    StackingGroup, StackingGroupKind, WindowPlacement,
+    BoundsScope, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
+    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, StackingGroup,
+    StackingGroupKind, WindowPlacement,
 };
 use ktile_model::{
-    DesiredWindowState, DesktopState, DomainError, GroupId, ProfileId, Ratio,
-    Rect, RelationKind, Visibility, Window, WindowId, WindowManagement, WindowMode, WindowType,
-    WorkspaceId, MonitorId,
+    DesiredWindowState, DesktopState, DomainError, GroupId, MonitorId, ProfileId, Ratio, Rect,
+    RelationKind, Visibility, Window, WindowId, WindowManagement, WindowMode, WindowType,
+    WorkspaceId,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -122,9 +122,8 @@ impl std::fmt::Display for CoreError {
             Self::UnsupportedLayoutConfiguration(id) => {
                 write!(formatter, "layout has no supported configuration: {id}")
             }
-            Self::LayoutIdentifierMismatch => {
-                formatter.write_str("registered layout identifier does not match algorithm identifier")
-            }
+            Self::LayoutIdentifierMismatch => formatter
+                .write_str("registered layout identifier does not match algorithm identifier"),
             Self::EligibleWindowSetMismatch => {
                 formatter.write_str("layout request changed the Core-selected eligible window set")
             }
@@ -284,7 +283,12 @@ impl LayoutRequestFactory for DefaultLayoutRequestFactory {
         };
 
         let bounds = LayoutBounds {
-            screen_bounds: Rect::new(0, 0, monitor.geometry.size.width, monitor.geometry.size.height)?,
+            screen_bounds: Rect::new(
+                0,
+                0,
+                monitor.geometry.size.width,
+                monitor.geometry.size.height,
+            )?,
             work_area: monitor.geometry.work_area,
         };
         let mut windows: Vec<_> = eligible_windows
@@ -375,14 +379,8 @@ impl CoreDispatcher {
             });
         }
 
-        events.push(CoreEvent::LayoutRequested {
-            context,
-            request,
-        });
-        events.push(CoreEvent::LayoutCalculated {
-            context,
-            result,
-        });
+        events.push(CoreEvent::LayoutRequested { context, request });
+        events.push(CoreEvent::LayoutCalculated { context, result });
         Ok(())
     }
 
@@ -436,15 +434,12 @@ impl CoreService for CoreDispatcher {
                 let _ = profile;
                 candidate.active_profile = Some(profile_id);
                 events.push(CoreEvent::ProfileActivated { profile_id });
-                contexts.extend(
-                    candidate
-                        .active_workspace_by_monitor
-                        .iter()
-                        .map(|(monitor_id, workspace_id)| LayoutContext {
-                            monitor_id: *monitor_id,
-                            workspace_id: *workspace_id,
-                        }),
-                );
+                contexts.extend(candidate.active_workspace_by_monitor.iter().map(
+                    |(monitor_id, workspace_id)| LayoutContext {
+                        monitor_id: *monitor_id,
+                        workspace_id: *workspace_id,
+                    },
+                ));
             }
             CoreCommand::SelectLayout { context, layout_id } => {
                 validate_context(&candidate, context)?;
@@ -454,10 +449,7 @@ impl CoreService for CoreDispatcher {
                     .ok_or(DomainError::MissingWorkspace)?
                     .preferences
                     .preferred_layout = Some(layout_id.as_str().to_owned());
-                events.push(CoreEvent::LayoutSelected {
-                    context,
-                    layout_id,
-                });
+                events.push(CoreEvent::LayoutSelected { context, layout_id });
                 contexts.push(context);
             }
             CoreCommand::RecomputeLayout { context } => contexts.push(context),
@@ -530,7 +522,10 @@ fn eligible_windows(state: &DesktopState, context: LayoutContext) -> Vec<Window>
                 && !is_special_window(window.classification.window_type)
                 && !state.relations.iter().any(|relation| {
                     relation.from == window.id
-                        && matches!(relation.kind, RelationKind::TransientFor | RelationKind::DialogOf)
+                        && matches!(
+                            relation.kind,
+                            RelationKind::TransientFor | RelationKind::DialogOf
+                        )
                 })
         })
         .cloned()
@@ -603,7 +598,9 @@ fn swap_windows(
 ) -> Result<LayoutContext, CoreError> {
     let context = window_context(state, first)?;
     if window_context(state, second)? != context {
-        return Err(DomainError::InvalidTransition("windows must share a monitor and workspace").into());
+        return Err(
+            DomainError::InvalidTransition("windows must share a monitor and workspace").into(),
+        );
     }
     for id in [first, second] {
         let window = state.windows.get(&id).ok_or(DomainError::MissingWindow)?;
@@ -657,9 +654,9 @@ pub trait CoreService {
 mod tests {
     use super::*;
     use ktile_model::{
-        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry, ObservedWindowState, Orientation,
-        Point, Scale, Size, SizeConstraints, WindowClassification, Workspace,
-        WorkspacePreferences, MonitorPreferences,
+        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry, MonitorPreferences,
+        ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
+        WindowClassification, Workspace, WorkspacePreferences,
     };
 
     struct FullBoundsAlgorithm {
@@ -767,8 +764,12 @@ mod tests {
                 preferences: MonitorPreferences::default(),
             },
         );
-        state.active_workspace_by_monitor.insert(MonitorId(1), WorkspaceId(1));
-        state.windows.insert(WindowId(1), window(1, WorkspaceId(1), MonitorId(1)));
+        state
+            .active_workspace_by_monitor
+            .insert(MonitorId(1), WorkspaceId(1));
+        state
+            .windows
+            .insert(WindowId(1), window(1, WorkspaceId(1), MonitorId(1)));
         state
     }
 
@@ -786,10 +787,22 @@ mod tests {
         let id = LayoutId::new("vertical-right").unwrap();
         let mut registry = LayoutRegistry::new();
         registry
-            .register(id.clone(), Arc::new(FullBoundsAlgorithm { id: id.clone(), fail: false }))
+            .register(
+                id.clone(),
+                Arc::new(FullBoundsAlgorithm {
+                    id: id.clone(),
+                    fail: false,
+                }),
+            )
             .unwrap();
         assert_eq!(
-            registry.register(id.clone(), Arc::new(FullBoundsAlgorithm { id: id.clone(), fail: false })),
+            registry.register(
+                id.clone(),
+                Arc::new(FullBoundsAlgorithm {
+                    id: id.clone(),
+                    fail: false
+                })
+            ),
             Err(CoreError::DuplicateLayout(id))
         );
     }
@@ -807,9 +820,17 @@ mod tests {
             .unwrap();
         assert!(matches!(&events[0], CoreEvent::LayoutRequested { .. }));
         assert!(matches!(&events[1], CoreEvent::LayoutCalculated { .. }));
-        assert!(events.iter().any(|event| matches!(event, CoreEvent::LayoutCalculated { .. })));
+        assert!(
+            events
+                .iter()
+                .any(|event| matches!(event, CoreEvent::LayoutCalculated { .. }))
+        );
         assert_eq!(
-            service.snapshot().windows[&WindowId(1)].desired.as_ref().unwrap().geometry,
+            service.snapshot().windows[&WindowId(1)]
+                .desired
+                .as_ref()
+                .unwrap()
+                .geometry,
             Rect::new(0, 40, 1920, 1040).unwrap()
         );
     }
@@ -884,8 +905,12 @@ mod tests {
             origin: ktile_model::FloatingOrigin::Manual,
         });
         service.state = candidate;
-        assert!(service
-            .dispatch(CoreCommand::PromoteWindowToMaster { window_id: WindowId(1) })
-            .is_err());
+        assert!(
+            service
+                .dispatch(CoreCommand::PromoteWindowToMaster {
+                    window_id: WindowId(1)
+                })
+                .is_err()
+        );
     }
 }
