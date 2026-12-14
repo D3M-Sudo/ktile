@@ -138,7 +138,7 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 
 ## M2 and later
 
-M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01–T03 are complete on `development`. PR #33 closed F-01 by validating the initial `DesktopState` in both public dispatcher constructors; post-merge CI run [49304913110](https://github.com/D3M-Sudo/ktile/actions/runs/49304913110) passed on Ubuntu 24.04, Debian Stable, and Fedora. F-02, the semantics of sticky-window ordering and desired state across workspace contexts, remains assigned to M2-T05. M2-T04 concrete layout algorithms follow after this corrective gate. See [docs/development/m2-plan.md](docs/development/m2-plan.md).
+M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01–T03 are complete on `development`. PR #33 closed F-01 by validating the initial `DesktopState` in both public dispatcher constructors; post-merge CI run [49304913110](https://github.com/D3M-Sudo/ktile/actions/runs/49304913110) passed on Ubuntu 24.04, Debian Stable, and Fedora. F-02, the semantics of sticky-window ordering and desired state across workspace contexts, remains assigned to M2-T05. M2-T04 concrete layout algorithms are next. See [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 ## M2 e milestone successive
 
