@@ -378,8 +378,8 @@ impl CoreDispatcher {
             window.desired = Some(DesiredWindowState {
                 mode: WindowMode::Tiled,
                 geometry: placement.geometry,
-                workspace: context.workspace_id,
-                monitor: context.monitor_id,
+                workspace: window.workspace,
+                monitor: window.monitor,
                 group: window.group,
                 order: placement.logical_order,
             });
@@ -571,14 +571,8 @@ fn reorder_window(
     if !matches!(&target.management, WindowManagement::Tiled) {
         return Err(DomainError::InvalidTransition("only tiled windows can be reordered").into());
     }
-    let mut ordered: Vec<_> = state
-        .windows
-        .values()
-        .filter(|window| {
-            window.monitor == context.monitor_id
-                && window.workspace == context.workspace_id
-                && matches!(&window.management, WindowManagement::Tiled)
-        })
+    let mut ordered: Vec<_> = eligible_windows(state, context)
+        .into_iter()
         .map(|window| (window.order, window.id))
         .collect();
     ordered.sort();
@@ -614,14 +608,8 @@ fn swap_windows(
             return Err(DomainError::InvalidTransition("only tiled windows can be swapped").into());
         }
     }
-    let mut ordered: Vec<_> = state
-        .windows
-        .values()
-        .filter(|window| {
-            window.monitor == context.monitor_id
-                && window.workspace == context.workspace_id
-                && matches!(&window.management, WindowManagement::Tiled)
-        })
+    let mut ordered: Vec<_> = eligible_windows(state, context)
+        .into_iter()
         .map(|window| (window.order, window.id))
         .collect();
     ordered.sort();
