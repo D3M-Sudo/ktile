@@ -1,6 +1,6 @@
 # M2-T04a — Per-window proportion contract
 
-- **Status:** design accepted by the user; implementation in progress; no concrete layout algorithm implemented by this document.
+- **Status:** contract implementation complete in M2-T04a; no concrete layout algorithm is specified or implemented by this document.
 - **Target branch:** `development`.
 - **Parent baseline:** `91e601d1af1a739471ba1e94b9669b61f424a7d3`.
 - **Related requirements:** M2-T01 CAP-05; DEC-03; DEC-04; DEC-06; DEC-07.
@@ -50,7 +50,7 @@ A higher-precedence map overrides only matching IDs; it must not erase unrelated
 - Missing per-window values use a uniform default weight within the applicable region.
 - A saved value remains associated with its `WindowId` after reorder or swap.
 - The master and slave maps remain independent when a window changes role.
-- A window temporarily placed in an overflow stack retains its saved slave preference; the shared overflow slot geometry takes precedence while it is overflowed. Its saved preference can apply again if it returns to an individually visible slot.
+- A window temporarily placed in an overflow stack retains its saved slave preference; the geometry of the cyclically assigned overflow slot takes precedence while it is overflowed. Its saved preference can apply again if it returns to an individually visible slot.
 
 ## 3. Proportion semantics for algorithm implementation
 
@@ -76,8 +76,8 @@ The precise helper implementation and error taxonomy belong to the algorithm PR,
 4. Reorder and swap operations must not rewrite either map.
 5. Preference resolution is per key and follows workspace → monitor → active profile.
 6. Stale preference entries are retained but ignored when their window is not part of the current request.
-7. Overflow windows share the final visible slave slot as required by M2-T01; their saved proportions are retained but do not change the shared overflow geometry.
-8. Maximized and fullscreen retain their existing exact-geometry and stacking contracts.
+7. Overflow windows share the geometry of their cyclically assigned visible slave slot; each affected slot has its own overflow group. Saved proportions are retained but do not change shared overflow geometry.
+8. Maximized uses the work area inset by `outer_gap` and does not consume master/slave proportions; fullscreen uses exact `screen_bounds` without gaps. Both retain explicit deterministic stacking contracts.
 9. Core remains backend- and runtime-independent.
 10. No new dependency is required by this contract.
 
