@@ -934,7 +934,7 @@ mod tests {
         dialog.classification.window_type = Some(WindowType::Dialog);
         candidate.windows.insert(dialog.id, dialog);
 
-        let mut transient = window(5, WorkspaceId(1), MonitorId(1));
+        let transient = window(5, WorkspaceId(1), MonitorId(1));
         candidate.windows.insert(transient.id, transient);
         candidate.relations.push(ktile_model::WindowRelation {
             from: WindowId(5),
