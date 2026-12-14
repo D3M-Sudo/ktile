@@ -820,11 +820,7 @@ mod tests {
         CoreDispatcher::with_default_factory(state(), registry)
     }
 
-    fn dispatcher_for(
-        state: DesktopState,
-        layout_name: &str,
-        fail: bool,
-    ) -> CoreDispatcher {
+    fn dispatcher_for(state: DesktopState, layout_name: &str, fail: bool) -> CoreDispatcher {
         let id = LayoutId::new(layout_name).unwrap();
         let mut registry = LayoutRegistry::new();
         registry
@@ -1158,7 +1154,11 @@ mod tests {
         };
         assert_eq!(context.workspace_id, WorkspaceId(1));
         assert_eq!(
-            request.windows.iter().map(|window| window.id).collect::<Vec<_>>(),
+            request
+                .windows
+                .iter()
+                .map(|window| window.id)
+                .collect::<Vec<_>>(),
             vec![WindowId(1)]
         );
     }
@@ -1222,13 +1222,15 @@ mod tests {
         assert_eq!(service.snapshot().windows[&WindowId(3)].order, 2);
 
         let before = service.snapshot().clone();
-        assert!(service
-            .dispatch(CoreCommand::SwapWindows {
-                context,
-                first: WindowId(1),
-                second: WindowId(1),
-            })
-            .is_err());
+        assert!(
+            service
+                .dispatch(CoreCommand::SwapWindows {
+                    context,
+                    first: WindowId(1),
+                    second: WindowId(1),
+                })
+                .is_err()
+        );
         assert_eq!(service.snapshot(), &before);
     }
 
@@ -1257,5 +1259,4 @@ mod tests {
         assert!(result.is_err());
         assert_eq!(service.snapshot(), &before);
     }
-
 }
