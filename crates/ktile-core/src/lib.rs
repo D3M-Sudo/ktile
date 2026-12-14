@@ -40,13 +40,16 @@ pub enum CoreCommand {
         context: LayoutContext,
     },
     ReorderWindow {
+        context: LayoutContext,
         window_id: WindowId,
         logical_order: u32,
     },
     PromoteWindowToMaster {
+        context: LayoutContext,
         window_id: WindowId,
     },
     SwapWindows {
+        context: LayoutContext,
         first: WindowId,
         second: WindowId,
     },
@@ -75,13 +78,16 @@ pub enum CoreEvent {
         result: LayoutResult,
     },
     WindowReordered {
+        context: LayoutContext,
         window_id: WindowId,
         logical_order: u32,
     },
     WindowPromotedToMaster {
+        context: LayoutContext,
         window_id: WindowId,
     },
     WindowsSwapped {
+        context: LayoutContext,
         first: WindowId,
         second: WindowId,
     },
@@ -378,8 +384,8 @@ impl CoreDispatcher {
             window.desired = Some(DesiredWindowState {
                 mode: WindowMode::Tiled,
                 geometry: placement.geometry,
-                workspace: window.workspace,
-                monitor: window.monitor,
+                workspace: context.workspace_id,
+                monitor: context.monitor_id,
                 group: window.group,
                 order: placement.logical_order,
             });
@@ -460,24 +466,26 @@ impl CoreService for CoreDispatcher {
             }
             CoreCommand::RecomputeLayout { context } => contexts.push(context),
             CoreCommand::ReorderWindow {
+                context,
                 window_id,
                 logical_order,
             } => {
-                let context = reorder_window(&mut candidate, window_id, logical_order)?;
+                reorder_window(&mut candidate, context, window_id, logical_order)?;
                 events.push(CoreEvent::WindowReordered {
+                    context,
                     window_id,
                     logical_order,
                 });
                 contexts.push(context);
             }
-            CoreCommand::PromoteWindowToMaster { window_id } => {
-                let context = reorder_window(&mut candidate, window_id, 0)?;
-                events.push(CoreEvent::WindowPromotedToMaster { window_id });
+            CoreCommand::PromoteWindowToMaster { context, window_id } => {
+                reorder_window(&mut candidate, context, window_id, 0)?;
+                events.push(CoreEvent::WindowPromotedToMaster { context, window_id });
                 contexts.push(context);
             }
-            CoreCommand::SwapWindows { first, second } => {
-                let context = swap_windows(&mut candidate, first, second)?;
-                events.push(CoreEvent::WindowsSwapped { first, second });
+            CoreCommand::SwapWindows { context, first, second } => {
+                swap_windows(&mut candidate, context, first, second)?;
+                events.push(CoreEvent::WindowsSwapped { context, first, second });
                 contexts.push(context);
             }
         }
@@ -563,13 +571,17 @@ fn is_special_window(window_type: Option<WindowType>) -> bool {
 
 fn reorder_window(
     state: &mut DesktopState,
+    context: LayoutContext,
     id: WindowId,
     target_order: u32,
-) -> Result<LayoutContext, CoreError> {
-    let context = window_context(state, id)?;
+) -> Result<(), CoreError> {
+    validate_context(state, context)?;
     let target = state.windows.get(&id).ok_or(DomainError::MissingWindow)?;
-    if !matches!(&target.management, WindowManagement::Tiled) {
-        return Err(DomainError::InvalidTransition("only tiled windows can be reordered").into());
+    if target.monitor != context.monitor_id
+        || (target.workspace != context.workspace_id && !target.observed.sticky)
+        || !eligible_windows(state, context).iter().any(|window| window.id == id)
+    {
+        return Err(DomainError::InvalidTransition("window is not eligible in the selected context").into());
     }
     let mut ordered: Vec<_> = eligible_windows(state, context)
         .into_iter()
@@ -588,18 +600,25 @@ fn reorder_window(
     let item = ordered.remove(current_index);
     ordered.insert(target_index, item);
     write_logical_order(state, &ordered);
-    Ok(context)
+    Ok(())
 }
 
 fn swap_windows(
     state: &mut DesktopState,
+    context: LayoutContext,
     first: WindowId,
     second: WindowId,
-) -> Result<LayoutContext, CoreError> {
-    let context = window_context(state, first)?;
-    if window_context(state, second)? != context {
+) -> Result<(), CoreError> {
+    validate_context(state, context)?;
+    if [first, second].iter().any(|id| {
+        state.windows.get(id).is_none_or(|window| {
+            window.monitor != context.monitor_id
+                || (window.workspace != context.workspace_id && !window.observed.sticky)
+                || !eligible_windows(state, context).iter().any(|eligible| eligible.id == **id)
+        })
+    }) {
         return Err(
-            DomainError::InvalidTransition("windows must share a monitor and workspace").into(),
+            DomainError::InvalidTransition("windows must be eligible in the selected monitor/workspace context").into(),
         );
     }
     for id in [first, second] {
@@ -623,7 +642,7 @@ fn swap_windows(
         .ok_or(DomainError::MissingWindow)?;
     ordered.swap(first_index, second_index);
     write_logical_order(state, &ordered);
-    Ok(context)
+    Ok(())
 }
 
 fn write_logical_order(state: &mut DesktopState, ordered: &[(u32, WindowId)]) {
@@ -903,6 +922,7 @@ mod tests {
         assert!(
             service
                 .dispatch(CoreCommand::PromoteWindowToMaster {
+                    context: LayoutContext { monitor_id: MonitorId(1), workspace_id: WorkspaceId(1) },
                     window_id: WindowId(1)
                 })
                 .is_err()
