@@ -60,3 +60,14 @@ The existing ratio type guarantees positive, normalized rational values. Capacit
 ## Verification obligations
 
 Tests must cover registry integrity, preference precedence, exact context isolation, eligibility filtering, session token preservation, ordering transitions, result-to-desired-state updates, and rollback on algorithm or validation failure. CI remains the independent compilation and test evidence for the submitted commit.
+
+
+## Post-merge semantic audit follow-up
+
+The post-merge audit of PR #32 identified:
+
+- **F-01 — initial-state validation (high):** both public constructors must validate `DesktopState` before exposing a dispatcher. The corrective PR changes `new` and `with_default_factory` to return `Result<Self, CoreError>`, calls the existing Model validator, and adds positive/negative constructor tests. F-01 remains open until the corrective PR passes its final CI and review.
+- **F-02 — sticky-window semantics (medium):** the Model stores one logical order and one desired state per window, while sticky windows are included in each workspace context on their monitor. Whether sticky ordering is global or context-specific, and how desired state behaves across active workspace changes, must be specified in M2-T05.
+- **F-03 — documentation reconciliation (low):** the project status and task plan are updated in the corrective PR.
+
+The original PR #32 post-merge CI run [49297277604](https://github.com/D3M-Sudo/ktile/actions/runs/49297277604) passed on Ubuntu 24.04, Debian Stable, and Fedora. That evidence validates the merged baseline, not the corrective change.
