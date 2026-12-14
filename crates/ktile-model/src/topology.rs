@@ -1,4 +1,4 @@
-use crate::{DomainError, DomainResult, MonitorId, Point, Rect, Size, WorkspaceId};
+use crate::{DomainError, DomainResult, MonitorId, Point, Ratio, Rect, Size, WorkspaceId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct WorkspacePreferences {
