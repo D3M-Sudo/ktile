@@ -1,10 +1,13 @@
-use crate::{DomainError, DomainResult, ProfileId, RuleSet};
+use crate::{DomainError, DomainResult, ProfileId, Ratio, RuleSet};
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ProfilePreferences {
     pub default_layout: Option<String>,
     pub inner_gap: Option<u32>,
     pub outer_gap: Option<u32>,
+    pub master_capacity: Option<u32>,
+    pub slave_capacity: Option<u32>,
+    pub master_ratio: Option<Ratio>,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Profile {
