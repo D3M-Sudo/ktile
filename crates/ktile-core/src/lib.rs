@@ -117,10 +117,18 @@ impl std::fmt::Display for CoreError {
         match self {
             Self::Domain(error) => write!(formatter, "core domain error: {error}"),
             Self::Layout(error) => write!(formatter, "core layout error: {error}"),
-            Self::DuplicateLayout(id) => write!(formatter, "layout is already registered: {}", id.as_str()),
-            Self::UnregisteredLayout(id) => write!(formatter, "layout is not registered: {}", id.as_str()),
+            Self::DuplicateLayout(id) => {
+                write!(formatter, "layout is already registered: {}", id.as_str())
+            }
+            Self::UnregisteredLayout(id) => {
+                write!(formatter, "layout is not registered: {}", id.as_str())
+            }
             Self::UnsupportedLayoutConfiguration(id) => {
-                write!(formatter, "layout has no supported configuration: {}", id.as_str())
+                write!(
+                    formatter,
+                    "layout has no supported configuration: {}",
+                    id.as_str()
+                )
             }
             Self::LayoutIdentifierMismatch => formatter
                 .write_str("registered layout identifier does not match algorithm identifier"),
