@@ -483,9 +483,17 @@ impl CoreService for CoreDispatcher {
                 events.push(CoreEvent::WindowPromotedToMaster { context, window_id });
                 contexts.push(context);
             }
-            CoreCommand::SwapWindows { context, first, second } => {
+            CoreCommand::SwapWindows {
+                context,
+                first,
+                second,
+            } => {
                 swap_windows(&mut candidate, context, first, second)?;
-                events.push(CoreEvent::WindowsSwapped { context, first, second });
+                events.push(CoreEvent::WindowsSwapped {
+                    context,
+                    first,
+                    second,
+                });
                 contexts.push(context);
             }
         }
@@ -579,9 +587,14 @@ fn reorder_window(
     let target = state.windows.get(&id).ok_or(DomainError::MissingWindow)?;
     if target.monitor != context.monitor_id
         || (target.workspace != context.workspace_id && !target.observed.sticky)
-        || !eligible_windows(state, context).iter().any(|window| window.id == id)
+        || !eligible_windows(state, context)
+            .iter()
+            .any(|window| window.id == id)
     {
-        return Err(DomainError::InvalidTransition("window is not eligible in the selected context").into());
+        return Err(DomainError::InvalidTransition(
+            "window is not eligible in the selected context",
+        )
+        .into());
     }
     let mut ordered: Vec<_> = eligible_windows(state, context)
         .into_iter()
@@ -617,12 +630,15 @@ fn swap_windows(
         state.windows.get(id).is_none_or(|window| {
             window.monitor != context.monitor_id
                 || (window.workspace != context.workspace_id && !window.observed.sticky)
-                || !eligible_windows(state, context).iter().any(|eligible| eligible.id == *id)
+                || !eligible_windows(state, context)
+                    .iter()
+                    .any(|eligible| eligible.id == *id)
         })
     }) {
-        return Err(
-            DomainError::InvalidTransition("windows must be eligible in the selected monitor/workspace context").into(),
-        );
+        return Err(DomainError::InvalidTransition(
+            "windows must be eligible in the selected monitor/workspace context",
+        )
+        .into());
     }
     for id in [first, second] {
         let window = state.windows.get(&id).ok_or(DomainError::MissingWindow)?;
@@ -930,7 +946,10 @@ mod tests {
         assert!(
             service
                 .dispatch(CoreCommand::PromoteWindowToMaster {
-                    context: LayoutContext { monitor_id: MonitorId(1), workspace_id: WorkspaceId(1) },
+                    context: LayoutContext {
+                        monitor_id: MonitorId(1),
+                        workspace_id: WorkspaceId(1)
+                    },
                     window_id: WindowId(1)
                 })
                 .is_err()
