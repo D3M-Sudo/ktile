@@ -905,6 +905,8 @@ mod tests {
             outer_gap: 12,
         };
         assert!(config.validate().is_ok());
+        let request = request(LayoutConfig::MasterStack(config.clone()));
+        assert!(request.validate().is_ok(), "stale preference IDs must not invalidate a layout request");
         assert_eq!(
             config.master_proportions[&WindowId(999)],
             Ratio::new(2, 3).unwrap()

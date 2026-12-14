@@ -1377,6 +1377,27 @@ mod tests {
     }
 
     #[test]
+    fn proportion_preferences_do_not_change_maximized_or_fullscreen_configs() {
+        let context = LayoutContext { monitor_id: MonitorId(1), workspace_id: WorkspaceId(1) };
+        for (layout, expected) in [
+            ("maximized", LayoutConfig::Maximized),
+            ("fullscreen", LayoutConfig::Fullscreen),
+        ] {
+            let mut candidate = state();
+            let preferences = &mut candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences;
+            preferences.preferred_layout = Some(layout.to_owned());
+            preferences.master_proportions = BTreeMap::from([
+                (WindowId(1), Ratio::new(2, 3).unwrap()),
+            ]);
+            preferences.slave_proportions = BTreeMap::from([
+                (WindowId(1), Ratio::new(3, 4).unwrap()),
+            ]);
+            let request = DefaultLayoutRequestFactory.build(&candidate, context, &[]).unwrap();
+            assert_eq!(request.config, expected, "layout {layout} must not consume master/slave weights");
+        }
+    }
+
+    #[test]
     fn recompute_isolated_to_the_explicit_workspace_context() {
         let mut candidate = state();
         candidate.workspaces.insert(
