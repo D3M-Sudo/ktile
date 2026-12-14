@@ -163,7 +163,7 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01–T03 are complete. F-01 was closed by PR #33 and passing post-merge CI; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
+M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 through M2-T04a are complete. PR #36 integrated the per-window proportion contract and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b is planned for the six required Cortile-compatible behaviors. F-01 is closed; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
 
 
 ## M2 — Operational layout engine
