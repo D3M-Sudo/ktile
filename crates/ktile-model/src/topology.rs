@@ -24,6 +24,10 @@ pub struct MonitorPreferences {
     pub master_capacity: Option<u32>,
     pub slave_capacity: Option<u32>,
     pub master_ratio: Option<Ratio>,
+    /// Per-window relative weights within the master region.
+    pub master_proportions: BTreeMap<WindowId, Ratio>,
+    /// Per-window relative weights within the slave region.
+    pub slave_proportions: BTreeMap<WindowId, Ratio>,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Workspace {

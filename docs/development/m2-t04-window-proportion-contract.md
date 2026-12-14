@@ -2,7 +2,7 @@
 
 - **Status:** design accepted by the user; implementation in progress; no concrete layout algorithm implemented by this document.
 - **Target branch:** `development`.
-- **Parent baseline:** `a569f1079d741edbcbf4fa5ce3156713b8a7fdbe`.
+- **Parent baseline:** `91e601d1af1a739471ba1e94b9669b61f424a7d3`.
 - **Related requirements:** M2-T01 CAP-05; DEC-03; DEC-04; DEC-06; DEC-07.
 
 ## 1. Accepted product/architecture decision
