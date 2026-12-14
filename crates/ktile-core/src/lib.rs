@@ -7,9 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use ktile_layouts::{
-    BoundsScope, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
-    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, StackingGroup,
-    StackingGroupKind, WindowPlacement,
+    LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
+    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
 };
 use ktile_model::{
     DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect,
