@@ -841,15 +841,15 @@ mod tests {
         let mut registry = LayoutRegistry::new();
         let id = LayoutId::new("vertical-right").unwrap();
         registry
-            .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail: false }))
+            .register(
+                id.clone(),
+                Arc::new(FullBoundsAlgorithm { id, fail: false }),
+            )
             .unwrap();
 
-        let dispatcher = CoreDispatcher::new(
-            initial.clone(),
-            registry,
-            DefaultLayoutRequestFactory,
-        )
-        .expect("valid initial state must be accepted");
+        let dispatcher =
+            CoreDispatcher::new(initial.clone(), registry, DefaultLayoutRequestFactory)
+                .expect("valid initial state must be accepted");
 
         assert_eq!(dispatcher.snapshot(), &initial);
     }
@@ -859,11 +859,8 @@ mod tests {
         let mut invalid = state();
         invalid.workspaces.remove(&WorkspaceId(1));
 
-        let result = CoreDispatcher::new(
-            invalid,
-            LayoutRegistry::new(),
-            DefaultLayoutRequestFactory,
-        );
+        let result =
+            CoreDispatcher::new(invalid, LayoutRegistry::new(), DefaultLayoutRequestFactory);
 
         assert!(matches!(
             result,
@@ -876,8 +873,7 @@ mod tests {
         let mut invalid = state();
         invalid.workspaces.remove(&WorkspaceId(1));
 
-        let result =
-            CoreDispatcher::with_default_factory(invalid, LayoutRegistry::new());
+        let result = CoreDispatcher::with_default_factory(invalid, LayoutRegistry::new());
 
         assert!(matches!(
             result,
