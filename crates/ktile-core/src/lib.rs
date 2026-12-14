@@ -968,24 +968,30 @@ mod tests {
     #[test]
     fn request_factory_resolves_workspace_then_monitor_then_profile_preferences() {
         let mut candidate = state();
-        candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences =
-            WorkspacePreferences {
-                preferred_layout: Some("vertical-left".into()),
-                inner_gap: Some(4),
-                outer_gap: Some(5),
-                master_capacity: Some(2),
-                slave_capacity: Some(6),
-                master_ratio: Some(Ratio::new(2, 5).unwrap()),
-            };
-        candidate.monitors.get_mut(&MonitorId(1)).unwrap().preferences =
-            MonitorPreferences {
-                preferred_layout: Some("vertical-right".into()),
-                inner_gap: Some(8),
-                outer_gap: Some(9),
-                master_capacity: Some(3),
-                slave_capacity: Some(7),
-                master_ratio: Some(Ratio::new(1, 3).unwrap()),
-            };
+        candidate
+            .workspaces
+            .get_mut(&WorkspaceId(1))
+            .unwrap()
+            .preferences = WorkspacePreferences {
+            preferred_layout: Some("vertical-left".into()),
+            inner_gap: Some(4),
+            outer_gap: Some(5),
+            master_capacity: Some(2),
+            slave_capacity: Some(6),
+            master_ratio: Some(Ratio::new(2, 5).unwrap()),
+        };
+        candidate
+            .monitors
+            .get_mut(&MonitorId(1))
+            .unwrap()
+            .preferences = MonitorPreferences {
+            preferred_layout: Some("vertical-right".into()),
+            inner_gap: Some(8),
+            outer_gap: Some(9),
+            master_capacity: Some(3),
+            slave_capacity: Some(7),
+            master_ratio: Some(Ratio::new(1, 3).unwrap()),
+        };
         candidate.profiles.insert(
             ProfileId(1),
             ktile_model::Profile {
@@ -1024,8 +1030,11 @@ mod tests {
             })
         );
 
-        candidate.workspaces.get_mut(&WorkspaceId(1)).unwrap().preferences =
-            WorkspacePreferences::default();
+        candidate
+            .workspaces
+            .get_mut(&WorkspaceId(1))
+            .unwrap()
+            .preferences = WorkspacePreferences::default();
         let monitor_request = factory.build(&candidate, context, &[]).unwrap();
         assert_eq!(monitor_request.layout_id.as_str(), "vertical-right");
         assert_eq!(
@@ -1040,8 +1049,11 @@ mod tests {
             })
         );
 
-        candidate.monitors.get_mut(&MonitorId(1)).unwrap().preferences =
-            MonitorPreferences::default();
+        candidate
+            .monitors
+            .get_mut(&MonitorId(1))
+            .unwrap()
+            .preferences = MonitorPreferences::default();
         let profile_request = factory.build(&candidate, context, &[]).unwrap();
         assert_eq!(profile_request.layout_id.as_str(), "horizontal-top");
         assert_eq!(
@@ -1056,5 +1068,4 @@ mod tests {
             })
         );
     }
-
 }
