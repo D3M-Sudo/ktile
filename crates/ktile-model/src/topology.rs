@@ -1,4 +1,6 @@
-use crate::{DomainError, DomainResult, MonitorId, Point, Ratio, Rect, Size, WindowId, WorkspaceId};
+use crate::{
+    DomainError, DomainResult, MonitorId, Point, Ratio, Rect, Size, WindowId, WorkspaceId,
+};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

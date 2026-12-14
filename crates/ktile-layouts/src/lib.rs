@@ -905,8 +905,14 @@ mod tests {
             outer_gap: 12,
         };
         assert!(config.validate().is_ok());
-        assert_eq!(config.master_proportions[&WindowId(999)], Ratio::new(2, 3).unwrap());
-        assert_eq!(config.slave_proportions[&WindowId(998)], Ratio::new(3, 4).unwrap());
+        assert_eq!(
+            config.master_proportions[&WindowId(999)],
+            Ratio::new(2, 3).unwrap()
+        );
+        assert_eq!(
+            config.slave_proportions[&WindowId(998)],
+            Ratio::new(3, 4).unwrap()
+        );
     }
 
     #[test]
