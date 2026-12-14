@@ -820,6 +820,19 @@ mod tests {
         CoreDispatcher::with_default_factory(state(), registry)
     }
 
+    fn dispatcher_for(
+        state: DesktopState,
+        layout_name: &str,
+        fail: bool,
+    ) -> CoreDispatcher {
+        let id = LayoutId::new(layout_name).unwrap();
+        let mut registry = LayoutRegistry::new();
+        registry
+            .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail }))
+            .unwrap();
+        CoreDispatcher::with_default_factory(state, registry)
+    }
+
     #[test]
     fn registry_rejects_duplicate_layout_ids() {
         let id = LayoutId::new("vertical-right").unwrap();
@@ -1115,4 +1128,134 @@ mod tests {
             })
         );
     }
+    #[test]
+    fn recompute_isolated_to_the_explicit_workspace_context() {
+        let mut candidate = state();
+        candidate.workspaces.insert(
+            WorkspaceId(2),
+            Workspace {
+                id: WorkspaceId(2),
+                name: "Workspace 2".into(),
+                backend_index: 1,
+                available: true,
+                preferences: WorkspacePreferences::default(),
+            },
+        );
+        candidate
+            .windows
+            .insert(WindowId(2), window(2, WorkspaceId(2), MonitorId(1)));
+        let mut service = dispatcher_for(candidate, "vertical-right", false);
+        let events = service
+            .dispatch(CoreCommand::RecomputeLayout {
+                context: LayoutContext {
+                    monitor_id: MonitorId(1),
+                    workspace_id: WorkspaceId(1),
+                },
+            })
+            .unwrap();
+        let CoreEvent::LayoutRequested { request, context } = &events[0] else {
+            panic!("expected LayoutRequested event");
+        };
+        assert_eq!(context.workspace_id, WorkspaceId(1));
+        assert_eq!(
+            request.windows.iter().map(|window| window.id).collect::<Vec<_>>(),
+            vec![WindowId(1)]
+        );
+    }
+
+    #[test]
+    fn reorder_promote_and_swap_are_context_scoped_and_update_logical_order() {
+        let mut candidate = state();
+        candidate
+            .workspaces
+            .get_mut(&WorkspaceId(1))
+            .unwrap()
+            .preferences
+            .preferred_layout = Some("maximized".into());
+        candidate
+            .windows
+            .insert(WindowId(2), window(2, WorkspaceId(1), MonitorId(1)));
+        candidate
+            .windows
+            .insert(WindowId(3), window(3, WorkspaceId(1), MonitorId(1)));
+        let context = LayoutContext {
+            monitor_id: MonitorId(1),
+            workspace_id: WorkspaceId(1),
+        };
+        let mut service = dispatcher_for(candidate, "maximized", false);
+
+        let reordered = service
+            .dispatch(CoreCommand::ReorderWindow {
+                context,
+                window_id: WindowId(3),
+                logical_order: 0,
+            })
+            .unwrap();
+        assert!(matches!(
+            reordered.first(),
+            Some(CoreEvent::WindowReordered { context: event_context, .. })
+                if *event_context == context
+        ));
+        assert_eq!(service.snapshot().windows[&WindowId(3)].order, 0);
+        assert_eq!(service.snapshot().windows[&WindowId(1)].order, 1);
+        assert_eq!(service.snapshot().windows[&WindowId(2)].order, 2);
+
+        service
+            .dispatch(CoreCommand::PromoteWindowToMaster {
+                context,
+                window_id: WindowId(2),
+            })
+            .unwrap();
+        assert_eq!(service.snapshot().windows[&WindowId(2)].order, 0);
+        assert_eq!(service.snapshot().windows[&WindowId(3)].order, 1);
+        assert_eq!(service.snapshot().windows[&WindowId(1)].order, 2);
+
+        service
+            .dispatch(CoreCommand::SwapWindows {
+                context,
+                first: WindowId(1),
+                second: WindowId(3),
+            })
+            .unwrap();
+        assert_eq!(service.snapshot().windows[&WindowId(2)].order, 0);
+        assert_eq!(service.snapshot().windows[&WindowId(1)].order, 1);
+        assert_eq!(service.snapshot().windows[&WindowId(3)].order, 2);
+
+        let before = service.snapshot().clone();
+        assert!(service
+            .dispatch(CoreCommand::SwapWindows {
+                context,
+                first: WindowId(1),
+                second: WindowId(1),
+            })
+            .is_err());
+        assert_eq!(service.snapshot(), &before);
+    }
+
+    #[test]
+    fn ordering_command_rejects_a_window_outside_the_supplied_context() {
+        let mut candidate = state();
+        candidate.workspaces.insert(
+            WorkspaceId(2),
+            Workspace {
+                id: WorkspaceId(2),
+                name: "Workspace 2".into(),
+                backend_index: 1,
+                available: true,
+                preferences: WorkspacePreferences::default(),
+            },
+        );
+        let mut service = dispatcher_for(candidate, "vertical-right", false);
+        let before = service.snapshot().clone();
+        let result = service.dispatch(CoreCommand::PromoteWindowToMaster {
+            context: LayoutContext {
+                monitor_id: MonitorId(1),
+                workspace_id: WorkspaceId(2),
+            },
+            window_id: WindowId(1),
+        });
+        assert!(result.is_err());
+        assert_eq!(service.snapshot(), &before);
+    }
+
 }
