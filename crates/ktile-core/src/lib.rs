@@ -599,7 +599,7 @@ fn reorder_window(
     }
     let item = ordered.remove(current_index);
     ordered.insert(target_index, item);
-    write_logical_order(state, &ordered);
+    write_logical_order(state, &ordered)?;
     Ok(())
 }
 
@@ -610,6 +610,9 @@ fn swap_windows(
     second: WindowId,
 ) -> Result<(), CoreError> {
     validate_context(state, context)?;
+    if first == second {
+        return Err(DomainError::InvalidTransition("cannot swap a window with itself").into());
+    }
     if [first, second].iter().any(|id| {
         state.windows.get(id).is_none_or(|window| {
             window.monitor != context.monitor_id
@@ -641,13 +644,17 @@ fn swap_windows(
         .position(|(_, id)| *id == second)
         .ok_or(DomainError::MissingWindow)?;
     ordered.swap(first_index, second_index);
-    write_logical_order(state, &ordered);
+    write_logical_order(state, &ordered)?;
     Ok(())
 }
 
-fn write_logical_order(state: &mut DesktopState, ordered: &[(u32, WindowId)]) {
+fn write_logical_order(
+    state: &mut DesktopState,
+    ordered: &[(u32, WindowId)],
+) -> Result<(), CoreError> {
     for (index, (_, id)) in ordered.iter().enumerate() {
-        let order = u32::try_from(index).expect("a Vec length always fits the platform usize");
+        let order = u32::try_from(index)
+            .map_err(|_| DomainError::InvalidTransition("too many windows for logical ordering"))?;
         if let Some(window) = state.windows.get_mut(id) {
             window.order = order;
             if let Some(desired) = window.desired.as_mut() {
@@ -655,6 +662,7 @@ fn write_logical_order(state: &mut DesktopState, ordered: &[(u32, WindowId)]) {
             }
         }
     }
+    Ok(())
 }
 
 /// Public boundary for a Core service.
