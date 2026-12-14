@@ -142,7 +142,7 @@ M1.7 is accepted and its final closure has been propagated through development, 
 
 ## M2 e milestone successive
 
-M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. M2-T01 e M2-T02 sono completate su `development`. Il dispatcher e le transizioni M2-T03 sono integrate; l'audit post-merge ha rilevato una lacuna nella validazione dello stato iniziale, affrontata dalla PR correttiva attualmente in revisione. F-02, relativo alla semantica delle finestre sticky tra workspace, resta assegnato a M2-T05. M2-T04, algoritmi concreti, seguirà dopo la chiusura di questa correzione. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md).
+M1.7 è stata accettata e la sua chiusura finale è stata propagata su development, testing e main. La pianificazione di M2 è iniziata il 2026-12-06. L'ambito resta il motore di layout operativo, indipendente dal backend, e il Core necessario per utilizzarlo. M2-T01, M2-T02 e M2-T03 sono completate su `development`. La PR #33 ha chiuso F-01, relativo alla validazione dello stato iniziale in entrambi i costruttori del dispatcher; la CI post-merge è passata su Ubuntu 24.04, Debian Stable e Fedora. F-02, relativo alla semantica delle finestre sticky tra workspace, resta assegnato a M2-T05. M2-T04, algoritmi concreti, è il prossimo task. Vedi [docs/development/m2-plan.md](docs/development/m2-plan.md).
 
 
 ## M1.7 final closure — 2026-12-05
