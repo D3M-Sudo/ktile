@@ -95,7 +95,7 @@ La gerarchia funzionale è approvata; la shortlist non seleziona ancora le strut
 
 1. **Gerarchia algoritmi v1 — RISOLTA:** opzione A approvata dall'utente. I sei comportamenti Cortile costituiscono il minimo funzionale v1. `dwindle` è un'aggiunta successiva, non un sostituto.
 2. **Maximized/fullscreen — RISOLTA per il requisito:** entrambe sono obbligatorie perché fanno parte dei sei comportamenti Cortile. La ripartizione tra geometria, stacking e intent di stato è un compito tecnico di M2-T02; l'effetto sul window manager resta M3.
-3. **Overflow master/slave — RISOLTA per il requisito:** replicare il comportamento Cortile di stacking oltre la capacità visibile. Tutte le finestre restano rappresentate; gli slot condivisi devono avere ordine Z esplicito e deterministico.
+3. **Overflow master/slave — RISOLTA per il requisito:** le finestre oltre la capacità visibile devono restare rappresentate tramite stacking esplicito e deterministico. La specifica Ktile approvata il 2026-12-14 definisce l'assegnazione ciclica per slot e un gruppo di stacking distinto per ogni slot interessato; non impone una replica letterale dell'implementazione Cortile.
 
 Queste conseguenze derivano dalla scelta A e dal requisito di parità funzionale. Non sono un'autorizzazione a implementare ora gli algoritmi.
 
