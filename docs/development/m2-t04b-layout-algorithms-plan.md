@@ -26,7 +26,7 @@ The accepted per-window proportion contract is normative:
 - `master_proportions` and `slave_proportions` are independent per-`WindowId` relative weights.
 - Missing weights use uniform distribution.
 - Pixel allocation is deterministic and conserves the available axis exactly.
-- Overflow windows retain their stored slave preferences but share the final visible slave slot.
+- Overflow windows retain their stored slave preferences and are assigned cyclically to visible slave slots. Each affected slot has a separate overflow stacking group containing its primary window and all overflow members assigned to it; all members share that slot's geometry.
 - Stale preference IDs are ignored for the current calculation, not deleted.
 - `dwindle` is not part of this task and cannot replace any of the six required behaviors.
 
@@ -63,15 +63,17 @@ The algorithm must:
 3. Allocate the secondary axis independently within the master and slave regions using their per-window weights.
 4. Apply inner gaps without producing zero-sized or out-of-bounds placements.
 5. Assign logical order from the request without rewriting it.
-6. Represent overflow according to the accepted Cortile-compatible policy: the final visible slave slot and all overflow members share its geometry and are represented in one explicit overflow stacking group.
-7. Emit deterministic Z-order and stable tie-breaking, including for equal logical order.
+6. Assign slave overflow cyclically by slave index modulo `slave_capacity`. For every slot receiving overflow, create one distinct `Overflow` group containing the visible primary window and all overflow windows assigned to that slot; every member shares the slot geometry. The primary window must remain in front of its overflow members. Group IDs must be unique and deterministic within the result.
+7. Emit deterministic Z-order independently of logical-order storage. Increasing `z_order` means further in front; use `WindowId` as a stable tie-breaker. Within an overflow group, the primary slot window is always in front; overflow members are ordered by `(logical_order, WindowId)`. For Maximized and Fullscreen, order Z by `(logical_order, WindowId)`, with the greatest value in front.
 8. Return an explicit error whenever the requested geometry cannot be represented or validated.
 
 The exact allocation helper, remainder distribution rule and internal data structures are implementation details, but must satisfy the invariants in Sections 4 and 5.
 
 ### 3.2 Maximized
 
-- Every requested window receives exactly the work-area rectangle.
+- Every requested window receives the same rectangle produced by insetting `work_area` by the resolved `outer_gap` on all four sides.
+- `Maximized` must receive a typed configuration containing `outer_gap`; the Core factory passes the resolved workspace → monitor → active profile → built-in value. The existing default remains zero.
+- No `inner_gap`, master/slave capacity or per-window proportion is applied.
 - For multiple windows, intentional overlap is represented by one `Maximized` stacking group.
 - Z-order is deterministic and consistent with the documented stacking direction.
 - The algorithm does not apply master/slave capacities or proportions.
@@ -79,6 +81,7 @@ The exact allocation helper, remainder distribution rule and internal data struc
 ### 3.3 Fullscreen
 
 - Every requested window receives exactly `screen_bounds`, not `work_area`.
+- Neither `outer_gap` nor `inner_gap` is applied.
 - For multiple windows, intentional overlap is represented by one `Fullscreen` stacking group.
 - Z-order is deterministic and consistent with the documented stacking direction.
 - The algorithm does not apply master/slave capacities or proportions.
@@ -116,9 +119,9 @@ The implementation and tests must establish:
 
 ## 5. Design gates identified by the read-only audit
 
-These are required review points, not assertions that the current code already contains defects.
+These are required review points, not assertions that the current code already contains defects. The product-level choices for overflow, gap behavior and Z-order were accepted on 2026-12-14 and are normative for the implementation.
 
-- **DG-01 — Z-order contract:** existing validation checks stacking-group membership and overlap semantics, but the algorithm PR must additionally specify and test the exact deterministic Z-order policy for overflow, maximized and fullscreen.
+- **DG-01 — Z-order contract:** implement and validate the approved policy: increasing `z_order` means further in front; tie-break by `WindowId`; overflow slot primary always in front of overflow members; overflow members ordered by `(logical_order, WindowId)`; Maximized/Fullscreen ordered by `(logical_order, WindowId)`. `logical_order` remains unchanged and distinct from Z-order.
 - **DG-02 — impossible constraints:** the interaction between exact maximized/fullscreen geometry and window size constraints must be explicit. If exact geometry cannot satisfy a window's constraints, return a documented error; do not silently bypass DEC-06.
 - **DG-03 — arithmetic safety:** gap subtraction, ratio normalization, weighted pixel multiplication, coordinate conversion and remainder allocation must use checked arithmetic and have failure-path tests.
 - **DG-04 — canonical registration:** the Core registry is injectable and currently has explicit registration semantics. The implementation must provide a discoverable canonical registration path for the six built-ins without adding global state or backend coupling.
@@ -150,18 +153,24 @@ Any change to public Model/Layouts/Core contracts must be justified before imple
 - missing weights mixed with explicit weights;
 - stable WindowId weights after logical reorder;
 - odd/even available pixel counts and uneven weighted divisions;
-- inner and outer gaps, including zero gaps;
+- inner and outer gaps, including zero gaps; outer gap on all four sides for directional layouts and Maximized; no gaps for Fullscreen; inner gaps only between directional regions/slots;
+- Maximized typed configuration and Core preference resolution for `outer_gap` at workspace → monitor → active profile → default precedence;
+- outer gaps that exactly consume or exceed the available work area return an explicit error;
 - minimal work areas and areas exhausted by gaps;
 - extreme valid ratios and checked-arithmetic failure;
 - minimum, maximum, increment and aspect-ratio constraints;
-- deterministic placement and Z-order across repeated calculations.
+- deterministic placement and Z-order across repeated calculations;
+- cyclic overflow with capacity 1, multiple overflow members per slot, and overflow distributed across every available slot;
+- each overflow group has exact, disjoint membership, shared slot geometry, deterministic identity and primary-window foreground ordering.
 
 ### Maximized and fullscreen
 - empty, one-window and multiple-window requests;
 - work area deliberately different from screen bounds;
-- exact rectangle equality for every placement;
+- exact rectangle equality for every placement against `work_area` inset by `outer_gap`;
+- zero and non-zero `outer_gap`; impossible inset returns an explicit error;
+- verify `inner_gap` and per-window master/slave proportions are ignored;
 - correct stacking-group kind and complete membership;
-- deterministic Z-order;
+- deterministic Z-order by `(logical_order, WindowId)`, with greatest value in front;
 - impossible size constraints return explicit errors.
 
 ### Core integration
@@ -198,4 +207,5 @@ These checks do not prove compatibility with a real Cinnamon/Muffin session; tha
 - F-02 sticky-window cross-workspace semantics remains open and assigned to M2-T05.
 - M2-T05 remains responsible for broader geometric hardening and sticky semantics.
 - M2-T06 remains responsible for cumulative audit and milestone closure.
+- The approved Ktile-specific overflow, gap and Z-order baseline is recorded in M2-T01 and this plan (2026-12-14).
 - No changes to `testing` or `main` are part of this task.

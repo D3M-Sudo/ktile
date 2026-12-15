@@ -31,10 +31,10 @@ Classificazione:
 | CAP-01 | Layout verticale con area master e area slave; master a sinistra o destra | README Usage; `layout/vertical.go` | `LayoutRequest` supporta una work area e una lista ordinata; non esiste algoritmo concreto | Per input equivalente, produrre aree master/slave non sovrapposte, rispettando orientamento, gap e copertura | Required v1; semantica da approvare |
 | CAP-02 | Layout orizzontale con master sopra o sotto gli slave | README Usage; `layout/horizontal.go` | Stesso contratto generico; nessuna opzione di orientamento nel request | Come CAP-01, con asse verticale e orientamento deterministico | Required v1; semantica da approvare |
 | CAP-03 | Numero massimo di master e slave configurabile | `store/manager.go`; `config.toml` (`window_masters_max`, `window_slaves_max`) | Il modello ha preferenze layout per workspace/monitor, ma `LayoutRequest` non contiene capacità | Numero e ruolo delle finestre devono seguire parametri espliciti e validati; overflow definito | Required v1; parametri mancanti |
-| CAP-04 | Finestre oltre la capacità visibile slave sono impilate dietro gli slot visibili | README Usage; `store/manager.go`; `layout/vertical.go` | `LayoutResult` richiede una placement per ogni finestra; non definisce stacking intenzionale o ordine Z | Replicare l'overflow Cortile: tutte le finestre conservano una placement valida; gli slot oltre capacità condividono geometrie secondo un ordine Z esplicito e deterministico | Required v1; policy stacking da aggiungere |
+| CAP-04 | Finestre oltre la capacità visibile slave sono impilate dietro gli slot visibili | README Usage; `store/manager.go`; `layout/vertical.go` | `LayoutResult` richiede una placement per ogni finestra e supporta gruppi di stacking espliciti | Tutte le finestre conservano una placement; l'overflow slave è assegnato ciclicamente agli slot visibili (`slave_index % slave_capacity`). Ogni slot con overflow ha un gruppo distinto che include la finestra principale e tutte le finestre eccedenti assegnate a quello slot; geometria condivisa e Z-order deterministico | Required v1; semantica Ktile approvata il 2026-12-14 |
 | CAP-05 | Proporzione master/slave regolabile e proporzioni interne persistenti | `layout/vertical.go`, `layout/horizontal.go`, `store/manager.go` | `WorkspacePreferences` e `MonitorPreferences` hanno gap/layout preferiti, non rapporti; `LayoutRequest` non ha opzioni | Rapporti validati, limiti documentati, arrotondamento deterministico e conservazione dei pixel residui | Required v1; modello da estendere |
-| CAP-06 | Gap tra finestre e margini dell'area di tiling | `config.toml`; layout Apply methods | Preferenze gap esistono nel modello; `LayoutRequest` non le trasporta | Gap interno/esterno non negativi; geometrie sempre positive e dentro work area; area insufficiente produce esito esplicito | Required v1; contratto incompleto |
-| CAP-07 | Modalità maximized: tutte le finestre condividono la stessa geometria interna | `layout/maximized.go` | Il validator attuale accetta placement coincidenti perché verifica copertura e bounds, ma non dichiara semantica overlap | Tutte le finestre tiled ricevono la stessa area interna; overlap è esplicitamente autorizzato dalla modalità e lo stacking è deterministico | Required v1; policy stacking da aggiungere |
+| CAP-06 | Gap tra finestre e margini dell'area di tiling | `config.toml`; layout Apply methods | Preferenze `inner_gap` e `outer_gap` esistono nel Model e sono risolte dal Core | `outer_gap` insets una sola volta la `work_area` nei quattro layout direzionali e in Maximized; `inner_gap` separa regioni master/slave e finestre nei layout direzionali. Maximized non applica `inner_gap`; Fullscreen non applica alcun gap. Gap impossibili o geometrie non positive producono errore esplicito | Required v1; semantica Ktile approvata il 2026-12-14 |
+| CAP-07 | Modalità maximized: tutte le finestre condividono la stessa geometria interna | `layout/maximized.go` | `LayoutConfig::Maximized` è attualmente senza configurazione | Tutte le finestre tiled ricevono lo stesso rettangolo `work_area` inset da `outer_gap`; l'overlap è esplicitamente autorizzato e lo stacking è deterministico. La configurazione Maximized espone `outer_gap`; nessun `inner_gap` o proporzione master/slave | Required v1; semantica Ktile approvata il 2026-12-14 |
 | CAP-08 | Modalità fullscreen: finestre portate allo stato fullscreen e dimensionate sull'intero schermo | `layout/fullscreen.go` | `LayoutRequest` ha solo `work_area`; il modello monitor distingue monitor bounds e work area | Separare esplicitamente screen bounds da work area; Core esprime l'intento fullscreen senza inviare direttamente richieste al WM; l'adapter desktop applicherà lo stato | Required v1; API insufficiente, applicazione backend fuori M2 |
 | CAP-09 | Ordine finestre, promozione a master e scambio tra finestre | `store/manager.go` (`AddClient`, `RemoveClient`, `MakeMaster`, `SwapClient`) | `LayoutWindow.order` e `Window.order` esistono; non ci sono comandi Core per reorder/promote/swap | Comandi deterministici aggiornano ordine/ruolo in modo atomico; nessuna mutazione parziale. Gli eventi drag-and-drop restano responsabilità del backend/UI | Required v1 per le operazioni Core; API da definire |
 | CAP-10 | Contesto separato per workspace e monitor | README Features; `store/manager.go` Location | Modello contiene workspace, monitor e preferenze distinte; request layout è per singola work area | Ogni calcolo riguarda un solo contesto esplicito; nessuna contaminazione tra workspace/monitor | Required v1; Core orchestration da definire |
@@ -95,9 +95,40 @@ La gerarchia funzionale è approvata; la shortlist non seleziona ancora le strut
 
 1. **Gerarchia algoritmi v1 — RISOLTA:** opzione A approvata dall'utente. I sei comportamenti Cortile costituiscono il minimo funzionale v1. `dwindle` è un'aggiunta successiva, non un sostituto.
 2. **Maximized/fullscreen — RISOLTA per il requisito:** entrambe sono obbligatorie perché fanno parte dei sei comportamenti Cortile. La ripartizione tra geometria, stacking e intent di stato è un compito tecnico di M2-T02; l'effetto sul window manager resta M3.
-3. **Overflow master/slave — RISOLTA per il requisito:** replicare il comportamento Cortile di stacking oltre la capacità visibile. Tutte le finestre restano rappresentate; gli slot condivisi devono avere ordine Z esplicito e deterministico.
+3. **Overflow master/slave — RISOLTA per il requisito:** le finestre oltre la capacità visibile devono restare rappresentate tramite stacking esplicito e deterministico. La specifica Ktile approvata il 2026-12-14 definisce l'assegnazione ciclica per slot e un gruppo di stacking distinto per ogni slot interessato; non impone una replica letterale dell'implementazione Cortile.
 
 Queste conseguenze derivano dalla scelta A e dal requisito di parità funzionale. Non sono un'autorizzazione a implementare ora gli algoritmi.
+
+## 6A. Semantiche layout Ktile approvate il 2026-12-14
+
+Le seguenti decisioni sono state approvate espressamente per Ktile dopo una valutazione comparativa delle alternative. Il comportamento upstream Cortile è una fonte di evidenza, non un'autorità che prevale automaticamente sulle esigenze del modello Ktile.
+
+### Overflow master/slave
+
+- Le finestre slave visibili occupano gli slot da zero a `slave_capacity - 1`.
+- Ogni finestra slave eccedente è assegnata ciclicamente allo slot `slave_index % slave_capacity`, dove `slave_index` è l'indice nella sequenza slave, a partire da zero.
+- Ogni slot che riceve almeno una finestra eccedente produce un distinto `StackingGroupKind::Overflow`.
+- Il gruppo comprende la finestra principale dello slot e tutte le finestre eccedenti assegnate allo stesso slot; tutti i membri condividono esattamente la geometria dello slot.
+- La finestra principale dello slot è sempre davanti ai membri in overflow. L'ordine Z dei membri in overflow è deterministico.
+- Gli identificatori dei gruppi sono univoci e deterministici all'interno del risultato. Il validatore non può imporre un singolo gruppo Overflow globale.
+
+### Gap
+
+- `outer_gap` viene applicato una sola volta come inset ai quattro lati della `work_area` nei layout direzionali e in Maximized.
+- `inner_gap` si applica ai separatori tra regioni master/slave e tra slot distinti nei layout direzionali.
+- Maximized non applica `inner_gap`; tutte le finestre condividono il rettangolo interno risultante.
+- Fullscreen usa esattamente `screen_bounds`, senza `outer_gap` né `inner_gap`.
+- Gap che producono dimensioni nulle/negative o geometrie impossibili causano un errore esplicito, in conformità a DEC-06.
+- Il valore predefinito esistente di `outer_gap` resta zero: questa decisione non cambia i default.
+
+### Z-order
+
+- `logical_order` resta distinto da `z_order`; il calcolo non riscrive l'ordine logico.
+- `z_order` crescente indica una finestra progressivamente più davanti.
+- Il tie-breaker deterministico è `WindowId`.
+- Nei gruppi Overflow, la finestra principale dello slot deve avere Z-order superiore a ogni membro in overflow; i membri in overflow sono ordinati deterministicamente usando `(logical_order, WindowId)`.
+- In Maximized e Fullscreen, l'ordine Z è determinato da `(logical_order, WindowId)`; il valore più alto è davanti.
+- Il Core descrive il risultato calcolato; focus, stacking effettivo e applicazione al window manager restano fuori M2.
 
 ## 7. Gate proposto per M2-T01
 
