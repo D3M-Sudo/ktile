@@ -191,6 +191,10 @@ fn calculate_maximized(
         placements: Vec::with_capacity(windows.len()),
         stacking_groups: Vec::new(),
     };
+    if windows.is_empty() {
+        return Ok(result);
+    }
+    let geometry = inset(request.bounds.work_area, config.outer_gap)?;
     let group_id = if windows.len() > 1 {
         Some(GroupId(1))
     } else {
