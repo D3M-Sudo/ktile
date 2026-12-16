@@ -281,7 +281,10 @@ impl LayoutResult {
         // Stacking group semantics and exact geometry are constrained by the selected layout family.
         match &request.config {
             LayoutConfig::MasterStack(config) => {
-                if groups.values().any(|group| group.kind != StackingGroupKind::Overflow) {
+                if groups
+                    .values()
+                    .any(|group| group.kind != StackingGroupKind::Overflow)
+                {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
                 let mut ordered: Vec<_> = request.windows.iter().collect();
@@ -290,25 +293,40 @@ impl LayoutResult {
                 let slaves = &ordered[master_count..];
                 let mut expected_by_slot: BTreeMap<usize, Vec<WindowId>> = BTreeMap::new();
                 for (index, window) in slaves.iter().enumerate() {
-                    expected_by_slot.entry(index % config.slave_capacity as usize).or_default().push(window.id);
+                    expected_by_slot
+                        .entry(index % config.slave_capacity as usize)
+                        .or_default()
+                        .push(window.id);
                 }
                 let expected_overflow: BTreeMap<usize, Vec<WindowId>> = expected_by_slot
-                    .into_iter().filter(|(_, members)| members.len() > 1).collect();
+                    .into_iter()
+                    .filter(|(_, members)| members.len() > 1)
+                    .collect();
                 if groups.len() != expected_overflow.len() {
                     return Err(LayoutError::InvalidStackingGroup);
                 }
                 for (slot, expected_members) in expected_overflow {
                     let expected_id = GroupId(
-                        u64::try_from(slot).map_err(|_| LayoutError::ArithmeticOverflow)?
-                            .checked_add(1).ok_or(LayoutError::ArithmeticOverflow)?,
+                        u64::try_from(slot)
+                            .map_err(|_| LayoutError::ArithmeticOverflow)?
+                            .checked_add(1)
+                            .ok_or(LayoutError::ArithmeticOverflow)?,
                     );
-                    let group = groups.get(&expected_id).ok_or(LayoutError::InvalidStackingGroup)?;
-                    if group.kind != StackingGroupKind::Overflow || group.members != expected_members {
+                    let group = groups
+                        .get(&expected_id)
+                        .ok_or(LayoutError::InvalidStackingGroup)?;
+                    if group.kind != StackingGroupKind::Overflow
+                        || group.members != expected_members
+                    {
                         return Err(LayoutError::InvalidStackingGroup);
                     }
-                    let primary = actual.get(&expected_members[0]).ok_or(LayoutError::InvalidStackingGroup)?;
+                    let primary = actual
+                        .get(&expected_members[0])
+                        .ok_or(LayoutError::InvalidStackingGroup)?;
                     for overflow_id in expected_members.iter().skip(1) {
-                        let overflow = actual.get(overflow_id).ok_or(LayoutError::InvalidStackingGroup)?;
+                        let overflow = actual
+                            .get(overflow_id)
+                            .ok_or(LayoutError::InvalidStackingGroup)?;
                         if primary.z_order <= overflow.z_order {
                             return Err(LayoutError::InvalidStackingGroup);
                         }
@@ -317,17 +335,35 @@ impl LayoutResult {
             }
             LayoutConfig::Maximized(config) => {
                 let required_geometry = inset_rect(request.bounds.work_area, config.outer_gap)?;
-                if self.placements.iter().any(|placement| placement.geometry != required_geometry) {
+                if self
+                    .placements
+                    .iter()
+                    .any(|placement| placement.geometry != required_geometry)
+                {
                     return Err(LayoutError::UnexpectedPlacementGeometry);
                 }
-                validate_single_stacking_group(&groups, &expected, StackingGroupKind::Maximized, &self.placements)?;
+                validate_single_stacking_group(
+                    &groups,
+                    &expected,
+                    StackingGroupKind::Maximized,
+                    &self.placements,
+                )?;
             }
             LayoutConfig::Fullscreen => {
                 let required_geometry = request.bounds.screen_bounds;
-                if self.placements.iter().any(|placement| placement.geometry != required_geometry) {
+                if self
+                    .placements
+                    .iter()
+                    .any(|placement| placement.geometry != required_geometry)
+                {
                     return Err(LayoutError::UnexpectedPlacementGeometry);
                 }
-                validate_single_stacking_group(&groups, &expected, StackingGroupKind::Fullscreen, &self.placements)?;
+                validate_single_stacking_group(
+                    &groups,
+                    &expected,
+                    StackingGroupKind::Fullscreen,
+                    &self.placements,
+                )?;
             }
         }
         Ok(())
@@ -355,15 +391,25 @@ fn validate_single_stacking_group(
     placements: &[WindowPlacement],
 ) -> Result<(), LayoutError> {
     if expected.len() > 1 {
-        if groups.len() != 1 { return Err(LayoutError::InvalidStackingGroup); }
-        let group = groups.values().next().ok_or(LayoutError::InvalidStackingGroup)?;
-        if group.kind != required_kind || group.members.len() != expected.len()
-            || expected.keys().any(|id| !group.members.contains(id)) {
+        if groups.len() != 1 {
+            return Err(LayoutError::InvalidStackingGroup);
+        }
+        let group = groups
+            .values()
+            .next()
+            .ok_or(LayoutError::InvalidStackingGroup)?;
+        if group.kind != required_kind
+            || group.members.len() != expected.len()
+            || expected.keys().any(|id| !group.members.contains(id))
+        {
             return Err(LayoutError::InvalidStackingGroup);
         }
         let mut ordered: Vec<_> = placements.iter().collect();
         ordered.sort_by_key(|placement| (placement.logical_order, placement.window_id));
-        if ordered.windows(2).any(|pair| pair[0].z_order >= pair[1].z_order) {
+        if ordered
+            .windows(2)
+            .any(|pair| pair[0].z_order >= pair[1].z_order)
+        {
             return Err(LayoutError::InvalidStackingGroup);
         }
     } else if !groups.is_empty() {
@@ -373,18 +419,31 @@ fn validate_single_stacking_group(
 }
 
 fn inset_rect(area: Rect, gap: u32) -> Result<Rect, LayoutError> {
-    let twice = u64::from(gap).checked_mul(2).ok_or(LayoutError::ArithmeticOverflow)?;
-    let width = u64::from(area.size.width).checked_sub(twice).ok_or(LayoutError::InsufficientGeometry)?;
-    let height = u64::from(area.size.height).checked_sub(twice).ok_or(LayoutError::InsufficientGeometry)?;
-    if width == 0 || height == 0 { return Err(LayoutError::InsufficientGeometry); }
-    let x = i64::from(area.origin.x).checked_add(i64::from(gap)).ok_or(LayoutError::ArithmeticOverflow)?;
-    let y = i64::from(area.origin.y).checked_add(i64::from(gap)).ok_or(LayoutError::ArithmeticOverflow)?;
+    let twice = u64::from(gap)
+        .checked_mul(2)
+        .ok_or(LayoutError::ArithmeticOverflow)?;
+    let width = u64::from(area.size.width)
+        .checked_sub(twice)
+        .ok_or(LayoutError::InsufficientGeometry)?;
+    let height = u64::from(area.size.height)
+        .checked_sub(twice)
+        .ok_or(LayoutError::InsufficientGeometry)?;
+    if width == 0 || height == 0 {
+        return Err(LayoutError::InsufficientGeometry);
+    }
+    let x = i64::from(area.origin.x)
+        .checked_add(i64::from(gap))
+        .ok_or(LayoutError::ArithmeticOverflow)?;
+    let y = i64::from(area.origin.y)
+        .checked_add(i64::from(gap))
+        .ok_or(LayoutError::ArithmeticOverflow)?;
     Rect::new(
         i32::try_from(x).map_err(|_| LayoutError::ArithmeticOverflow)?,
         i32::try_from(y).map_err(|_| LayoutError::ArithmeticOverflow)?,
         u32::try_from(width).map_err(|_| LayoutError::ArithmeticOverflow)?,
         u32::try_from(height).map_err(|_| LayoutError::ArithmeticOverflow)?,
-    ).map_err(|_| LayoutError::InsufficientGeometry)
+    )
+    .map_err(|_| LayoutError::InsufficientGeometry)
 }
 
 fn contains(area: Rect, candidate: Rect) -> bool {

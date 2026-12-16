@@ -7,8 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use ktile_layouts::{
-    LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
-    BuiltinLayout, LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig,
+    BuiltinLayout, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId,
+    LayoutRequest, LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
+    MaximizedConfig,
 };
 use ktile_model::{
     DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect, RelationKind,
@@ -774,13 +775,35 @@ mod tests {
             let geometry = match &request.config {
                 LayoutConfig::Maximized(config) => {
                     let area = request.bounds.work_area;
-                    let twice = config.outer_gap.checked_mul(2).ok_or(LayoutError::ArithmeticOverflow)?;
+                    let twice = config
+                        .outer_gap
+                        .checked_mul(2)
+                        .ok_or(LayoutError::ArithmeticOverflow)?;
                     Rect::new(
-                        area.origin.x.checked_add(i32::try_from(config.outer_gap).map_err(|_| LayoutError::ArithmeticOverflow)?).ok_or(LayoutError::ArithmeticOverflow)?,
-                        area.origin.y.checked_add(i32::try_from(config.outer_gap).map_err(|_| LayoutError::ArithmeticOverflow)?).ok_or(LayoutError::ArithmeticOverflow)?,
-                        area.size.width.checked_sub(twice).ok_or(LayoutError::InsufficientGeometry)?,
-                        area.size.height.checked_sub(twice).ok_or(LayoutError::InsufficientGeometry)?,
-                    ).map_err(|_| LayoutError::InsufficientGeometry)?
+                        area.origin
+                            .x
+                            .checked_add(
+                                i32::try_from(config.outer_gap)
+                                    .map_err(|_| LayoutError::ArithmeticOverflow)?,
+                            )
+                            .ok_or(LayoutError::ArithmeticOverflow)?,
+                        area.origin
+                            .y
+                            .checked_add(
+                                i32::try_from(config.outer_gap)
+                                    .map_err(|_| LayoutError::ArithmeticOverflow)?,
+                            )
+                            .ok_or(LayoutError::ArithmeticOverflow)?,
+                        area.size
+                            .width
+                            .checked_sub(twice)
+                            .ok_or(LayoutError::InsufficientGeometry)?,
+                        area.size
+                            .height
+                            .checked_sub(twice)
+                            .ok_or(LayoutError::InsufficientGeometry)?,
+                    )
+                    .map_err(|_| LayoutError::InsufficientGeometry)?
                 }
                 _ => match request.config.required_bounds_scope() {
                     BoundsScope::WorkArea => request.bounds.work_area,
@@ -920,19 +943,27 @@ mod tests {
 
     #[test]
     fn built_in_layout_dispatch_updates_desired_but_not_applied_state() {
-        let mut service = CoreDispatcher::with_default_factory(
-            state(),
-            LayoutRegistry::with_builtins().unwrap(),
-        ).unwrap();
-        let events = service.dispatch(CoreCommand::RecomputeLayout {
-            context: LayoutContext {
-                monitor_id: MonitorId(1),
-                workspace_id: WorkspaceId(1),
-            },
-        }).unwrap();
-        assert!(events.iter().any(|event| matches!(event, CoreEvent::LayoutCalculated { .. })));
+        let mut service =
+            CoreDispatcher::with_default_factory(state(), LayoutRegistry::with_builtins().unwrap())
+                .unwrap();
+        let events = service
+            .dispatch(CoreCommand::RecomputeLayout {
+                context: LayoutContext {
+                    monitor_id: MonitorId(1),
+                    workspace_id: WorkspaceId(1),
+                },
+            })
+            .unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|event| matches!(event, CoreEvent::LayoutCalculated { .. }))
+        );
         assert!(service.snapshot().windows[&WindowId(1)].desired.is_some());
-        assert_eq!(service.snapshot().windows[&WindowId(1)].applied, AppliedState::Unknown);
+        assert_eq!(
+            service.snapshot().windows[&WindowId(1)].applied,
+            AppliedState::Unknown
+        );
     }
 
     #[test]
@@ -1438,7 +1469,10 @@ mod tests {
             workspace_id: WorkspaceId(1),
         };
         for (layout, expected) in [
-            ("maximized", LayoutConfig::Maximized(MaximizedConfig { outer_gap: 0 })),
+            (
+                "maximized",
+                LayoutConfig::Maximized(MaximizedConfig { outer_gap: 0 }),
+            ),
             ("fullscreen", LayoutConfig::Fullscreen),
         ] {
             let mut candidate = state();

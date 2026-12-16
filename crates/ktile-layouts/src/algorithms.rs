@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use ktile_model::{GroupId, Ratio, Rect, WindowId};
 
 use crate::{
-    BoundsScope, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId,
-    LayoutRequest, LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
-    MaximizedConfig, StackingGroup, StackingGroupKind, WindowPlacement,
+    BoundsScope, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
+    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig,
+    StackingGroup, StackingGroupKind, WindowPlacement,
 };
 
 /// One of the six built-in layouts. Instances are immutable and can be shared by the Core registry.
@@ -56,14 +56,10 @@ impl LayoutAlgorithm for BuiltinLayout {
     fn calculate(&self, request: &LayoutRequest) -> Result<LayoutResult, LayoutError> {
         request.validate()?;
         match (&request.config, self.id.as_str()) {
-            (LayoutConfig::MasterStack(config), id)
-                if id == orientation_id(config.orientation) =>
-            {
+            (LayoutConfig::MasterStack(config), id) if id == orientation_id(config.orientation) => {
                 calculate_master_stack(request, config)
             }
-            (LayoutConfig::Maximized(config), "maximized") => {
-                calculate_maximized(request, config)
-            }
+            (LayoutConfig::Maximized(config), "maximized") => calculate_maximized(request, config),
             (LayoutConfig::Fullscreen, "fullscreen") => calculate_fullscreen(request),
             _ => Err(LayoutError::ConfigurationMismatch),
         }
@@ -107,7 +103,9 @@ fn calculate_master_stack(
             is_vertical(config.orientation),
         )?;
         for (window, geometry) in ordered.iter().zip(master_slots) {
-            result.placements.push(placement(window, geometry, rank(window, &ordered)?, None));
+            result
+                .placements
+                .push(placement(window, geometry, rank(window, &ordered)?, None));
         }
         result.validate_for(request)?;
         return Ok(result);
@@ -123,7 +121,9 @@ fn calculate_master_stack(
         is_vertical(config.orientation),
     )?;
     for (window, geometry) in master_windows.iter().zip(master_slots) {
-        result.placements.push(placement(window, geometry, rank(window, &ordered)?, None));
+        result
+            .placements
+            .push(placement(window, geometry, rank(window, &ordered)?, None));
     }
 
     let visible_slave_count = slaves.len().min(config.slave_capacity as usize);
@@ -147,7 +147,9 @@ fn calculate_master_stack(
         let primary = members[0];
         let overflow = members.len() > 1;
         let group_id = if overflow {
-            Some(GroupId(u64::try_from(slot).map_err(|_| LayoutError::ArithmeticOverflow)? + 1))
+            Some(GroupId(
+                u64::try_from(slot).map_err(|_| LayoutError::ArithmeticOverflow)? + 1,
+            ))
         } else {
             None
         };
@@ -159,7 +161,9 @@ fn calculate_master_stack(
                     .checked_add(z)
                     .ok_or(LayoutError::ArithmeticOverflow)?;
             }
-            result.placements.push(placement(member, geometry, z, group_id));
+            result
+                .placements
+                .push(placement(member, geometry, z, group_id));
         }
         if let Some(id) = group_id {
             result.stacking_groups.push(StackingGroup {
@@ -188,7 +192,11 @@ fn calculate_maximized(
         placements: Vec::with_capacity(windows.len()),
         stacking_groups: Vec::new(),
     };
-    let group_id = if windows.len() > 1 { Some(GroupId(1)) } else { None };
+    let group_id = if windows.len() > 1 {
+        Some(GroupId(1))
+    } else {
+        None
+    };
     for (index, window) in windows.iter().enumerate() {
         result.placements.push(placement(
             window,
@@ -217,7 +225,11 @@ fn calculate_fullscreen(request: &LayoutRequest) -> Result<LayoutResult, LayoutE
         placements: Vec::with_capacity(windows.len()),
         stacking_groups: Vec::new(),
     };
-    let group_id = if windows.len() > 1 { Some(GroupId(1)) } else { None };
+    let group_id = if windows.len() > 1 {
+        Some(GroupId(1))
+    } else {
+        None
+    };
     for (index, window) in windows.iter().enumerate() {
         result.placements.push(placement(
             window,
@@ -295,12 +307,13 @@ fn inset(area: Rect, gap: u32) -> Result<Rect, LayoutError> {
     .map_err(|_| LayoutError::InsufficientGeometry)
 }
 
-fn split_regions(
-    area: Rect,
-    config: &MasterStackConfig,
-) -> Result<(Rect, Rect), LayoutError> {
+fn split_regions(area: Rect, config: &MasterStackConfig) -> Result<(Rect, Rect), LayoutError> {
     let vertical = is_vertical(config.orientation);
-    let total = if vertical { area.size.width } else { area.size.height };
+    let total = if vertical {
+        area.size.width
+    } else {
+        area.size.height
+    };
     let usable = total
         .checked_sub(config.inner_gap)
         .ok_or(LayoutError::InsufficientGeometry)?;
@@ -319,24 +332,44 @@ fn split_regions(
     let (master_x, master_y, master_w, master_h, slave_x, slave_y, slave_w, slave_h) =
         match config.orientation {
             MasterStackOrientation::VerticalLeft => (
-                i64::from(area.origin.x), i64::from(area.origin.y), master, area.size.height,
-                i64::from(area.origin.x) + i64::from(master) + gap, i64::from(area.origin.y),
-                slave, area.size.height,
+                i64::from(area.origin.x),
+                i64::from(area.origin.y),
+                master,
+                area.size.height,
+                i64::from(area.origin.x) + i64::from(master) + gap,
+                i64::from(area.origin.y),
+                slave,
+                area.size.height,
             ),
             MasterStackOrientation::VerticalRight => (
-                i64::from(area.origin.x) + i64::from(slave) + gap, i64::from(area.origin.y),
-                master, area.size.height, i64::from(area.origin.x), i64::from(area.origin.y),
-                slave, area.size.height,
+                i64::from(area.origin.x) + i64::from(slave) + gap,
+                i64::from(area.origin.y),
+                master,
+                area.size.height,
+                i64::from(area.origin.x),
+                i64::from(area.origin.y),
+                slave,
+                area.size.height,
             ),
             MasterStackOrientation::HorizontalTop => (
-                i64::from(area.origin.x), i64::from(area.origin.y), area.size.width, master,
-                i64::from(area.origin.x), i64::from(area.origin.y) + i64::from(master) + gap,
-                area.size.width, slave,
+                i64::from(area.origin.x),
+                i64::from(area.origin.y),
+                area.size.width,
+                master,
+                i64::from(area.origin.x),
+                i64::from(area.origin.y) + i64::from(master) + gap,
+                area.size.width,
+                slave,
             ),
             MasterStackOrientation::HorizontalBottom => (
-                i64::from(area.origin.x), i64::from(area.origin.y) + i64::from(slave) + gap,
-                area.size.width, master, i64::from(area.origin.x), i64::from(area.origin.y),
-                area.size.width, slave,
+                i64::from(area.origin.x),
+                i64::from(area.origin.y) + i64::from(slave) + gap,
+                area.size.width,
+                master,
+                i64::from(area.origin.x),
+                i64::from(area.origin.y),
+                area.size.width,
+                slave,
             ),
         };
     Ok((
@@ -356,17 +389,28 @@ fn allocate_slots(
         return Ok(Vec::new());
     }
     let count = u32::try_from(windows.len()).map_err(|_| LayoutError::ArithmeticOverflow)?;
-    let total = if vertical { area.size.height } else { area.size.width };
+    let total = if vertical {
+        area.size.height
+    } else {
+        area.size.width
+    };
     let gaps = gap
         .checked_mul(count.saturating_sub(1))
         .ok_or(LayoutError::ArithmeticOverflow)?;
-    let available = total.checked_sub(gaps).ok_or(LayoutError::InsufficientGeometry)?;
+    let available = total
+        .checked_sub(gaps)
+        .ok_or(LayoutError::InsufficientGeometry)?;
     if available < count {
         return Err(LayoutError::InsufficientGeometry);
     }
     let weights: Vec<Ratio> = windows
         .iter()
-        .map(|window| proportions.get(&window.id).copied().unwrap_or(Ratio::new(1, 1).expect("unit ratio")))
+        .map(|window| {
+            proportions
+                .get(&window.id)
+                .copied()
+                .unwrap_or(Ratio::new(1, 1).expect("unit ratio"))
+        })
         .collect();
     let lengths = weighted_lengths(available, &weights)?;
     let mut offset = 0u32;
@@ -388,9 +432,13 @@ fn allocate_slots(
             )?
         };
         slots.push(geometry);
-        offset = offset.checked_add(length).ok_or(LayoutError::ArithmeticOverflow)?;
+        offset = offset
+            .checked_add(length)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
         if slots.len() < windows.len() {
-            offset = offset.checked_add(gap).ok_or(LayoutError::ArithmeticOverflow)?;
+            offset = offset
+                .checked_add(gap)
+                .ok_or(LayoutError::ArithmeticOverflow)?;
         }
     }
     Ok(slots)
@@ -415,7 +463,9 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
         let scaled = u128::from(weight.numerator())
             .checked_mul(common_denominator / u128::from(weight.denominator()))
             .ok_or(LayoutError::ArithmeticOverflow)?;
-        sum = sum.checked_add(scaled).ok_or(LayoutError::ArithmeticOverflow)?;
+        sum = sum
+            .checked_add(scaled)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
         numerators.push(scaled);
     }
     let mut lengths = Vec::with_capacity(weights.len());
@@ -426,7 +476,9 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
             .ok_or(LayoutError::ArithmeticOverflow)?
             / sum;
         let pixels = u32::try_from(pixels).map_err(|_| LayoutError::ArithmeticOverflow)?;
-        allocated = allocated.checked_add(pixels).ok_or(LayoutError::ArithmeticOverflow)?;
+        allocated = allocated
+            .checked_add(pixels)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
         lengths.push(pixels);
     }
     let mut remainder = total
@@ -436,7 +488,9 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
         if remainder == 0 {
             break;
         }
-        *length = length.checked_add(1).ok_or(LayoutError::ArithmeticOverflow)?;
+        *length = length
+            .checked_add(1)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
         remainder -= 1;
     }
     if remainder != 0 || lengths.contains(&0) {
@@ -468,7 +522,7 @@ fn checked_rect(x: i64, y: i64, width: u32, height: u32) -> Result<Rect, LayoutE
 mod tests {
     use super::*;
     use crate::{LayoutBounds, LayoutWindow};
-    use ktile_model::{SizeConstraints};
+    use ktile_model::SizeConstraints;
 
     fn request(id: &str, config: LayoutConfig, count: u64) -> LayoutRequest {
         LayoutRequest {
@@ -508,7 +562,10 @@ mod tests {
             ("vertical-left", MasterStackOrientation::VerticalLeft),
             ("vertical-right", MasterStackOrientation::VerticalRight),
             ("horizontal-top", MasterStackOrientation::HorizontalTop),
-            ("horizontal-bottom", MasterStackOrientation::HorizontalBottom),
+            (
+                "horizontal-bottom",
+                MasterStackOrientation::HorizontalBottom,
+            ),
         ] {
             let req = request(id, master(orientation), 4);
             let result = BuiltinLayout::new(id).unwrap().calculate(&req).unwrap();
@@ -519,15 +576,32 @@ mod tests {
 
     #[test]
     fn overflow_is_cyclic_and_grouped_per_slot_with_primary_in_front() {
-        let req = request("vertical-left", master(MasterStackOrientation::VerticalLeft), 6);
-        let result = BuiltinLayout::new("vertical-left").unwrap().calculate(&req).unwrap();
+        let req = request(
+            "vertical-left",
+            master(MasterStackOrientation::VerticalLeft),
+            6,
+        );
+        let result = BuiltinLayout::new("vertical-left")
+            .unwrap()
+            .calculate(&req)
+            .unwrap();
         assert_eq!(result.stacking_groups.len(), 2);
         for group in &result.stacking_groups {
             assert_eq!(group.members.len(), 3);
             let primary = group.members[0];
-            let primary_z = result.placements.iter().find(|p| p.window_id == primary).unwrap().z_order;
+            let primary_z = result
+                .placements
+                .iter()
+                .find(|p| p.window_id == primary)
+                .unwrap()
+                .z_order;
             for member in group.members.iter().skip(1) {
-                let member_z = result.placements.iter().find(|p| p.window_id == *member).unwrap().z_order;
+                let member_z = result
+                    .placements
+                    .iter()
+                    .find(|p| p.window_id == *member)
+                    .unwrap()
+                    .z_order;
                 assert!(primary_z > member_z);
             }
         }
@@ -535,25 +609,52 @@ mod tests {
 
     #[test]
     fn maximized_insets_work_area_and_fullscreen_uses_screen_bounds() {
-        let max = request("maximized", LayoutConfig::Maximized(MaximizedConfig { outer_gap: 5 }), 2);
-        let max_result = BuiltinLayout::new("maximized").unwrap().calculate(&max).unwrap();
-        assert!(max_result.placements.iter().all(|p| p.geometry == Rect::new(5, 45, 1190, 850).unwrap()));
+        let max = request(
+            "maximized",
+            LayoutConfig::Maximized(MaximizedConfig { outer_gap: 5 }),
+            2,
+        );
+        let max_result = BuiltinLayout::new("maximized")
+            .unwrap()
+            .calculate(&max)
+            .unwrap();
+        assert!(
+            max_result
+                .placements
+                .iter()
+                .all(|p| p.geometry == Rect::new(5, 45, 1190, 850).unwrap())
+        );
 
         let full = request("fullscreen", LayoutConfig::Fullscreen, 2);
-        let full_result = BuiltinLayout::new("fullscreen").unwrap().calculate(&full).unwrap();
-        assert!(full_result.placements.iter().all(|p| p.geometry == Rect::new(0, 0, 1200, 900).unwrap()));
+        let full_result = BuiltinLayout::new("fullscreen")
+            .unwrap()
+            .calculate(&full)
+            .unwrap();
+        assert!(
+            full_result
+                .placements
+                .iter()
+                .all(|p| p.geometry == Rect::new(0, 0, 1200, 900).unwrap())
+        );
     }
 
     #[test]
     fn weighted_allocation_is_exact_and_deterministic() {
         let values = [Ratio::new(1, 3).unwrap(), Ratio::new(2, 3).unwrap()];
         assert_eq!(weighted_lengths(101, &values).unwrap(), vec![34, 67]);
-        assert_eq!(weighted_lengths(101, &values).unwrap(), weighted_lengths(101, &values).unwrap());
+        assert_eq!(
+            weighted_lengths(101, &values).unwrap(),
+            weighted_lengths(101, &values).unwrap()
+        );
     }
 
     #[test]
     fn impossible_outer_gap_returns_an_explicit_error() {
-        let req = request("maximized", LayoutConfig::Maximized(MaximizedConfig { outer_gap: 500 }), 1);
+        let req = request(
+            "maximized",
+            LayoutConfig::Maximized(MaximizedConfig { outer_gap: 500 }),
+            1,
+        );
         assert_eq!(
             BuiltinLayout::new("maximized").unwrap().calculate(&req),
             Err(LayoutError::InsufficientGeometry)
@@ -563,7 +664,10 @@ mod tests {
     #[test]
     fn empty_input_is_a_valid_empty_result() {
         let req = request("fullscreen", LayoutConfig::Fullscreen, 0);
-        let result = BuiltinLayout::new("fullscreen").unwrap().calculate(&req).unwrap();
+        let result = BuiltinLayout::new("fullscreen")
+            .unwrap()
+            .calculate(&req)
+            .unwrap();
         assert!(result.placements.is_empty());
         assert!(result.stacking_groups.is_empty());
     }
