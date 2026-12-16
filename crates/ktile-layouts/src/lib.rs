@@ -683,7 +683,7 @@ mod tests {
 
     #[test]
     fn maximized_requires_one_matching_group_for_multiple_windows() {
-        let req = request(LayoutConfig::Maximized);
+        let req = request(LayoutConfig::Maximized(MaximizedConfig::default()));
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
             placements: vec![placement(1, 0, 1200, 0, 0), placement(2, 0, 1200, 1, 1)],
