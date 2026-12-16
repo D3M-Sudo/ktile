@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use ktile_layouts::{
     LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
-    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
+    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig, BuiltinLayout,
 };
 use ktile_model::{
     DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect, RelationKind,
@@ -154,6 +154,15 @@ pub struct LayoutRegistry {
 impl LayoutRegistry {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Build a registry containing all six supported v1 layout algorithms.
+    pub fn with_builtins() -> Result<Self, CoreError> {
+        let mut registry = Self::new();
+        for algorithm in BuiltinLayout::all() {
+            registry.register(algorithm.id().clone(), Arc::new(algorithm))?;
+        }
+        Ok(registry)
     }
 
     pub fn register(
@@ -334,7 +343,7 @@ impl LayoutRequestFactory for DefaultLayoutRequestFactory {
                 inner_gap,
                 outer_gap,
             }),
-            "maximized" => LayoutConfig::Maximized,
+            "maximized" => LayoutConfig::Maximized(MaximizedConfig { outer_gap }),
             "fullscreen" => LayoutConfig::Fullscreen,
             _ => return Err(CoreError::UnsupportedLayoutConfiguration(layout_id)),
         };
@@ -767,7 +776,7 @@ mod tests {
                 BoundsScope::Screen => request.bounds.screen_bounds,
             };
             let kind = match &request.config {
-                LayoutConfig::Maximized => StackingGroupKind::Maximized,
+                LayoutConfig::Maximized(_) => StackingGroupKind::Maximized,
                 LayoutConfig::Fullscreen => StackingGroupKind::Fullscreen,
                 LayoutConfig::MasterStack(_) => StackingGroupKind::Overflow,
             };
@@ -1383,7 +1392,7 @@ mod tests {
             workspace_id: WorkspaceId(1),
         };
         for (layout, expected) in [
-            ("maximized", LayoutConfig::Maximized),
+            ("maximized", LayoutConfig::Maximized(MaximizedConfig { outer_gap: 0 })),
             ("fullscreen", LayoutConfig::Fullscreen),
         ] {
             let mut candidate = state();
