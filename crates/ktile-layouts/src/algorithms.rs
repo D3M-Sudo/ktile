@@ -448,7 +448,9 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
         return Ok(Vec::new());
     }
     let count = u32::try_from(weights.len()).map_err(|_| LayoutError::ArithmeticOverflow)?;
-    let distributable = total.checked_sub(count).ok_or(LayoutError::InsufficientGeometry)?;
+    let distributable = total
+        .checked_sub(count)
+        .ok_or(LayoutError::InsufficientGeometry)?;
 
     let mut common_denominator = 1u128;
     for weight in weights {
@@ -466,7 +468,9 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
         let scaled = u128::from(weight.numerator())
             .checked_mul(common_denominator / u128::from(weight.denominator()))
             .ok_or(LayoutError::ArithmeticOverflow)?;
-        sum = sum.checked_add(scaled).ok_or(LayoutError::ArithmeticOverflow)?;
+        sum = sum
+            .checked_add(scaled)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
         numerators.push(scaled);
     }
 
@@ -478,8 +482,14 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
             .ok_or(LayoutError::ArithmeticOverflow)?
             / sum;
         let pixels = u32::try_from(pixels).map_err(|_| LayoutError::ArithmeticOverflow)?;
-        allocated = allocated.checked_add(pixels).ok_or(LayoutError::ArithmeticOverflow)?;
-        lengths.push(pixels.checked_add(1).ok_or(LayoutError::ArithmeticOverflow)?);
+        allocated = allocated
+            .checked_add(pixels)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
+        lengths.push(
+            pixels
+                .checked_add(1)
+                .ok_or(LayoutError::ArithmeticOverflow)?,
+        );
     }
 
     // Deterministic remainder policy: distribute leftover pixels in stable input order.
@@ -490,7 +500,9 @@ fn weighted_lengths(total: u32, weights: &[Ratio]) -> Result<Vec<u32>, LayoutErr
         if remainder == 0 {
             break;
         }
-        *length = length.checked_add(1).ok_or(LayoutError::ArithmeticOverflow)?;
+        *length = length
+            .checked_add(1)
+            .ok_or(LayoutError::ArithmeticOverflow)?;
         remainder -= 1;
     }
     if remainder != 0 {
@@ -643,10 +655,17 @@ mod tests {
         let values = [Ratio::new(1, 3).unwrap(), Ratio::new(2, 3).unwrap()];
         assert_eq!(weighted_lengths(101, &values).unwrap(), vec![34, 67]);
         assert_eq!(
-            weighted_lengths(2, &[Ratio::new(1, 100).unwrap(), Ratio::new(99, 100).unwrap()]).unwrap(),
+            weighted_lengths(
+                2,
+                &[Ratio::new(1, 100).unwrap(), Ratio::new(99, 100).unwrap()]
+            )
+            .unwrap(),
             vec![1, 1]
         );
-        assert_eq!(weighted_lengths(1, &values), Err(LayoutError::InsufficientGeometry));
+        assert_eq!(
+            weighted_lengths(1, &values),
+            Err(LayoutError::InsufficientGeometry)
+        );
         assert_eq!(
             weighted_lengths(101, &values).unwrap(),
             weighted_lengths(101, &values).unwrap()
