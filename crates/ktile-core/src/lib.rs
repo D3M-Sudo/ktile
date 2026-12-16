@@ -772,76 +772,7 @@ mod tests {
             if self.fail {
                 return Err(LayoutError::InvalidConfig);
             }
-            let geometry = match &request.config {
-                LayoutConfig::Maximized(config) => {
-                    let area = request.bounds.work_area;
-                    let twice = config
-                        .outer_gap
-                        .checked_mul(2)
-                        .ok_or(LayoutError::ArithmeticOverflow)?;
-                    Rect::new(
-                        area.origin
-                            .x
-                            .checked_add(
-                                i32::try_from(config.outer_gap)
-                                    .map_err(|_| LayoutError::ArithmeticOverflow)?,
-                            )
-                            .ok_or(LayoutError::ArithmeticOverflow)?,
-                        area.origin
-                            .y
-                            .checked_add(
-                                i32::try_from(config.outer_gap)
-                                    .map_err(|_| LayoutError::ArithmeticOverflow)?,
-                            )
-                            .ok_or(LayoutError::ArithmeticOverflow)?,
-                        area.size
-                            .width
-                            .checked_sub(twice)
-                            .ok_or(LayoutError::InsufficientGeometry)?,
-                        area.size
-                            .height
-                            .checked_sub(twice)
-                            .ok_or(LayoutError::InsufficientGeometry)?,
-                    )
-                    .map_err(|_| LayoutError::InsufficientGeometry)?
-                }
-                _ => match request.config.required_bounds_scope() {
-                    BoundsScope::WorkArea => request.bounds.work_area,
-                    BoundsScope::Screen => request.bounds.screen_bounds,
-                },
-            };
-            let kind = match &request.config {
-                LayoutConfig::Maximized(_) => StackingGroupKind::Maximized,
-                LayoutConfig::Fullscreen => StackingGroupKind::Fullscreen,
-                LayoutConfig::MasterStack(_) => StackingGroupKind::Overflow,
-            };
-            let group_id = GroupId(900);
-            let placements: Vec<_> = request
-                .windows
-                .iter()
-                .enumerate()
-                .map(|(index, window)| WindowPlacement {
-                    window_id: window.id,
-                    geometry,
-                    logical_order: window.logical_order,
-                    z_order: u32::try_from(index).unwrap(),
-                    stacking_group: (request.windows.len() > 1).then_some(group_id),
-                })
-                .collect();
-            let stacking_groups = if request.windows.len() > 1 {
-                vec![StackingGroup {
-                    id: group_id,
-                    kind,
-                    members: request.windows.iter().map(|window| window.id).collect(),
-                }]
-            } else {
-                vec![]
-            };
-            Ok(LayoutResult {
-                bounds_scope: request.config.required_bounds_scope(),
-                placements,
-                stacking_groups,
-            })
+            BuiltinLayout::new(request.layout_id.as_str())?.calculate(request)
         }
     }
 
