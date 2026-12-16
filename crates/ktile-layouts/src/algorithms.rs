@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use ktile_model::{GroupId, Ratio, Rect, WindowId};
 
 use crate::{
-    BoundsScope, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
+    BoundsScope, LayoutAlgorithm, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
     LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig,
     StackingGroup, StackingGroupKind, WindowPlacement,
 };
