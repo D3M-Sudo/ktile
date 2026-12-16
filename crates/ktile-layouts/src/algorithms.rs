@@ -1,6 +1,6 @@
 //! Deterministic, backend-independent implementations of Ktile's six v1 layouts.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use ktile_model::{GroupId, Ratio, Rect, WindowId};
 
@@ -107,7 +107,7 @@ fn calculate_master_stack(
             is_vertical(config.orientation),
         )?;
         for (window, geometry) in ordered.iter().zip(master_slots) {
-            result.placements.push(placement(window, geometry, rank(window, &ordered), None));
+            result.placements.push(placement(window, geometry, rank(window, &ordered)?, None));
         }
         result.validate_for(request)?;
         return Ok(result);
@@ -123,7 +123,7 @@ fn calculate_master_stack(
         is_vertical(config.orientation),
     )?;
     for (window, geometry) in master_windows.iter().zip(master_slots) {
-        result.placements.push(placement(window, geometry, rank(window, &ordered), None));
+        result.placements.push(placement(window, geometry, rank(window, &ordered)?, None));
     }
 
     let visible_slave_count = slaves.len().min(config.slave_capacity as usize);
@@ -152,7 +152,7 @@ fn calculate_master_stack(
             None
         };
         for member in &members {
-            let mut z = rank(member, &ordered);
+            let mut z = rank(member, &ordered)?;
             if *member == primary && overflow {
                 z = u32::try_from(ordered.len())
                     .map_err(|_| LayoutError::ArithmeticOverflow)?
@@ -252,12 +252,12 @@ fn placement(
     }
 }
 
-fn rank(window: &LayoutWindow, ordered: &[LayoutWindow]) -> u32 {
-    ordered
+fn rank(window: &LayoutWindow, ordered: &[LayoutWindow]) -> Result<u32, LayoutError> {
+    let index = ordered
         .iter()
         .position(|candidate| candidate.id == window.id)
-        .and_then(|index| u32::try_from(index).ok())
-        .unwrap_or(u32::MAX)
+        .ok_or(LayoutError::UnexpectedPlacement)?;
+    u32::try_from(index).map_err(|_| LayoutError::ArithmeticOverflow)
 }
 
 fn is_vertical(orientation: MasterStackOrientation) -> bool {
@@ -388,10 +388,10 @@ fn allocate_slots(
             )?
         };
         slots.push(geometry);
-        offset = offset
-            .checked_add(length)
-            .and_then(|value| value.checked_add(gap))
-            .ok_or(LayoutError::ArithmeticOverflow)?;
+        offset = offset.checked_add(length).ok_or(LayoutError::ArithmeticOverflow)?;
+        if slots.len() < windows.len() {
+            offset = offset.checked_add(gap).ok_or(LayoutError::ArithmeticOverflow)?;
+        }
     }
     Ok(slots)
 }
