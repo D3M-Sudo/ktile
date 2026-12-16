@@ -743,7 +743,7 @@ mod tests {
 
     #[test]
     fn accidental_overlap_is_rejected() {
-        let req = request(LayoutConfig::Maximized);
+        let req = request(LayoutConfig::Maximized(MaximizedConfig::default()));
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
             placements: vec![placement(1, 0, 700, 0, 0), placement(2, 600, 600, 1, 1)],
@@ -757,7 +757,7 @@ mod tests {
 
     #[test]
     fn stacking_group_requires_shared_geometry() {
-        let req = request(LayoutConfig::Maximized);
+        let req = request(LayoutConfig::Maximized(MaximizedConfig::default()));
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
             placements: vec![
@@ -790,7 +790,7 @@ mod tests {
 
     #[test]
     fn placement_constraints_are_enforced() {
-        let mut req = request(LayoutConfig::Maximized);
+        let mut req = request(LayoutConfig::Maximized(MaximizedConfig::default()));
         req.windows[0].constraints.min = Some(Size::new(700, 500).unwrap());
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
@@ -826,7 +826,7 @@ mod tests {
 
     #[test]
     fn maximized_single_window_must_fill_work_area() {
-        let mut req = request(LayoutConfig::Maximized);
+        let mut req = request(LayoutConfig::Maximized(MaximizedConfig::default()));
         req.windows.truncate(1);
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
