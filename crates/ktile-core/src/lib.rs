@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use ktile_layouts::{
     LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
-    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig, BuiltinLayout,
+    BuiltinLayout, LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig,
 };
 use ktile_model::{
     DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect, RelationKind,
@@ -771,9 +771,21 @@ mod tests {
             if self.fail {
                 return Err(LayoutError::InvalidConfig);
             }
-            let geometry = match request.config.required_bounds_scope() {
-                BoundsScope::WorkArea => request.bounds.work_area,
-                BoundsScope::Screen => request.bounds.screen_bounds,
+            let geometry = match &request.config {
+                LayoutConfig::Maximized(config) => {
+                    let area = request.bounds.work_area;
+                    let twice = config.outer_gap.checked_mul(2).ok_or(LayoutError::ArithmeticOverflow)?;
+                    Rect::new(
+                        area.origin.x.checked_add(i32::try_from(config.outer_gap).map_err(|_| LayoutError::ArithmeticOverflow)?).ok_or(LayoutError::ArithmeticOverflow)?,
+                        area.origin.y.checked_add(i32::try_from(config.outer_gap).map_err(|_| LayoutError::ArithmeticOverflow)?).ok_or(LayoutError::ArithmeticOverflow)?,
+                        area.size.width.checked_sub(twice).ok_or(LayoutError::InsufficientGeometry)?,
+                        area.size.height.checked_sub(twice).ok_or(LayoutError::InsufficientGeometry)?,
+                    ).map_err(|_| LayoutError::InsufficientGeometry)?
+                }
+                _ => match request.config.required_bounds_scope() {
+                    BoundsScope::WorkArea => request.bounds.work_area,
+                    BoundsScope::Screen => request.bounds.screen_bounds,
+                },
             };
             let kind = match &request.config {
                 LayoutConfig::Maximized(_) => StackingGroupKind::Maximized,
@@ -887,6 +899,40 @@ mod tests {
             .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail }))
             .unwrap();
         CoreDispatcher::with_default_factory(state, registry).unwrap()
+    }
+
+    #[test]
+    fn built_in_registry_exposes_exactly_six_v1_layouts() {
+        let registry = LayoutRegistry::with_builtins().unwrap();
+        for id in [
+            "vertical-left",
+            "vertical-right",
+            "horizontal-top",
+            "horizontal-bottom",
+            "maximized",
+            "fullscreen",
+        ] {
+            let layout_id = LayoutId::new(id).unwrap();
+            assert_eq!(registry.resolve(&layout_id).unwrap().id(), &layout_id);
+        }
+        assert_eq!(registry.algorithms.len(), 6);
+    }
+
+    #[test]
+    fn built_in_layout_dispatch_updates_desired_but_not_applied_state() {
+        let mut service = CoreDispatcher::with_default_factory(
+            state(),
+            LayoutRegistry::with_builtins().unwrap(),
+        ).unwrap();
+        let events = service.dispatch(CoreCommand::RecomputeLayout {
+            context: LayoutContext {
+                monitor_id: MonitorId(1),
+                workspace_id: WorkspaceId(1),
+            },
+        }).unwrap();
+        assert!(events.iter().any(|event| matches!(event, CoreEvent::LayoutCalculated { .. })));
+        assert!(service.snapshot().windows[&WindowId(1)].desired.is_some());
+        assert_eq!(service.snapshot().windows[&WindowId(1)].applied, AppliedState::Unknown);
     }
 
     #[test]
