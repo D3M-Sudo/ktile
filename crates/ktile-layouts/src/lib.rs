@@ -2,7 +2,10 @@
 //!
 //! This crate contains pure layout algorithms and validated contracts, with no window-management I/O.
 
-mod algorithms;\npub use algorithms::BuiltinLayout;\n\nuse ktile_model::{GroupId, Ratio, Rect, SizeConstraints, WindowId};
+mod algorithms;
+pub use algorithms::BuiltinLayout;
+
+use ktile_model::{GroupId, Ratio, Rect, SizeConstraints, WindowId};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
