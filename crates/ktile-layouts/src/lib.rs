@@ -1,8 +1,8 @@
 //! Backend-independent, validated contracts for layout algorithms.
 //!
-//! This crate contains no concrete layout algorithm and performs no window-management I/O.
+//! This crate contains pure layout algorithms and validated contracts, with no window-management I/O.
 
-use ktile_model::{GroupId, Ratio, Rect, SizeConstraints, WindowId};
+mod algorithms;\npub use algorithms::BuiltinLayout;\n\nuse ktile_model::{GroupId, Ratio, Rect, SizeConstraints, WindowId};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -632,7 +632,7 @@ mod tests {
 
     #[test]
     fn bounds_require_work_area_inside_screen() {
-        let mut req = request(LayoutConfig::Maximized);
+        let mut req = request(LayoutConfig::Maximized(MaximizedConfig::default()));
         req.bounds.work_area = Rect::new(0, 0, 1300, 900).unwrap();
         assert_eq!(req.validate(), Err(LayoutError::WorkAreaOutsideScreen));
     }
