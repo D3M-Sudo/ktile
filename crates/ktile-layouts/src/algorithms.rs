@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use ktile_model::{GroupId, Ratio, Rect, WindowId};
 
 use crate::{
-    BoundsScope, LayoutAlgorithm, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
-    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig,
-    StackingGroup, StackingGroupKind, WindowPlacement,
+    BoundsScope, LayoutAlgorithm, LayoutConfig, LayoutError, LayoutId, LayoutRequest, LayoutResult,
+    LayoutWindow, MasterStackConfig, MasterStackOrientation, MaximizedConfig, StackingGroup,
+    StackingGroupKind, WindowPlacement,
 };
 
 /// One of the six built-in layouts. Instances are immutable and can be shared by the Core registry.
