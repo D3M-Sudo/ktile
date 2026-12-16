@@ -868,19 +868,24 @@ mod tests {
             let mut service = CoreDispatcher::with_default_factory(
                 state(),
                 LayoutRegistry::with_builtins().unwrap(),
-            ).unwrap();
+            )
+            .unwrap();
             let context = LayoutContext {
                 monitor_id: MonitorId(1),
                 workspace_id: WorkspaceId(1),
             };
-            let events = service.dispatch(CoreCommand::SelectLayout {
-                context,
-                layout_id: LayoutId::new(name).unwrap(),
-            }).unwrap();
-            assert!(events.iter().any(|event| matches!(
-                event,
-                CoreEvent::LayoutCalculated { .. }
-            )), "layout {name} must calculate through Core");
+            let events = service
+                .dispatch(CoreCommand::SelectLayout {
+                    context,
+                    layout_id: LayoutId::new(name).unwrap(),
+                })
+                .unwrap();
+            assert!(
+                events
+                    .iter()
+                    .any(|event| matches!(event, CoreEvent::LayoutCalculated { .. })),
+                "layout {name} must calculate through Core"
+            );
             assert!(service.snapshot().windows[&WindowId(1)].desired.is_some());
             assert_eq!(
                 service.snapshot().windows[&WindowId(1)].applied,
