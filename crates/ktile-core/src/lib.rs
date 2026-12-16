@@ -856,6 +856,40 @@ mod tests {
     }
 
     #[test]
+    fn every_builtin_layout_can_be_selected_and_calculated_by_core() {
+        for name in [
+            "vertical-left",
+            "vertical-right",
+            "horizontal-top",
+            "horizontal-bottom",
+            "maximized",
+            "fullscreen",
+        ] {
+            let mut service = CoreDispatcher::with_default_factory(
+                state(),
+                LayoutRegistry::with_builtins().unwrap(),
+            ).unwrap();
+            let context = LayoutContext {
+                monitor_id: MonitorId(1),
+                workspace_id: WorkspaceId(1),
+            };
+            let events = service.dispatch(CoreCommand::SelectLayout {
+                context,
+                layout_id: LayoutId::new(name).unwrap(),
+            }).unwrap();
+            assert!(events.iter().any(|event| matches!(
+                event,
+                CoreEvent::LayoutCalculated { .. }
+            )), "layout {name} must calculate through Core");
+            assert!(service.snapshot().windows[&WindowId(1)].desired.is_some());
+            assert_eq!(
+                service.snapshot().windows[&WindowId(1)].applied,
+                AppliedState::Unknown
+            );
+        }
+    }
+
+    #[test]
     fn built_in_registry_exposes_exactly_six_v1_layouts() {
         let registry = LayoutRegistry::with_builtins().unwrap();
         for id in [
