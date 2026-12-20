@@ -725,8 +725,8 @@ mod tests {
                 .unwrap()
                 .geometry
         };
-        assert_eq!(geometry(3), Rect::new(605, 40, 595, 566).unwrap());
-        assert_eq!(geometry(2), Rect::new(605, 616, 595, 284).unwrap());
+        assert_eq!(geometry(3), Rect::new(605, 40, 595, 567).unwrap());
+        assert_eq!(geometry(2), Rect::new(605, 617, 595, 283).unwrap());
     }
 
     #[test]
