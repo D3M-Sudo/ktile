@@ -752,8 +752,8 @@ pub trait CoreService {
 mod tests {
     use super::*;
     use ktile_model::{
-        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry,
-        MonitorPreferences, ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
+        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry, MonitorPreferences,
+        ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
         WindowClassification, Workspace, WorkspacePreferences,
     };
 
