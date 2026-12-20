@@ -700,6 +700,57 @@ mod tests {
     }
 
     #[test]
+    fn per_window_weights_follow_window_ids_after_reordering() {
+        let mut config = master(MasterStackOrientation::VerticalLeft);
+        let LayoutConfig::MasterStack(ref mut options) = config else {
+            unreachable!()
+        };
+        options.slave_proportions = BTreeMap::from([
+            (WindowId(2), Ratio::new(1, 3).unwrap()),
+            (WindowId(3), Ratio::new(2, 3).unwrap()),
+        ]);
+        let mut req = request("vertical-left", config, 3);
+        req.windows[1].logical_order = 2;
+        req.windows[2].logical_order = 1;
+
+        let result = BuiltinLayout::new("vertical-left")
+            .unwrap()
+            .calculate(&req)
+            .unwrap();
+        let geometry = |id| {
+            result
+                .placements
+                .iter()
+                .find(|placement| placement.window_id == WindowId(id))
+                .unwrap()
+                .geometry
+        };
+        assert_eq!(geometry(3), Rect::new(605, 40, 595, 566).unwrap());
+        assert_eq!(geometry(2), Rect::new(605, 616, 595, 284).unwrap());
+    }
+
+    #[test]
+    fn directional_outer_gap_is_applied_once_around_work_area() {
+        let mut config = master(MasterStackOrientation::VerticalLeft);
+        let LayoutConfig::MasterStack(ref mut options) = config else {
+            unreachable!()
+        };
+        options.outer_gap = 5;
+        let req = request("vertical-left", config, 2);
+        let result = BuiltinLayout::new("vertical-left")
+            .unwrap()
+            .calculate(&req)
+            .unwrap();
+        let master_geometry = result
+            .placements
+            .iter()
+            .find(|placement| placement.window_id == WindowId(1))
+            .unwrap()
+            .geometry;
+        assert_eq!(master_geometry, Rect::new(5, 45, 592, 850).unwrap());
+    }
+
+    #[test]
     fn weighted_allocation_is_exact_and_deterministic() {
         let values = [Ratio::new(1, 3).unwrap(), Ratio::new(2, 3).unwrap()];
         assert_eq!(weighted_lengths(101, &values).unwrap(), vec![34, 67]);
