@@ -1,6 +1,6 @@
 # M2-T04b — Six required Cortile-compatible layout behaviors
 
-- **Status:** implementation in progress on `feature/m2-t04b-layout-algorithms`; final acceptance pending review and CI.
+- **Status:** complete on `development` through PR #39.
 - **Target integration branch:** `development`.
 - **Implementation branch:** `feature/m2-t04b-layout-algorithms` (created from the approved `development` baseline after explicit implementation authorization).
 - **Prerequisites:** M2-T01 through M2-T04a accepted and integrated on `development`.
@@ -203,7 +203,7 @@ These checks do not prove compatibility with a real Cinnamon/Muffin session; tha
 ## 9. Task boundaries and status
 
 - M2-T04a is complete and integrated by PR #36. Its merge commit is `4acea5fee8343829ad0efd31a380cd8728d8e4f6`; post-merge CI run [49325988485](https://github.com/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable and Fedora.
-- M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`. The six built-ins, Core registration path, typed Maximized gap, geometry validation and integration tests are implemented on that branch; final acceptance remains gated on full CI, review, merge and post-merge verification.
+- M2-T04b was integrated by PR #39 (merge commit `c3c7dd01d0f92f903c4bad38602ba5a6ce711102`). Final-head CI run [50564806591](https://github.com/D3M-Sudo/ktile/actions/runs/50564806591) and post-merge CI run [50565128266](https://github.com/D3M-Sudo/ktile/actions/runs/50565128266) passed on Ubuntu 24.04, Debian Stable and Fedora. The post-merge run verifies the exact merge commit. All six built-ins, canonical Core registration, geometry validation and integration tests are accepted. F-02 remains assigned to M2-T05; no testing/main promotion is included.
 - F-02 sticky-window cross-workspace semantics remains open and assigned to M2-T05.
 - M2-T05 remains responsible for broader geometric hardening and sticky semantics.
 - M2-T06 remains responsible for cumulative audit and milestone closure.
