@@ -323,13 +323,17 @@ impl LayoutResult {
                     let primary = actual
                         .get(&expected_members[0])
                         .ok_or(LayoutError::InvalidStackingGroup)?;
+                    let mut previous_overflow_z = None;
                     for overflow_id in expected_members.iter().skip(1) {
                         let overflow = actual
                             .get(overflow_id)
                             .ok_or(LayoutError::InvalidStackingGroup)?;
-                        if primary.z_order <= overflow.z_order {
+                        if primary.z_order <= overflow.z_order
+                            || previous_overflow_z.is_some_and(|previous| previous >= overflow.z_order)
+                        {
                             return Err(LayoutError::InvalidStackingGroup);
                         }
+                        previous_overflow_z = Some(overflow.z_order);
                     }
                 }
             }
