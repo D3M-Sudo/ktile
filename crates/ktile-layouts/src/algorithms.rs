@@ -705,7 +705,10 @@ mod tests {
             ("vertical-left", MasterStackOrientation::VerticalLeft),
             ("vertical-right", MasterStackOrientation::VerticalRight),
             ("horizontal-top", MasterStackOrientation::HorizontalTop),
-            ("horizontal-bottom", MasterStackOrientation::HorizontalBottom),
+            (
+                "horizontal-bottom",
+                MasterStackOrientation::HorizontalBottom,
+            ),
         ] {
             let mut config = master(orientation);
             let LayoutConfig::MasterStack(ref mut options) = config else {
@@ -789,9 +792,11 @@ mod tests {
                     .unwrap()
             })
             .collect();
-        assert!(placements.iter().all(|placement| {
-            placement.geometry == placements[0].geometry
-        }));
+        assert!(
+            placements
+                .iter()
+                .all(|placement| { placement.geometry == placements[0].geometry })
+        );
         assert!(placements[0].z_order > placements[1].z_order);
         assert!(placements[1].z_order < placements[2].z_order);
         assert!(placements[2].z_order < placements[3].z_order);
