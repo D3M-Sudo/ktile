@@ -972,15 +972,15 @@ mod tests {
             constraints: SizeConstraints::default(),
             logical_order: 2,
         });
-        let mut overflow_slot = placement(2, 600, 600, 1, 1);
-        overflow_slot.stacking_group = Some(GroupId(13));
+        let mut overflow_slot = placement(2, 600, 600, 1, 3);
+        overflow_slot.stacking_group = Some(GroupId(1));
         let mut overflow_window = placement(3, 600, 600, 2, 2);
-        overflow_window.stacking_group = Some(GroupId(13));
+        overflow_window.stacking_group = Some(GroupId(1));
         let result = LayoutResult {
             bounds_scope: BoundsScope::WorkArea,
             placements: vec![placement(1, 0, 600, 0, 0), overflow_slot, overflow_window],
             stacking_groups: vec![StackingGroup {
-                id: GroupId(13),
+                id: GroupId(1),
                 kind: StackingGroupKind::Overflow,
                 members: vec![WindowId(2), WindowId(3)],
             }],
