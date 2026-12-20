@@ -8,12 +8,14 @@ Tutte le modifiche rilevanti per gli utenti sono documentate qui. Il progetto se
 
 ### Added
 - Initial Rust workspace, domain model, and Core/Layouts contracts (M1).
-- Automated tests and multi-distribution CI for the M1 baseline.\n- Six backend-independent v1 layout algorithms, cyclic per-slot overflow stacking, typed Maximized outer gap, and canonical Core registration (M2-T04b).
+- Automated tests and multi-distribution CI for the M1 baseline.
+- Six backend-independent v1 layout algorithms, cyclic per-slot overflow stacking, typed Maximized outer gap, and canonical Core registration (M2-T04b).
 - Project policies, GitHub issue/PR templates, and bilingual user documentation (M1.7).
 
 ### Aggiunto
 - Workspace Rust iniziale, modello di dominio e contratti Core/Layouts (M1).
-- Test automatici e CI multi-distribuzione per la baseline M1.\n- Sei algoritmi di layout v1 indipendenti dal backend, stacking ciclico dell'overflow per slot, outer gap tipizzato per Maximized e registrazione canonica nel Core (M2-T04b).
+- Test automatici e CI multi-distribuzione per la baseline M1.
+- Sei algoritmi di layout v1 indipendenti dal backend, stacking ciclico dell'overflow per slot, outer gap tipizzato per Maximized e registrazione canonica nel Core (M2-T04b).
 - Policy di progetto, template GitHub per issue/PR e documentazione utente bilingue (M1.7).
 
 ### Not yet available
