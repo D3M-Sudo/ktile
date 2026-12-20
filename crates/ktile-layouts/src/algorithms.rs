@@ -148,7 +148,10 @@ fn calculate_master_stack(
         let overflow = members.len() > 1;
         let group_id = if overflow {
             Some(GroupId(
-                u64::try_from(slot).map_err(|_| LayoutError::ArithmeticOverflow)? + 1,
+                u64::try_from(slot)
+                    .map_err(|_| LayoutError::ArithmeticOverflow)?
+                    .checked_add(1)
+                    .ok_or(LayoutError::ArithmeticOverflow)?,
             ))
         } else {
             None
