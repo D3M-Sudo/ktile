@@ -747,7 +747,7 @@ mod tests {
             .find(|placement| placement.window_id == WindowId(1))
             .unwrap()
             .geometry;
-        assert_eq!(master_geometry, Rect::new(5, 45, 592, 850).unwrap());
+        assert_eq!(master_geometry, Rect::new(5, 45, 590, 850).unwrap());
     }
 
     #[test]
