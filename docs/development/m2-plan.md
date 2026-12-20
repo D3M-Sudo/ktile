@@ -266,9 +266,9 @@ PR #36 merge commit: `4acea5fee8343829ad0efd31a380cd8728d8e4f6`. Post-merge CI r
 
 The six required behaviors are `vertical-left`, `vertical-right`, `horizontal-top`, `horizontal-bottom`, `maximized`, and `fullscreen`. The four directional behaviors share one orientation-parameterized master/slave geometry implementation. The user-approved Ktile-specific design baseline (2026-12-14) defines cyclic overflow per slave slot with one explicit stacking group per affected slot; the primary window of each slot remains in front. `outer_gap` insets `work_area` once for directional layouts and Maximized; `inner_gap` separates directional regions/slots only; Maximized has no inner gap; Fullscreen uses exact `screen_bounds` without either gap. Maximized therefore needs typed configuration carrying the resolved `outer_gap`. Z-order is deterministic, distinct from logical ordering, with documented tie-breaking. The detailed rules and tests are recorded in the M2-T04b plan and M2-T01 matrix.
 
-The task plan, design gates, geometry invariants, test matrix, scope exclusions, and verification criteria are recorded in [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). The implementation must not begin until separately authorized. F-02 sticky-window cross-workspace semantics remains assigned to M2-T05.
+The task plan, design gates, geometry invariants, test matrix, scope exclusions, and verification criteria are recorded in [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). Implementation began after explicit user authorization on `feature/m2-t04b-layout-algorithms`; final acceptance remains subject to the verification gate. F-02 sticky-window cross-workspace semantics remains assigned to M2-T05.
 
-No backend, daemon, IPC, GUI, runtime, real-window geometry application, Wayland support, new crate, or new dependency is included in T04b planning.
+No backend, daemon, IPC, GUI, runtime, real-window geometry application, Wayland support, new crate, or new dependency is included in T04b implementation.
 
 
 ## 12. M2-T04b design baseline accepted on 2026-12-14
