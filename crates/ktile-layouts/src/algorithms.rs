@@ -587,6 +587,48 @@ mod tests {
             let result = BuiltinLayout::new(id).unwrap().calculate(&req).unwrap();
             assert_eq!(result.validate_for(&req), Ok(()));
             assert_eq!(result.placements.len(), 4);
+
+            let geometry = |id| {
+                result
+                    .placements
+                    .iter()
+                    .find(|placement| placement.window_id == WindowId(id))
+                    .unwrap()
+                    .geometry
+            };
+            let expected = match orientation {
+                MasterStackOrientation::VerticalLeft => [
+                    Rect::new(0, 40, 595, 860).unwrap(),
+                    Rect::new(605, 40, 595, 425).unwrap(),
+                    Rect::new(605, 475, 595, 425).unwrap(),
+                    Rect::new(605, 40, 595, 425).unwrap(),
+                ],
+                MasterStackOrientation::VerticalRight => [
+                    Rect::new(605, 40, 595, 860).unwrap(),
+                    Rect::new(0, 40, 595, 425).unwrap(),
+                    Rect::new(0, 475, 595, 425).unwrap(),
+                    Rect::new(0, 40, 595, 425).unwrap(),
+                ],
+                MasterStackOrientation::HorizontalTop => [
+                    Rect::new(0, 40, 1200, 425).unwrap(),
+                    Rect::new(0, 475, 595, 425).unwrap(),
+                    Rect::new(605, 475, 595, 425).unwrap(),
+                    Rect::new(0, 475, 595, 425).unwrap(),
+                ],
+                MasterStackOrientation::HorizontalBottom => [
+                    Rect::new(0, 475, 1200, 425).unwrap(),
+                    Rect::new(0, 40, 595, 425).unwrap(),
+                    Rect::new(605, 40, 595, 425).unwrap(),
+                    Rect::new(0, 40, 595, 425).unwrap(),
+                ],
+            };
+            for (window_id, expected_geometry) in (1..=4).zip(expected) {
+                assert_eq!(
+                    geometry(window_id),
+                    expected_geometry,
+                    "unexpected placement for window {window_id} in {orientation:?}"
+                );
+            }
         }
     }
 
