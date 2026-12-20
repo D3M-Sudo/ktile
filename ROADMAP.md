@@ -163,12 +163,12 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 through M2-T04a are complete. PR #36 integrated the per-window proportion contract and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b is complete on `development` for the six required Cortile-compatible behaviors (PR #39; post-merge CI PASS). F-01 is closed; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
+M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 through M2-T04b are complete. PR #36 integrated the per-window proportion contract and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. PR #39 integrated the six required Cortile-compatible behaviors and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. F-01 is closed; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
 
 
 ## M2 — Operational layout engine
 
-M2 implementation is in progress on `development`. The approved sequence is Core-first: M2-T01 through M2-T04a are complete. PR #36 implemented the accepted per-window proportion contract; post-merge CI run [49325988485](https://github.com/D3M-Sudo/ktile/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms` for the six required Cortile-compatible behaviors; M2-T05 then hardens geometry, failure semantics and sticky-window cross-workspace policy (F-02).
+M2 implementation is in progress on `development`. The approved sequence is Core-first: M2-T01 through M2-T04b are complete. PR #36 implemented the accepted per-window proportion contract; post-merge CI run [49325988485](https://github.com/D3M-Sudo/ktile/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. PR #39 completed the six required Cortile-compatible behaviors; post-merge CI run [50565128266](https://github.com/D3M-Sudo/ktile/actions/runs/50565128266) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T05 now hardens geometry, failure semantics and sticky-window cross-workspace policy (F-02).
 
 The scope excludes X11/EWMH (M3), daemon and IPC (M4), GUI, tray, CLI, real-window geometry application, and Wayland operation. These boundaries prevent backend/runtime concerns from entering the layout engine.
 
