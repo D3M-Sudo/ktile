@@ -700,6 +700,104 @@ mod tests {
     }
 
     #[test]
+    fn one_window_uses_full_inset_area_without_creating_a_slave_region() {
+        for (id, orientation) in [
+            ("vertical-left", MasterStackOrientation::VerticalLeft),
+            ("vertical-right", MasterStackOrientation::VerticalRight),
+            ("horizontal-top", MasterStackOrientation::HorizontalTop),
+            ("horizontal-bottom", MasterStackOrientation::HorizontalBottom),
+        ] {
+            let mut config = master(orientation);
+            let LayoutConfig::MasterStack(ref mut options) = config else {
+                unreachable!()
+            };
+            options.master_capacity = 4;
+            options.outer_gap = 5;
+            let req = request(id, config, 1);
+            let result = BuiltinLayout::new(id).unwrap().calculate(&req).unwrap();
+            assert_eq!(
+                result.placements[0].geometry,
+                Rect::new(5, 45, 1190, 850).unwrap()
+            );
+            assert!(result.stacking_groups.is_empty());
+        }
+    }
+
+    #[test]
+    fn master_and_slave_weights_are_independent_and_keyed_by_window_id() {
+        let mut config = master(MasterStackOrientation::VerticalLeft);
+        let LayoutConfig::MasterStack(ref mut options) = config else {
+            unreachable!()
+        };
+        options.master_capacity = 2;
+        options.slave_capacity = 2;
+        options.master_proportions = BTreeMap::from([
+            (WindowId(1), Ratio::new(1, 3).unwrap()),
+            (WindowId(2), Ratio::new(2, 3).unwrap()),
+        ]);
+        options.slave_proportions = BTreeMap::from([
+            (WindowId(3), Ratio::new(1, 3).unwrap()),
+            (WindowId(4), Ratio::new(2, 3).unwrap()),
+        ]);
+        let req = request("vertical-left", config, 4);
+        let result = BuiltinLayout::new("vertical-left")
+            .unwrap()
+            .calculate(&req)
+            .unwrap();
+        let geometry = |id| {
+            result
+                .placements
+                .iter()
+                .find(|placement| placement.window_id == WindowId(id))
+                .unwrap()
+                .geometry
+        };
+        assert_eq!(geometry(1), Rect::new(0, 40, 595, 284).unwrap());
+        assert_eq!(geometry(2), Rect::new(0, 334, 595, 566).unwrap());
+        assert_eq!(geometry(3), Rect::new(605, 40, 595, 284).unwrap());
+        assert_eq!(geometry(4), Rect::new(605, 334, 595, 566).unwrap());
+        assert!(result.stacking_groups.is_empty());
+    }
+
+    #[test]
+    fn slave_capacity_one_groups_all_overflow_in_the_single_visible_slot() {
+        let mut config = master(MasterStackOrientation::VerticalLeft);
+        let LayoutConfig::MasterStack(ref mut options) = config else {
+            unreachable!()
+        };
+        options.slave_capacity = 1;
+        let req = request("vertical-left", config, 5);
+        let result = BuiltinLayout::new("vertical-left")
+            .unwrap()
+            .calculate(&req)
+            .unwrap();
+        assert_eq!(result.stacking_groups.len(), 1);
+        let group = &result.stacking_groups[0];
+        assert_eq!(group.id, GroupId(1));
+        assert_eq!(
+            group.members,
+            vec![WindowId(2), WindowId(3), WindowId(4), WindowId(5)]
+        );
+        let placements: Vec<_> = group
+            .members
+            .iter()
+            .map(|id| {
+                result
+                    .placements
+                    .iter()
+                    .find(|placement| placement.window_id == *id)
+                    .unwrap()
+            })
+            .collect();
+        assert!(placements.iter().all(|placement| {
+            placement.geometry == placements[0].geometry
+        }));
+        assert!(placements[0].z_order > placements[1].z_order);
+        assert!(placements[1].z_order < placements[2].z_order);
+        assert!(placements[2].z_order < placements[3].z_order);
+    }
+
+    #[test]
     fn per_window_weights_follow_window_ids_after_reordering() {
         let mut config = master(MasterStackOrientation::VerticalLeft);
         let LayoutConfig::MasterStack(ref mut options) = config else {
