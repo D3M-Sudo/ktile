@@ -751,9 +751,8 @@ pub trait CoreService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ktile_layouts::{BoundsScope, StackingGroup, StackingGroupKind, WindowPlacement};
     use ktile_model::{
-        AppliedState, BackendWindowRef, Generation, GroupId, Monitor, MonitorGeometry,
+        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry,
         MonitorPreferences, ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
         WindowClassification, Workspace, WorkspacePreferences,
     };
