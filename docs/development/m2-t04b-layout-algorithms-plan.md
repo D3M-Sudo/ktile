@@ -1,6 +1,6 @@
 # M2-T04b — Six required Cortile-compatible layout behaviors
 
-- **Status:** planning approved; implementation not started.
+- **Status:** implementation in progress on `feature/m2-t04b-layout-algorithms`; final acceptance pending review and CI.
 - **Target integration branch:** `development`.
 - **Implementation branch:** dedicated `feature/*` branch to be created only when implementation is authorized.
 - **Prerequisites:** M2-T01 through M2-T04a accepted and integrated on `development`.
@@ -203,7 +203,7 @@ These checks do not prove compatibility with a real Cinnamon/Muffin session; tha
 ## 9. Task boundaries and status
 
 - M2-T04a is complete and integrated by PR #36. Its merge commit is `4acea5fee8343829ad0efd31a380cd8728d8e4f6`; post-merge CI run [49325988485](https://github.com/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable and Fedora.
-- M2-T04b is planned; no algorithm implementation is included in this document.
+- M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`. The six built-ins, Core registration path, typed Maximized gap, geometry validation and integration tests are implemented on that branch; final acceptance remains gated on full CI, review, merge and post-merge verification.
 - F-02 sticky-window cross-workspace semantics remains open and assigned to M2-T05.
 - M2-T05 remains responsible for broader geometric hardening and sticky semantics.
 - M2-T06 remains responsible for cumulative audit and milestone closure.
