@@ -19,7 +19,7 @@
 | M0 | Product baseline, requirements, and architecture / Baseline prodotto, requisiti e architettura | Approved / Approvata |
 | M1 | Rust workspace, domain model, invariants, tests, and essential CI / Workspace Rust, modello dominio, invarianti, test e CI essenziale | Complete; promoted to development, testing, and main / Completata e promossa su development, testing e main |
 | M1.7 | Project documentation and GitHub repository readiness / Documentazione di progetto e preparazione repository GitHub | Complete; all documents and templates promoted to development, testing, and main; authenticated chooser smoke test PASS / Completata; documenti e moduli promossi su development, testing e main; smoke test autenticato del selettore PASS |
-| M2 | Operational layout engine / Motore di layout operativo | Implementation in progress on development; M2-T01–T04a complete; M2-T04b implementation in progress on feature branch (six required algorithms); F-02 assigned to M2-T05 / Implementazione in corso su development; M2-T01–T04a completate; M2-T04b in implementazione su branch dedicato (sei algoritmi obbligatori); F-02 assegnato a M2-T05 |
+| M2 | Operational layout engine / Motore di layout operativo | M2-T01–T04b complete on development; six required algorithms integrated by PR #39; post-merge CI PASS on Ubuntu, Debian and Fedora; F-02 assigned to M2-T05 / M2-T01–T04b completate su development; sei algoritmi obbligatori integrati con PR #39; CI post-merge PASS su Ubuntu, Debian e Fedora; F-02 assegnato a M2-T05 |
 | M3 | X11/EWMH backend and Cinnamon integration / Backend X11/EWMH e integrazione Cinnamon | Not started / Non iniziata |
 | M4 | Daemon, IPC, and coordination / Daemon, IPC e coordinamento | Not started / Non iniziata |
 | M5 | Configuration, diagnostics, and CLI / Configurazione, diagnostica e CLI | Not started / Non iniziata |
@@ -138,7 +138,7 @@ M1.1–M1.6 sono completate. L'audit cumulativo è in docs/development/m1.6-audi
 
 ## M2 and later
 
-M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01 through M2-T04a are complete on `development`. PR #36 integrated the accepted per-window proportion contract; post-merge CI run [49325988485](https://github.com/D3M-Sudo/ktile/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`; the six required behaviors and Core registration path are implemented on the branch, with final acceptance pending CI and review. F-01 is closed. F-02, the semantics of sticky-window ordering and desired state across workspace contexts, remains assigned to M2-T05. See [docs/development/m2-plan.md](docs/development/m2-plan.md) and [docs/development/m2-t04b-layout-algorithms-plan.md](docs/development/m2-t04b-layout-algorithms-plan.md).
+M1.7 is accepted and its final closure has been propagated through development, testing, and main. M2 planning started on 2026-12-06. The implementation scope remains the operational, backend-independent layout engine and the Core required to use it. M2-T01 through M2-T04a are complete on `development`. PR #36 integrated the accepted per-window proportion contract; post-merge CI run [49325988485](https://github.com/D3M-Sudo/ktile/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b is complete on `development` through PR #39 (merge commit `c3c7dd01d0f92f903c4bad38602ba5a6ce711102`); post-merge CI run [50565128266](https://github.com/D3M-Sudo/ktile/actions/runs/50565128266) passed on Ubuntu 24.04, Debian Stable, and Fedora. F-01 is closed. F-02, the semantics of sticky-window ordering and desired state across workspace contexts, remains assigned to M2-T05. See [docs/development/m2-plan.md](docs/development/m2-plan.md) and [docs/development/m2-t04b-layout-algorithms-plan.md](docs/development/m2-t04b-layout-algorithms-plan.md).
 
 ## M2 e milestone successive
 
@@ -163,7 +163,7 @@ Post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora:
 
 The repository owner completed the authenticated issue-chooser smoke test and confirmed that Bug Report and Feature Request are available and Blank issue is absent. No issue was created or submitted. Private Vulnerability Reporting remains owner-confirmed / API-unverified.
 
-M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 through M2-T04a are complete. PR #36 integrated the per-window proportion contract and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms` for the six required Cortile-compatible behaviors. F-01 is closed; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
+M1.7 acceptance is complete. M2 implementation is in progress on `development`; M2-T01 through M2-T04a are complete. PR #36 integrated the per-window proportion contract and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b is complete on `development` for the six required Cortile-compatible behaviors (PR #39; post-merge CI PASS). F-01 is closed; sticky-window cross-workspace semantics (F-02) remain scheduled for M2-T05.
 
 
 ## M2 — Operational layout engine
@@ -172,7 +172,7 @@ M2 implementation is in progress on `development`. The approved sequence is Core
 
 The scope excludes X11/EWMH (M3), daemon and IPC (M4), GUI, tray, CLI, real-window geometry application, and Wayland operation. These boundaries prevent backend/runtime concerns from entering the layout engine.
 
-M2-T01 established the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. M2-T02 audited and extended the typed Model/Layouts/Core contracts. M2-T03 and M2-T04a are complete; M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`. The task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md) and [docs/development/m2-t04b-layout-algorithms-plan.md](docs/development/m2-t04b-layout-algorithms-plan.md).
+M2-T01 established the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. M2-T02 audited and extended the typed Model/Layouts/Core contracts. M2-T03, M2-T04a and M2-T04b are complete on `development` (PR #39; post-merge CI PASS). The task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md) and [docs/development/m2-t04b-layout-algorithms-plan.md](docs/development/m2-t04b-layout-algorithms-plan.md).
 
 ### Final propagation evidence after M1.7 closure
 
