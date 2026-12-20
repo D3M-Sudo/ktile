@@ -329,7 +329,8 @@ impl LayoutResult {
                             .get(overflow_id)
                             .ok_or(LayoutError::InvalidStackingGroup)?;
                         if primary.z_order <= overflow.z_order
-                            || previous_overflow_z.is_some_and(|previous| previous >= overflow.z_order)
+                            || previous_overflow_z
+                                .is_some_and(|previous| previous >= overflow.z_order)
                         {
                             return Err(LayoutError::InvalidStackingGroup);
                         }
