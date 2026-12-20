@@ -7,8 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use ktile_layouts::{
-    LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId, LayoutRequest,
-    LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
+    BuiltinLayout, LayoutAlgorithm, LayoutBounds, LayoutConfig, LayoutError, LayoutId,
+    LayoutRequest, LayoutResult, LayoutWindow, MasterStackConfig, MasterStackOrientation,
+    MaximizedConfig,
 };
 use ktile_model::{
     DesiredWindowState, DesktopState, DomainError, MonitorId, ProfileId, Ratio, Rect, RelationKind,
@@ -154,6 +155,15 @@ pub struct LayoutRegistry {
 impl LayoutRegistry {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Build a registry containing all six supported v1 layout algorithms.
+    pub fn with_builtins() -> Result<Self, CoreError> {
+        let mut registry = Self::new();
+        for algorithm in BuiltinLayout::all() {
+            registry.register(algorithm.id().clone(), Arc::new(algorithm))?;
+        }
+        Ok(registry)
     }
 
     pub fn register(
@@ -334,7 +344,7 @@ impl LayoutRequestFactory for DefaultLayoutRequestFactory {
                 inner_gap,
                 outer_gap,
             }),
-            "maximized" => LayoutConfig::Maximized,
+            "maximized" => LayoutConfig::Maximized(MaximizedConfig { outer_gap }),
             "fullscreen" => LayoutConfig::Fullscreen,
             _ => return Err(CoreError::UnsupportedLayoutConfiguration(layout_id)),
         };
@@ -741,10 +751,9 @@ pub trait CoreService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ktile_layouts::{BoundsScope, StackingGroup, StackingGroupKind, WindowPlacement};
     use ktile_model::{
-        AppliedState, BackendWindowRef, Generation, GroupId, Monitor, MonitorGeometry,
-        MonitorPreferences, ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
+        AppliedState, BackendWindowRef, Generation, Monitor, MonitorGeometry, MonitorPreferences,
+        ObservedWindowState, Orientation, Point, Scale, Size, SizeConstraints,
         WindowClassification, Workspace, WorkspacePreferences,
     };
 
@@ -762,42 +771,7 @@ mod tests {
             if self.fail {
                 return Err(LayoutError::InvalidConfig);
             }
-            let geometry = match request.config.required_bounds_scope() {
-                BoundsScope::WorkArea => request.bounds.work_area,
-                BoundsScope::Screen => request.bounds.screen_bounds,
-            };
-            let kind = match &request.config {
-                LayoutConfig::Maximized => StackingGroupKind::Maximized,
-                LayoutConfig::Fullscreen => StackingGroupKind::Fullscreen,
-                LayoutConfig::MasterStack(_) => StackingGroupKind::Overflow,
-            };
-            let group_id = GroupId(900);
-            let placements: Vec<_> = request
-                .windows
-                .iter()
-                .enumerate()
-                .map(|(index, window)| WindowPlacement {
-                    window_id: window.id,
-                    geometry,
-                    logical_order: window.logical_order,
-                    z_order: u32::try_from(index).unwrap(),
-                    stacking_group: (request.windows.len() > 1).then_some(group_id),
-                })
-                .collect();
-            let stacking_groups = if request.windows.len() > 1 {
-                vec![StackingGroup {
-                    id: group_id,
-                    kind,
-                    members: request.windows.iter().map(|window| window.id).collect(),
-                }]
-            } else {
-                vec![]
-            };
-            Ok(LayoutResult {
-                bounds_scope: request.config.required_bounds_scope(),
-                placements,
-                stacking_groups,
-            })
+            BuiltinLayout::new(request.layout_id.as_str())?.calculate(request)
         }
     }
 
@@ -878,6 +852,87 @@ mod tests {
             .register(id.clone(), Arc::new(FullBoundsAlgorithm { id, fail }))
             .unwrap();
         CoreDispatcher::with_default_factory(state, registry).unwrap()
+    }
+
+    #[test]
+    fn every_builtin_layout_can_be_selected_and_calculated_by_core() {
+        for name in [
+            "vertical-left",
+            "vertical-right",
+            "horizontal-top",
+            "horizontal-bottom",
+            "maximized",
+            "fullscreen",
+        ] {
+            let mut service = CoreDispatcher::with_default_factory(
+                state(),
+                LayoutRegistry::with_builtins().unwrap(),
+            )
+            .unwrap();
+            let context = LayoutContext {
+                monitor_id: MonitorId(1),
+                workspace_id: WorkspaceId(1),
+            };
+            let events = service
+                .dispatch(CoreCommand::SelectLayout {
+                    context,
+                    layout_id: LayoutId::new(name).unwrap(),
+                })
+                .unwrap();
+            assert!(
+                events
+                    .iter()
+                    .any(|event| matches!(event, CoreEvent::LayoutCalculated { .. })),
+                "layout {name} must calculate through Core"
+            );
+            assert!(service.snapshot().windows[&WindowId(1)].desired.is_some());
+            assert_eq!(
+                service.snapshot().windows[&WindowId(1)].applied,
+                AppliedState::Unknown
+            );
+        }
+    }
+
+    #[test]
+    fn built_in_registry_exposes_exactly_six_v1_layouts() {
+        let registry = LayoutRegistry::with_builtins().unwrap();
+        for id in [
+            "vertical-left",
+            "vertical-right",
+            "horizontal-top",
+            "horizontal-bottom",
+            "maximized",
+            "fullscreen",
+        ] {
+            let layout_id = LayoutId::new(id).unwrap();
+            assert_eq!(registry.resolve(&layout_id).unwrap().id(), &layout_id);
+        }
+        assert_eq!(registry.algorithms.len(), 6);
+    }
+
+    #[test]
+    fn built_in_layout_dispatch_updates_desired_but_not_applied_state() {
+        let mut service =
+            CoreDispatcher::with_default_factory(state(), LayoutRegistry::with_builtins().unwrap())
+                .unwrap();
+        let events = service
+            .dispatch(CoreCommand::RecomputeLayout {
+                context: LayoutContext {
+                    monitor_id: MonitorId(1),
+                    workspace_id: WorkspaceId(1),
+                },
+            })
+            .unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|event| matches!(event, CoreEvent::LayoutCalculated { .. }))
+        );
+        assert!(service.snapshot().windows[&WindowId(1)].desired.is_some());
+        assert_eq!(
+            service.snapshot().windows[&WindowId(1)].applied,
+            AppliedState::Unknown
+        );
     }
 
     #[test]
@@ -1377,13 +1432,42 @@ mod tests {
     }
 
     #[test]
+    fn maximized_receives_resolved_workspace_outer_gap() {
+        let mut candidate = state();
+        let preferences = &mut candidate
+            .workspaces
+            .get_mut(&WorkspaceId(1))
+            .unwrap()
+            .preferences;
+        preferences.preferred_layout = Some("maximized".into());
+        preferences.outer_gap = Some(17);
+        let request = DefaultLayoutRequestFactory
+            .build(
+                &candidate,
+                LayoutContext {
+                    monitor_id: MonitorId(1),
+                    workspace_id: WorkspaceId(1),
+                },
+                &[],
+            )
+            .unwrap();
+        assert_eq!(
+            request.config,
+            LayoutConfig::Maximized(MaximizedConfig { outer_gap: 17 })
+        );
+    }
+
+    #[test]
     fn proportion_preferences_do_not_change_maximized_or_fullscreen_configs() {
         let context = LayoutContext {
             monitor_id: MonitorId(1),
             workspace_id: WorkspaceId(1),
         };
         for (layout, expected) in [
-            ("maximized", LayoutConfig::Maximized),
+            (
+                "maximized",
+                LayoutConfig::Maximized(MaximizedConfig { outer_gap: 0 }),
+            ),
             ("fullscreen", LayoutConfig::Fullscreen),
         ] {
             let mut candidate = state();

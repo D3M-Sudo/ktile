@@ -1,6 +1,6 @@
 # M2 — Operational layout engine
 
-- **Status:** implementation in progress on `development`; M2-T01–T04a complete; M2-T04b design baseline reconciled, algorithms not implemented; F-01 closed; F-02 remains assigned to M2-T05.
+- **Status:** implementation in progress on `development`; M2-T01–T04a complete; M2-T04b implementation in progress on `feature/m2-t04b-layout-algorithms`; F-01 closed; F-02 remains assigned to M2-T05.
 - **Planning baseline:** 2026-12-06.
 - **Target integration branch:** `development`.
 - **Permanent branch flow:** `feature/* → development → testing → main`.
@@ -85,7 +85,7 @@ These are planning findings from source inspection, not claims that the current 
 | M2-T02 | Audit model/Core/Layouts contracts against M2 requirements | Contract gap report and approved API changes, if needed | Domain ownership and dependency direction remain explicit |
 | M2-T03 | Implement backend-independent Tiling Core behavior | Operational command dispatcher, state transitions, error and atomicity behavior | Core tests and state invariants pass; constructor validates initial `DesktopState` before exposing a dispatcher |
 | M2-T04a | Implement the accepted per-window proportion contract across Model, Layouts, and Core | Per-`WindowId` master/slave preference maps, per-key scope resolution, and contract tests | Defaults, precedence, stale IDs, and identity persistence are tested; CI passes |
-| M2-T04b | Implement the six required Cortile-compatible layout behaviors using the approved Ktile-specific semantics | Four directional layouts, Maximized with outer gap, Fullscreen without gaps, cyclic per-slot overflow and deterministic Z-order | Deterministic, valid placements for the approved capability matrix and 2026-12-14 design baseline; depends on merged T04a |
+| M2-T04b | Implement the six required Cortile-compatible layout behaviors using the approved Ktile-specific semantics | Four directional layouts, Maximized with outer gap, Fullscreen without gaps, cyclic per-slot overflow and deterministic Z-order | Implementation in progress on `feature/m2-t04b-layout-algorithms`; final acceptance requires full CI, review, merge and post-merge verification |
 | M2-T05 | Harden geometry validation and test edge cases | Boundary, constraint, overlap, determinism, sticky-window cross-workspace semantics, and failure tests; performance evidence where justified | All M2 acceptance criteria pass, including a documented sticky ordering/desired-state policy |
 | M2-T06 | Cumulative audit and milestone closure | Audit report, traceability updates, CI evidence, acceptance record | No unresolved blocking finding; final PR and post-merge CI PASS |
 
@@ -211,7 +211,7 @@ The current request also has no explicit gap, master/slave capacity, proportion 
 
 ## 9. Current status
 
-M2 implementation is active in `development`. M2-T01 and M2-T02 were accepted and integrated by PRs #27–#30. M2-T03 was implemented by PR #32; PR #33 corrected initial-state validation and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. F-01 and F-03 are closed. F-02 (sticky-window ordering and desired-state semantics across workspace contexts) remains assigned to M2-T05. M2-T04a was completed by PR #36, which implemented the accepted per-window proportion contract; post-merge CI run [49325988485](https://github.com/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b is planned for the six required Cortile-compatible behaviors and has not started.
+M2 implementation is active in `development`. M2-T01 and M2-T02 were accepted and integrated by PRs #27–#30. M2-T03 was implemented by PR #32; PR #33 corrected initial-state validation and its post-merge CI passed on Ubuntu 24.04, Debian Stable, and Fedora. F-01 and F-03 are closed. F-02 (sticky-window ordering and desired-state semantics across workspace contexts) remains assigned to M2-T05. M2-T04a was completed by PR #36, which implemented the accepted per-window proportion contract; post-merge CI run [49325988485](https://github.com/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`; the six built-ins and Core registration path are implemented on the branch, with final acceptance pending full CI and review.
 
 - M2-T01 matrix: `docs/development/m2-t01-functional-matrix.md`.
 - M2-T01 merge commit: `f3013a03f49a4b90382386047e220648bfc84ab7`.
@@ -219,7 +219,7 @@ M2 implementation is active in `development`. M2-T01 and M2-T02 were accepted an
 - Current `development` HEAD at M2-T01 closure: `f3013a03f49a4b90382386047e220648bfc84ab7`.
 - `testing` and `main` intentionally remain unchanged until the M2 milestone promotion gate.
 
-M2-T02 is complete on `development`. PR #28 recorded the contract audit and PR #29 recorded acceptance of DEC-01…DEC-07. PR #30 implemented the approved typed Model/Layouts/Core API contracts and validators without introducing a concrete dispatcher, concrete layout algorithms, new dependencies, runtime, backend, or workflow changes. PR #30 was merged on 2026-12-06 as merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`; its PR CI and post-merge CI run [47655811147](https://github.com/D3M-Sudo/ktile/actions/runs/47655811147) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T02 and M2-T03 are complete. M2-T04a is complete and integrated by PR #36. M2-T04b is planned; no concrete layout algorithms are implemented yet.
+M2-T02 is complete on `development`. PR #28 recorded the contract audit and PR #29 recorded acceptance of DEC-01…DEC-07. PR #30 implemented the approved typed Model/Layouts/Core API contracts and validators without introducing a concrete dispatcher, concrete layout algorithms, new dependencies, runtime, backend, or workflow changes. PR #30 was merged on 2026-12-06 as merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`; its PR CI and post-merge CI run [47655811147](https://github.com/D3M-Sudo/ktile/actions/runs/47655811147) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T02 and M2-T03 are complete. M2-T04a is complete and integrated by PR #36. M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`; the six concrete layout algorithms and Core registration path are implemented on the branch, pending final CI and review.
 
 ## 10. M2-T01 acceptance record
 
@@ -228,7 +228,7 @@ M2-T01 is complete in `development`:
 - `dwindle` remains a possible additive layout after the required parity; it does not replace the six behaviors.
 - Maximized, fullscreen, and overflow stacking are included in the required behavior baseline.
 - M2-T02 typed contract implementation: PR #30, merge commit `bb041e3e6002091c19fcde7c975142cb9565f1ae`; post-merge CI run [47655811147](https://github.com/D3M-Sudo/ktile/actions/runs/47655811147) PASS on Ubuntu 24.04, Debian Stable, and Fedora.
-- M2-T03 is complete. PR #33 makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` validate the initial `DesktopState` before exposing a dispatcher. The constructors return `Result<Self, CoreError>`, and tests cover valid and invalid initial states. M2-T04a is complete and integrated by PR #36; post-merge CI run [49325988485](https://github.com/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b is planned for the six required Cortile-compatible layout behaviors; its dedicated plan is [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). F-02 sticky-window semantics across workspace contexts must be resolved in M2-T05. Real window-manager effects remain M3.
+- M2-T03 is complete. PR #33 makes both `CoreDispatcher::new` and `CoreDispatcher::with_default_factory` validate the initial `DesktopState` before exposing a dispatcher. The constructors return `Result<Self, CoreError>`, and tests cover valid and invalid initial states. M2-T04a is complete and integrated by PR #36; post-merge CI run [49325988485](https://github.com/actions/runs/49325988485) passed on Ubuntu 24.04, Debian Stable, and Fedora. M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`; its dedicated plan is [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). F-02 sticky-window semantics across workspace contexts must be resolved in M2-T05. Real window-manager effects remain M3.
 - PR #27 changed only `docs/development/m2-t01-functional-matrix.md`; no algorithm or application source was implemented.
 - CI PR run 47636886020 and post-merge run 47637074535 passed on all three Linux distributions.
 
@@ -262,13 +262,13 @@ PR #36 merge commit: `4acea5fee8343829ad0efd31a380cd8728d8e4f6`. Post-merge CI r
 
 ## M2-T04b — Six required layout behaviors
 
-**Status:** planning approved; implementation not started.
+**Status:** implementation in progress on `feature/m2-t04b-layout-algorithms`; final acceptance pending review and CI.
 
 The six required behaviors are `vertical-left`, `vertical-right`, `horizontal-top`, `horizontal-bottom`, `maximized`, and `fullscreen`. The four directional behaviors share one orientation-parameterized master/slave geometry implementation. The user-approved Ktile-specific design baseline (2026-12-14) defines cyclic overflow per slave slot with one explicit stacking group per affected slot; the primary window of each slot remains in front. `outer_gap` insets `work_area` once for directional layouts and Maximized; `inner_gap` separates directional regions/slots only; Maximized has no inner gap; Fullscreen uses exact `screen_bounds` without either gap. Maximized therefore needs typed configuration carrying the resolved `outer_gap`. Z-order is deterministic, distinct from logical ordering, with documented tie-breaking. The detailed rules and tests are recorded in the M2-T04b plan and M2-T01 matrix.
 
-The task plan, design gates, geometry invariants, test matrix, scope exclusions, and verification criteria are recorded in [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). The implementation must not begin until separately authorized. F-02 sticky-window cross-workspace semantics remains assigned to M2-T05.
+The task plan, design gates, geometry invariants, test matrix, scope exclusions, and verification criteria are recorded in [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). Implementation began after explicit user authorization on `feature/m2-t04b-layout-algorithms`; final acceptance remains subject to the verification gate. F-02 sticky-window cross-workspace semantics remains assigned to M2-T05.
 
-No backend, daemon, IPC, GUI, runtime, real-window geometry application, Wayland support, new crate, or new dependency is included in T04b planning.
+No backend, daemon, IPC, GUI, runtime, real-window geometry application, Wayland support, new crate, or new dependency is included in T04b implementation.
 
 
 ## 12. M2-T04b design baseline accepted on 2026-12-14
@@ -282,4 +282,4 @@ The user reviewed the alternatives rather than treating upstream Cortile impleme
 5. **Z-order outside overflow:** Maximized and Fullscreen order by `(logical_order, WindowId)`; increasing `z_order` means further in front. Logical ordering remains a separate input and is not mutated by layout calculation.
 6. **Failure policy:** impossible gaps, invalid/zero geometry, arithmetic overflow and unsatisfied supported window constraints return explicit errors; no silent clamping or constraint bypass is permitted (DEC-06).
 
-These decisions refine the existing Model/Layouts/Core contracts but do not reopen DEC-01…DEC-07, change sticky-window semantics (F-02 remains M2-T05), or authorize backend/runtime/GUI work. The documentation-only reconciliation does not implement any algorithm or Rust API change. M2-T04b implementation remains a separate authorized task.
+These decisions refine the existing Model/Layouts/Core contracts but do not reopen DEC-01…DEC-07, change sticky-window semantics (F-02 remains M2-T05), or authorize backend/runtime/GUI work. The 2026-12-14 documentation reconciliation did not implement algorithms or Rust API changes. The separately authorized M2-T04b implementation is now in progress on `feature/m2-t04b-layout-algorithms`.
