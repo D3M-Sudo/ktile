@@ -2,7 +2,7 @@
 
 - **Status:** implementation in progress on `feature/m2-t04b-layout-algorithms`; final acceptance pending review and CI.
 - **Target integration branch:** `development`.
-- **Implementation branch:** dedicated `feature/*` branch to be created only when implementation is authorized.
+- **Implementation branch:** `feature/m2-t04b-layout-algorithms` (created from the approved `development` baseline after explicit implementation authorization).
 - **Prerequisites:** M2-T01 through M2-T04a accepted and integrated on `development`.
 - **Functional authority:** approved option A and `docs/development/m2-t01-functional-matrix.md`.
 - **Proportion contract:** `docs/development/m2-t04-window-proportion-contract.md`.
