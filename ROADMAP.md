@@ -172,7 +172,7 @@ M2 implementation is in progress on `development`. The approved sequence is Core
 
 The scope excludes X11/EWMH (M3), daemon and IPC (M4), GUI, tray, CLI, real-window geometry application, and Wayland operation. These boundaries prevent backend/runtime concerns from entering the layout engine.
 
-M2-T01 established the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. M2-T02 audited and extended the typed Model/Layouts/Core contracts. M2-T03 and M2-T04a are complete; M2-T04b is planned. The task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md) and [docs/development/m2-t04b-layout-algorithms-plan.md](docs/development/m2-t04b-layout-algorithms-plan.md).
+M2-T01 established the authoritative functional capability matrix using approved product requirements and the upstream Cortile reference. M2-T02 audited and extended the typed Model/Layouts/Core contracts. M2-T03 and M2-T04a are complete; M2-T04b implementation is in progress on `feature/m2-t04b-layout-algorithms`. The task sequence, acceptance criteria, baseline findings, and verification strategy are in [docs/development/m2-plan.md](docs/development/m2-plan.md) and [docs/development/m2-t04b-layout-algorithms-plan.md](docs/development/m2-t04b-layout-algorithms-plan.md).
 
 ### Final propagation evidence after M1.7 closure
 
