@@ -1432,6 +1432,32 @@ mod tests {
     }
 
     #[test]
+    fn maximized_receives_resolved_workspace_outer_gap() {
+        let mut candidate = state();
+        let preferences = &mut candidate
+            .workspaces
+            .get_mut(&WorkspaceId(1))
+            .unwrap()
+            .preferences;
+        preferences.preferred_layout = Some("maximized".into());
+        preferences.outer_gap = Some(17);
+        let request = DefaultLayoutRequestFactory
+            .build(
+                &candidate,
+                LayoutContext {
+                    monitor_id: MonitorId(1),
+                    workspace_id: WorkspaceId(1),
+                },
+                &[],
+            )
+            .unwrap();
+        assert_eq!(
+            request.config,
+            LayoutConfig::Maximized(MaximizedConfig { outer_gap: 17 })
+        );
+    }
+
+    #[test]
     fn proportion_preferences_do_not_change_maximized_or_fullscreen_configs() {
         let context = LayoutContext {
             monitor_id: MonitorId(1),
