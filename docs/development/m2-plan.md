@@ -57,25 +57,23 @@ Both runs passed on Ubuntu 24.04, Debian Stable, and Fedora. The rustfmt job was
 
 ### Existing implementation baseline
 
-The Cargo workspace currently contains:
+The initial M2 source baseline (2026-12-06) contained:
 - `ktile-model`: domain types, geometry, IDs, profiles, rules, desktop state, topology, and window state.
-- `ktile-layouts`: `LayoutId`, `LayoutRequest`, `LayoutResult`, `WindowPlacement`, input/output validation, and the `LayoutAlgorithm` trait.
-- `ktile-core`: command/event vocabulary, `CoreService` trait, and error mapping.
+- `ktile-layouts`: typed layout request/result contracts and the `LayoutAlgorithm` trait.
+- `ktile-core`: command/event vocabulary and the initial Core abstractions.
 
-No concrete layout algorithm or operational Core dispatcher is present in the inspected source.
+That baseline had no concrete layout algorithms or operational Core dispatcher. M2-T03 and M2-T04b have since implemented those capabilities; the historical gaps below describe the starting point, not the current repository state.
 
 ### Gaps to address in M2
 
-The existing `LayoutRequest::validate` checks the work area, window geometry, constraints, and duplicate window IDs. `LayoutResult::validate_for` checks valid placement geometry, duplicate placements, exact window coverage, and work-area bounds.
-
-The current result validator does not yet establish:
+At the M2 starting baseline, source inspection identified the following gaps:
 - absence of overlapping placements;
 - satisfaction of each window's size constraints;
 - deterministic placement order and tie-breaking;
 - defined behavior for empty input, impossible constraints, or insufficient work area;
 - atomic Core behavior when command dispatch or layout calculation fails.
 
-These are planning findings from source inspection, not claims that the current code is defective outside its M1 contract. M2 must define and test the required behavior before implementation.
+These historical findings drove M2-T02 through M2-T04b. The current validators now check overlap declarations, constraint satisfaction, exact coverage, bounds, stacking groups and layout-specific geometry; Core dispatch uses candidate-state validation and atomic publication. M2-T05 remains responsible for broader edge-case hardening and sticky-window context semantics.
 
 ## 4. Task sequence
 
@@ -85,7 +83,7 @@ These are planning findings from source inspection, not claims that the current 
 | M2-T02 | Audit model/Core/Layouts contracts against M2 requirements | Contract gap report and approved API changes, if needed | Domain ownership and dependency direction remain explicit |
 | M2-T03 | Implement backend-independent Tiling Core behavior | Operational command dispatcher, state transitions, error and atomicity behavior | Core tests and state invariants pass; constructor validates initial `DesktopState` before exposing a dispatcher |
 | M2-T04a | Implement the accepted per-window proportion contract across Model, Layouts, and Core | Per-`WindowId` master/slave preference maps, per-key scope resolution, and contract tests | Defaults, precedence, stale IDs, and identity persistence are tested; CI passes |
-| M2-T04b | Implement the six required Cortile-compatible layout behaviors using the approved Ktile-specific semantics | Four directional layouts, Maximized with outer gap, Fullscreen without gaps, cyclic per-slot overflow and deterministic Z-order | Implementation in progress on `feature/m2-t04b-layout-algorithms`; final acceptance requires full CI, review, merge and post-merge verification |
+| M2-T04b | Implement the six required Cortile-compatible layout behaviors using the approved Ktile-specific semantics | Four directional layouts, Maximized with outer gap, Fullscreen without gaps, cyclic per-slot overflow and deterministic Z-order | Complete on `development` through PR #39; final-head and post-merge CI PASS on Ubuntu 24.04, Debian Stable and Fedora |
 | M2-T05 | Harden geometry validation and test edge cases | Boundary, constraint, overlap, determinism, sticky-window cross-workspace semantics, and failure tests; performance evidence where justified | All M2 acceptance criteria pass, including a documented sticky ordering/desired-state policy |
 | M2-T06 | Cumulative audit and milestone closure | Audit report, traceability updates, CI evidence, acceptance record | No unresolved blocking finding; final PR and post-merge CI PASS |
 
@@ -266,7 +264,7 @@ PR #36 merge commit: `4acea5fee8343829ad0efd31a380cd8728d8e4f6`. Post-merge CI r
 
 The six required behaviors are `vertical-left`, `vertical-right`, `horizontal-top`, `horizontal-bottom`, `maximized`, and `fullscreen`. The four directional behaviors share one orientation-parameterized master/slave geometry implementation. The user-approved Ktile-specific design baseline (2026-12-14) defines cyclic overflow per slave slot with one explicit stacking group per affected slot; the primary window of each slot remains in front. `outer_gap` insets `work_area` once for directional layouts and Maximized; `inner_gap` separates directional regions/slots only; Maximized has no inner gap; Fullscreen uses exact `screen_bounds` without either gap. Maximized therefore needs typed configuration carrying the resolved `outer_gap`. Z-order is deterministic, distinct from logical ordering, with documented tie-breaking. The detailed rules and tests are recorded in the M2-T04b plan and M2-T01 matrix.
 
-The task plan, design gates, geometry invariants, test matrix, scope exclusions, and verification criteria are recorded in [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). Implementation began after explicit user authorization on `feature/m2-t04b-layout-algorithms`; final acceptance remains subject to the verification gate. F-02 sticky-window cross-workspace semantics remains assigned to M2-T05.
+The task plan, design gates, geometry invariants, test matrix, scope exclusions, and verification criteria are recorded in [m2-t04b-layout-algorithms-plan.md](m2-t04b-layout-algorithms-plan.md). Implementation was completed on `development` through PR #39 (merge commit `c3c7dd01d0f92f903c4bad38602ba5a6ce711102`); final-head CI run [50564806591](https://github.com/D3M-Sudo/ktile/actions/runs/50564806591) and post-merge CI run [50565128266](https://github.com/D3M-Sudo/ktile/actions/runs/50565128266) passed on Ubuntu 24.04, Debian Stable and Fedora. F-02 sticky-window cross-workspace semantics remains assigned to M2-T05.
 
 No backend, daemon, IPC, GUI, runtime, real-window geometry application, Wayland support, new crate, or new dependency is included in T04b implementation.
 
@@ -282,4 +280,4 @@ The user reviewed the alternatives rather than treating upstream Cortile impleme
 5. **Z-order outside overflow:** Maximized and Fullscreen order by `(logical_order, WindowId)`; increasing `z_order` means further in front. Logical ordering remains a separate input and is not mutated by layout calculation.
 6. **Failure policy:** impossible gaps, invalid/zero geometry, arithmetic overflow and unsatisfied supported window constraints return explicit errors; no silent clamping or constraint bypass is permitted (DEC-06).
 
-These decisions refine the existing Model/Layouts/Core contracts but do not reopen DEC-01…DEC-07, change sticky-window semantics (F-02 remains M2-T05), or authorize backend/runtime/GUI work. The 2026-12-14 documentation reconciliation did not implement algorithms or Rust API changes. The separately authorized M2-T04b implementation is now in progress on `feature/m2-t04b-layout-algorithms`.
+These decisions refine the existing Model/Layouts/Core contracts but do not reopen DEC-01…DEC-07, change sticky-window semantics (F-02 remains M2-T05), or authorize backend/runtime/GUI work. The 2026-12-14 documentation reconciliation recorded the design baseline only; the separately authorized implementation was subsequently completed and integrated by PR #39.
